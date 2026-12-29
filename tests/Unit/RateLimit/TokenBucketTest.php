@@ -45,4 +45,24 @@ final class TokenBucketTest extends TestCase
 
         self::assertGreaterThan(0.0, $bucket->waitTime());
     }
+
+    public function testWaitAndConsumeBlocksUntilRefilled(): void
+    {
+        $bucket = new TokenBucket(1.0, 50.0);
+        $bucket->tryConsume();
+
+        $start = microtime(true);
+        $bucket->waitAndConsume();
+
+        self::assertGreaterThan(0.005, microtime(true) - $start);
+        self::assertFalse($bucket->tryConsume());
+    }
+
+    public function testWaitTimeIsZeroWithoutRefillRate(): void
+    {
+        $bucket = new TokenBucket(1.0, 0.0);
+        $bucket->tryConsume();
+
+        self::assertSame(0.0, $bucket->waitTime());
+    }
 }

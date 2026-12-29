@@ -1,6 +1,6 @@
 name: Regenerate Bot API
 
-# Regenerates src/Http/GeneratedMethods.php and src/Types/ from the Telegram spec,
+# Regenerates src/Http/GeneratedMethods.php, src/Http/TypeRegistry.php and src/Types/ from the Telegram spec,
 # checks that no existing caller would break, runs the test suite, and opens a pull
 # request with the result. A regeneration that breaks callers or fails tests still
 # produces a PR, but as a draft with the problem written in its description, so the

@@ -2,8 +2,9 @@ parameters:
     level: 8
     paths:
         - src
-    # src/Types and src/Http/GeneratedMethods.php are generated from the Telegram spec and
+    # src/Types, src/Http/GeneratedMethods.php and src/Http/TypeRegistry.php are generated from the Telegram spec and
     # regenerated wholesale; their shape is guarded by the signature check and the Types tests.
     excludePaths:
         - src/Types
         - src/Http/GeneratedMethods.php
+        - src/Http/TypeRegistry.php

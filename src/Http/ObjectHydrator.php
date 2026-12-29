@@ -10,16 +10,21 @@ use Bazzastyle\BazzaBot\Exception\HydrationException;
  * Turns a decoded Telegram payload (stdClass) into one of the Types value objects
  * (Message, User, Chat, ...), so that what you receive is typed like what you send.
  *
- * Fields that map to a concrete Types class are hydrated recursively. Fields that
- * cannot be resolved to one are kept as plain associative arrays, which every
- * Types constructor accepts as an alternative:
- *  - abstract Types (interfaces such as MessageOrigin or ChatMember), because the
- *    concrete class depends on a discriminator the hydrator does not interpret;
- *  - lists (e.g. Message::$entities), whose element type is not declared.
- * Keys the Types class does not know (fields added by a newer Bot API) are ignored.
+ * What gets typed, recursively:
+ *  - nested concrete objects (Message::$chat becomes a Chat);
+ *  - lists, including lists of lists (Message::$entities is a list of MessageEntity,
+ *    InlineKeyboardMarkup::$inline_keyboard a list of lists of InlineKeyboardButton);
+ *  - abstract types (MessageOrigin, ChatMember, ReactionType, ...), resolved to their concrete
+ *    class through the discriminator field listed in TypeRegistry (type, status or source).
+ *
+ * What stays a plain associative array: an abstract value whose discriminator is missing or has a
+ * value this version does not know (a subtype added by a newer Bot API), and abstract types the spec
+ * gives no discriminator for. Keys a Types class does not know are ignored.
  */
 final class ObjectHydrator
 {
+    private const TYPES_NAMESPACE = 'Bazzastyle\\BazzaBot\\Types\\';
+
     private function __construct()
     {
     }
@@ -42,6 +47,7 @@ final class ObjectHydrator
         }
 
         $values = is_array($data) ? $data : get_object_vars($data);
+        $fieldSpecs = self::fieldSpecs($class);
         $arguments = [];
 
         foreach ($constructor->getParameters() as $parameter) {
@@ -54,7 +60,9 @@ final class ObjectHydrator
                 continue;
             }
 
-            $arguments[$name] = self::convert($values[$name], $parameter->getType());
+            $arguments[$name] = isset($fieldSpecs[$name])
+                ? self::fromSpec($fieldSpecs[$name], $values[$name])
+                : self::convert($values[$name], $parameter->getType());
         }
 
         try {
@@ -84,6 +92,113 @@ final class ObjectHydrator
         }
 
         return $out;
+    }
+
+    /**
+     * Hydrates a value described by Bot API return types, e.g. what sendMessage() or getChatAdministrators() returned.
+     *
+     * With several alternatives (editMessageText returns Message or true) the first one that fits the shape of
+     * the value is used: an object becomes the first class type, a scalar must match a scalar alternative.
+     *
+     * @param array<int, string> $specs Spec type names: "Message", "bool", "Array<Update>", "ChatMember"...
+     * @param mixed $value Decoded "result" payload.
+     * @return mixed A Types object, a list of them, a scalar, or the value unchanged when no alternative fits.
+     * @throws HydrationException If an object matches a class but cannot be hydrated into it.
+     */
+    public static function hydrateAs(array $specs, mixed $value): mixed
+    {
+        foreach ($specs as $spec) {
+            if (self::fits($spec, $value)) {
+                return self::fromSpec($spec, $value);
+            }
+        }
+
+        return $value instanceof \stdClass || is_array($value) ? self::toArray($value) : $value;
+    }
+
+    /**
+     * Tells whether a value has the shape a spec type describes.
+     *
+     * @param string $spec Spec type name.
+     * @param mixed $value Decoded value.
+     * @return bool True when the value can be hydrated as that type.
+     */
+    private static function fits(string $spec, mixed $value): bool
+    {
+        return match ($spec) {
+            'bool' => is_bool($value),
+            'int' => is_int($value),
+            'float' => is_int($value) || is_float($value),
+            'string' => is_string($value),
+            default => str_starts_with($spec, 'Array<') ? is_array($value) : $value instanceof \stdClass,
+        };
+    }
+
+    /**
+     * Converts a value according to a spec type: a list (also nested), an abstract type or a concrete one.
+     *
+     * @param string $spec Spec type name, e.g. "Array<MessageEntity>", "ChatMember", "User".
+     * @param mixed $value Decoded value.
+     * @return mixed The hydrated value; plain arrays where the concrete class cannot be determined.
+     * @throws HydrationException If an object matches a class but cannot be hydrated into it.
+     */
+    private static function fromSpec(string $spec, mixed $value): mixed
+    {
+        if (str_starts_with($spec, 'Array<') && str_ends_with($spec, '>')) {
+            if (!is_array($value)) {
+                return $value;
+            }
+
+            $inner = substr($spec, 6, -1);
+
+            return array_map(static fn (mixed $item): mixed => self::fromSpec($inner, $item), array_values($value));
+        }
+
+        if (!$value instanceof \stdClass) {
+            return is_array($value) ? self::toArray($value) : $value;
+        }
+
+        $class = self::resolveClass($spec, $value);
+
+        return $class === null ? self::toArray($value) : self::hydrate($class, $value);
+    }
+
+    /**
+     * Finds the concrete Types class for a spec type and an object, using the discriminator for abstract types.
+     *
+     * @param string $spec Spec type name.
+     * @param \stdClass $value Decoded object.
+     * @return class-string|null The class, or null when it is unknown (new subtype, no discriminator, not a Types class).
+     */
+    private static function resolveClass(string $spec, \stdClass $value): ?string
+    {
+        $discriminator = TypeRegistry::DISCRIMINATORS[$spec] ?? null;
+        if ($discriminator !== null) {
+            $key = $value->{$discriminator['field']} ?? null;
+            $spec = is_string($key) ? ($discriminator['classes'][$key] ?? null) : null;
+            if ($spec === null) {
+                return null;
+            }
+        }
+
+        $class = self::TYPES_NAMESPACE . $spec;
+
+        return class_exists($class) && (new \ReflectionClass($class))->isInstantiable() ? $class : null;
+    }
+
+    /**
+     * Returns the registry entries (field => spec type) of a Types class; other classes have none.
+     *
+     * @param class-string $class Class being hydrated.
+     * @return array<string, string> Field name => spec type.
+     */
+    private static function fieldSpecs(string $class): array
+    {
+        if (!str_starts_with($class, self::TYPES_NAMESPACE)) {
+            return [];
+        }
+
+        return TypeRegistry::FIELDS[substr($class, strlen(self::TYPES_NAMESPACE))] ?? [];
     }
 
     /**

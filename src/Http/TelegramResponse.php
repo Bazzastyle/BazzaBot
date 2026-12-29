@@ -9,6 +9,12 @@ use Bazzastyle\BazzaBot\Exception\{HydrationException, TelegramApiException};
 /**
  * Typed value object mirroring Telegram's response envelope
  * {ok, result, error_code, description, parameters}.
+ *
+ * The generated methods document what they return through the template: sendMessage() is a
+ * TelegramResponse<Message>, getChatAdministrators() a TelegramResponse<list<ChatMember>>, and value()
+ * gives exactly that. Without a template (call() with a method of your own) it is mixed.
+ *
+ * @template T = mixed
  */
 final class TelegramResponse
 {
@@ -18,6 +24,7 @@ final class TelegramResponse
      * @param int|null $errorCode Telegram error code, on failure.
      * @param string|null $description Human-readable error description, on failure.
      * @param array<string, mixed>|null $parameters Extra data such as retry_after or migrate_to_chat_id.
+     * @param string|null $method Bot API method this answers, which tells value() what to turn the result into.
      */
     public function __construct(
         public readonly bool $ok,
@@ -25,6 +32,7 @@ final class TelegramResponse
         public readonly ?int $errorCode = null,
         public readonly ?string $description = null,
         public readonly ?array $parameters = null,
+        public readonly ?string $method = null,
     ) {
     }
 
@@ -34,14 +42,15 @@ final class TelegramResponse
      * Malformed JSON yields a failed response instead of an exception.
      *
      * @param string $json Raw response body from Telegram.
+     * @param string|null $method Bot API method this answers, kept for value().
      * @return self The decoded response; a failed one if the JSON is malformed.
      */
-    public static function fromJson(string $json): self
+    public static function fromJson(string $json, ?string $method = null): self
     {
         $decoded = json_decode($json, false);
 
         if (!$decoded instanceof \stdClass) {
-            return new self(false, null, null, 'Malformed JSON response from Telegram');
+            return new self(false, null, null, 'Malformed JSON response from Telegram', null, $method);
         }
 
         $parameters = null;
@@ -55,6 +64,7 @@ final class TelegramResponse
             isset($decoded->error_code) ? (int) $decoded->error_code : null,
             $decoded->description ?? null,
             $parameters,
+            $method,
         );
     }
 
@@ -160,11 +170,38 @@ final class TelegramResponse
     }
 
     /**
+     * Returns the result already typed, the way the method documents it.
+     *
+     * sendMessage() gives a Message, getChatAdministrators() a list of ChatMember (each a ChatMemberOwner,
+     * ChatMemberAdministrator, ... according to its "status"), deleteMessage() a bool, and so on. A method
+     * that can answer with more than one thing (editMessageText: Message or true) gives whichever one came.
+     * Abstract values whose concrete type this version does not know stay plain arrays.
+     *
+     * For a method the framework has no description of (a call() made for a newer Bot API method) the decoded
+     * result is returned untouched.
+     *
+     * @return T The typed result.
+     * @throws TelegramApiException If the response is not ok.
+     * @throws HydrationException If the result does not have the shape the method documents.
+     */
+    public function value(): mixed
+    {
+        $this->throwIfError($this->method ?? '');
+
+        $types = $this->method === null ? null : (TypeRegistry::METHOD_RESULTS[$this->method] ?? null);
+        if ($types === null) {
+            return $this->result;
+        }
+
+        return ObjectHydrator::hydrateAs($types, $this->result);
+    }
+
+    /**
      * Returns the result as a typed object, e.g. resultAs(Message::class) after sendMessage().
      *
-     * @template T of object
-     * @param class-string<T> $class Concrete Types class the result is turned into.
-     * @return T The hydrated result.
+     * @template U of object
+     * @param class-string<U> $class Concrete Types class the result is turned into.
+     * @return U The hydrated result.
      * @throws HydrationException If the response is not ok, or the result is not an object matching $class.
      */
     public function resultAs(string $class): object
@@ -181,9 +218,9 @@ final class TelegramResponse
     /**
      * Returns the result as a list of typed objects, e.g. resultListAs(ChatMember::class)-like lists.
      *
-     * @template T of object
-     * @param class-string<T> $class Concrete Types class of each element.
-     * @return array<int, T> The hydrated elements, in order.
+     * @template U of object
+     * @param class-string<U> $class Concrete Types class of each element.
+     * @return array<int, U> The hydrated elements, in order.
      * @throws HydrationException If the response is not ok, or the result is not a list of objects matching $class.
      */
     public function resultListAs(string $class): array

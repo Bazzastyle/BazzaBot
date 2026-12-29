@@ -5,6 +5,32 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.6.0] - 2026-12-29
+
+### Aggiunto
+- `TelegramResponse::value()`: il risultato di ogni metodo generato già tipizzato (`Message`, `list<ChatMember>`, `bool`,
+  `int`, ...). I metodi generati documentano il tipo con `@return TelegramResponse<...>`: la firma nativa non cambia.
+- `TelegramResponse::$method` (la risposta sa a quale metodo appartiene) e `TypeRegistry`, generato da
+  `tools/generate-registry.php` (eseguito da `tools/generate-api.php`).
+- Idratazione di liste (anche di liste) e di tipi astratti tramite il campo discriminante.
+- `Context::command()`, `commandArguments()` e `commandPrefix()`: il comando che il `Router` instrada davvero, con i prefissi
+  configurati (`COMMAND_PREFIXES`), disponibile ai middleware prima del routing. Prima c'era solo `Update::getCommand()`,
+  che conosce soltanto `/comando`.
+- `Router::listen()`: più ascoltatori per lo stesso tipo di update, tutti eseguiti in ordine prima del routing
+  (`onUpdateType()` resta a un handler per tipo, l'ultimo vince).
+- `TelegramClient::__call()` accetta argomenti con nome (`$client->nuovoMetodo(chat_id: $id)`): PHP li inoltra al
+  `__call()` con le chiavi, a differenza di quanto scritto finora nella documentazione.
+
+### Modificato
+- **`ObjectHydrator` (e quindi `resultAs()`, `Update::getMessage()`/`getFrom()`/`getChat()`) ora tipizza anche liste e tipi
+  astratti**: `$message->entities` è una lista di `MessageEntity` e non più di array, `$message->forward_origin` un
+  `MessageOriginUser`/... e non più un array. Il codice che li leggeva come array (`$m->entities[0]['type']`) va
+  aggiornato (`$m->entities[0]->type`). Valori astratti sconosciuti o senza discriminante restano array.
+
+### Interno
+- Copertura dei test salita al 95% delle righe di `src/` (soglia CI 90); nuovi test per `WebhookValidator`, `Connection`,
+  `DriverDetector`, `InputFile`, `TelegramRateLimiter`, `LogSupport`, `UpdateType` e le eccezioni.
+
 ## [3.5.0] - 2026-12-29
 
 ### Aggiunto
@@ -98,7 +124,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...HEAD
+[3.6.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...3.6.0
 [3.5.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...3.5.0
 [3.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...3.4.0
 [3.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.2...3.3.0

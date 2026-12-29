@@ -6,7 +6,7 @@ namespace Bazzastyle\BazzaBot\Tests\Unit\Http;
 
 use Bazzastyle\BazzaBot\Exception\HydrationException;
 use Bazzastyle\BazzaBot\Http\ObjectHydrator;
-use Bazzastyle\BazzaBot\Types\{Chat, Message, User};
+use Bazzastyle\BazzaBot\Types\{Chat, ChatMemberBanned, ChatMemberLeft, ChatMemberMember, ChatMemberOwner, InlineKeyboardButton, InlineKeyboardMarkup, Message, MessageEntity, MessageOriginUser, User};
 use PHPUnit\Framework\TestCase;
 
 final class ObjectHydratorTest extends TestCase
@@ -39,18 +39,83 @@ final class ObjectHydratorTest extends TestCase
         self::assertInstanceOf(Chat::class, $message->reply_to_message->chat);
     }
 
-    public function testAbstractAndListFieldsStayPlainArrays(): void
+    public function testListsAndAbstractFieldsAreTypedToo(): void
     {
         $message = ObjectHydrator::hydrate(Message::class, $this->decode('{
             "message_id": 1, "date": 100, "chat": {"id": 1, "type": "private"},
             "forward_origin": {"type": "user", "date": 5, "sender_user": {"id": 2, "is_bot": false, "first_name": "X"}},
-            "entities": [{"type": "bold", "offset": 0, "length": 2}]
+            "entities": [{"type": "bold", "offset": 0, "length": 2}, {"type": "italic", "offset": 3, "length": 1}]
         }'));
 
-        // MessageOrigin is an interface: the concrete variant is not guessed.
-        self::assertSame('user', $message->forward_origin['type']);
-        self::assertSame(2, $message->forward_origin['sender_user']['id']);
-        self::assertSame([['type' => 'bold', 'offset' => 0, 'length' => 2]], $message->entities);
+        self::assertInstanceOf(MessageOriginUser::class, $message->forward_origin);
+        self::assertSame(2, $message->forward_origin->sender_user->id);
+        self::assertContainsOnlyInstancesOf(MessageEntity::class, $message->entities);
+        self::assertSame(['bold', 'italic'], array_map(static fn (MessageEntity $e): string => $e->type, $message->entities));
+    }
+
+    public function testListsOfListsAreHydratedAtEveryLevel(): void
+    {
+        $markup = ObjectHydrator::hydrate(InlineKeyboardMarkup::class, $this->decode(
+            '{"inline_keyboard": [[{"text": "A", "callback_data": "a"}, {"text": "B", "callback_data": "b"}], [{"text": "C", "url": "https://x.y"}]]}',
+        ));
+
+        self::assertCount(2, $markup->inline_keyboard);
+        self::assertContainsOnlyInstancesOf(InlineKeyboardButton::class, $markup->inline_keyboard[0]);
+        self::assertSame('https://x.y', $markup->inline_keyboard[1][0]->url);
+    }
+
+    public function testEveryChatMemberVariantIsToldApartByItsStatus(): void
+    {
+        $user = '{"id": 1, "is_bot": false, "first_name": "A"}';
+        $expected = [
+            'creator' => [ChatMemberOwner::class, ', "is_anonymous": false'],
+            'member' => [ChatMemberMember::class, ''],
+            'left' => [ChatMemberLeft::class, ''],
+            'kicked' => [ChatMemberBanned::class, ', "until_date": 0'],
+        ];
+
+        foreach ($expected as $status => [$class, $extra]) {
+            $member = ObjectHydrator::hydrateAs(['ChatMember'], $this->decode('{"status": "' . $status . '", "user": ' . $user . $extra . '}'));
+            self::assertInstanceOf($class, $member, $status);
+        }
+    }
+
+    public function testAnUnknownOrMissingDiscriminatorKeepsAPlainArray(): void
+    {
+        // A subtype a newer Bot API might add must not break today's code.
+        $future = ObjectHydrator::hydrateAs(['ChatMember'], $this->decode('{"status": "a_status_from_the_future", "user": {"id": 1}}'));
+        $missing = ObjectHydrator::hydrateAs(['ChatMember'], $this->decode('{"user": {"id": 1}}'));
+
+        self::assertSame(['status' => 'a_status_from_the_future', 'user' => ['id' => 1]], $future);
+        self::assertSame(['user' => ['id' => 1]], $missing);
+    }
+
+    public function testTheHydratedGraphSerialisesBackToTheSamePayload(): void
+    {
+        $payload = '{"message_id":1,"date":100,"chat":{"id":-5,"type":"supergroup","title":"G"},'
+            . '"forward_origin":{"type":"channel","date":5,"chat":{"id":-9,"type":"channel"},"message_id":3},'
+            . '"entities":[{"type":"bold","offset":0,"length":2},{"type":"text_link","offset":3,"length":4,"url":"https://a.b"}],'
+            . '"photo":[{"file_id":"a","file_unique_id":"u","width":1,"height":2}],'
+            . '"reply_markup":{"inline_keyboard":[[{"text":"A","callback_data":"a"}]]},"text":"hi"}';
+
+        $message = ObjectHydrator::hydrate(Message::class, $this->decode($payload));
+
+        self::assertJsonStringEqualsJsonString($payload, (string) json_encode($message));
+    }
+
+    public function testHydrateAsHandlesListsScalarsAndAlternatives(): void
+    {
+        $users = ObjectHydrator::hydrateAs(['Array<User>'], json_decode('[{"id":1,"is_bot":false,"first_name":"A"},{"id":2,"is_bot":true,"first_name":"B"}]'));
+        self::assertContainsOnlyInstancesOf(User::class, $users);
+        self::assertCount(2, $users);
+
+        self::assertTrue(ObjectHydrator::hydrateAs(['bool'], true));
+        self::assertSame('abc', ObjectHydrator::hydrateAs(['string'], 'abc'));
+        self::assertTrue(ObjectHydrator::hydrateAs(['Message', 'bool'], true), 'editMessageText answering true');
+        self::assertInstanceOf(
+            Message::class,
+            ObjectHydrator::hydrateAs(['Message', 'bool'], $this->decode('{"message_id":1,"date":1,"chat":{"id":1,"type":"private"}}')),
+        );
     }
 
     public function testUnknownFieldsAreIgnored(): void

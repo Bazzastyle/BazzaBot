@@ -18,6 +18,7 @@
         <exclude>
             <directory>src/Types</directory>
             <file>src/Http/GeneratedMethods.php</file>
+            <file>src/Http/TypeRegistry.php</file>
         </exclude>
     </source>
 </phpunit>

@@ -1,0 +1,187 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Regenerates src/Http/TypeRegistry.php: the machine-readable facts that ObjectHydrator and
+ * TelegramResponse::value() need and that the generated classes do not carry in their signatures:
+ *
+ *  - METHOD_RESULTS: what each Bot API method returns ("Message", "Array<Update>", "bool", ...).
+ *  - FIELDS: for each Types class, the fields that are lists or abstract types, with their element
+ *    type ("Array<MessageEntity>", "Array<Array<InlineKeyboardButton>>", "ChatMember"). The
+ *    constructors only say `array` or an interface there.
+ *  - DISCRIMINATORS: for each abstract type, the field whose value tells the concrete class
+ *    ("status" => creator, administrator, ...), read from the "always “x”" wording of the spec. An
+ *    abstract type whose subtypes cannot all be told apart this way is left out, and its values
+ *    stay plain arrays.
+ *
+ * Run it with tools/generate-api.php (it follows generate-types.php).
+ */
+
+require __DIR__ . '/lib/spec-support.php';
+
+const REGISTRY_PATH = __DIR__ . '/../src/Http/TypeRegistry.php';
+
+/** Field names that can act as a discriminator. */
+const DISCRIMINATOR_FIELDS = ['type', 'status', 'source'];
+
+/**
+ * Peels every "Array<...>" wrapper off a spec type.
+ *
+ * @param string $type Raw spec type, e.g. "Array<Array<InlineKeyboardButton>>".
+ * @return string The innermost type, e.g. "InlineKeyboardButton".
+ */
+function innermostType(string $type): string
+{
+    while (str_starts_with($type, 'Array<') && str_ends_with($type, '>')) {
+        $type = substr($type, 6, -1);
+    }
+
+    return $type;
+}
+
+/**
+ * Reads the constant value a subtype fixes for a field ("always “creator”", "must be “user”").
+ *
+ * @param stdClass $subtype Concrete type definition.
+ * @param string $fieldName Candidate discriminator field.
+ * @return string|null The value, or null when the field does not pin one.
+ */
+function fixedValue(stdClass $subtype, string $fieldName): ?string
+{
+    foreach ($subtype->fields ?? [] as $field) {
+        if ($field->name !== $fieldName || $field->types !== ['string']) {
+            continue;
+        }
+
+        if (preg_match('/(?:always|must be)\s+[“"]([^”"]+)[”"]/u', $field->description, $m) === 1) {
+            return $m[1];
+        }
+
+        if (preg_match('/(?:always|must be)\s+([a-z][a-z_]*)\b/u', $field->description, $m) === 1) {
+            return $m[1];
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Tells a PHP string literal for the generated file.
+ *
+ * @param string $value Raw string.
+ * @return string Single-quoted literal.
+ */
+function phpString(string $value): string
+{
+    return "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $value) . "'";
+}
+
+/**
+ * Normalises the few scalar spellings the spec uses for results ("integer") to the ones the hydrator knows.
+ *
+ * @param string $type Raw spec type, possibly wrapped in Array<...>.
+ * @return string The same type with "integer" replaced by "int".
+ */
+function normaliseResultType(string $type): string
+{
+    return preg_replace('/\binteger\b/', 'int', $type) ?? $type;
+}
+
+$spec = fetchSpec();
+$abstractNames = abstractTypeNames($spec);
+$known = knownTypeNames($spec);
+$byName = [];
+foreach ($spec->types as $type) {
+    $byName[$type->name] = $type;
+}
+
+// -- DISCRIMINATORS ----------------------------------------------------------
+$discriminators = [];
+foreach (array_keys($abstractNames) as $abstract) {
+    foreach (DISCRIMINATOR_FIELDS as $fieldName) {
+        $classes = [];
+        $complete = true;
+        foreach ($byName[$abstract]->extended_by as $subtypeName) {
+            $value = isset($byName[$subtypeName]) ? fixedValue($byName[$subtypeName], $fieldName) : null;
+            if ($value === null || isset($classes[$value])) {
+                $complete = false;
+                break;
+            }
+            $classes[$value] = $subtypeName;
+        }
+
+        if ($complete && $classes !== []) {
+            $discriminators[$abstract] = ['field' => $fieldName, 'classes' => $classes];
+            break;
+        }
+    }
+}
+
+// -- FIELDS ------------------------------------------------------------------
+$fields = [];
+foreach ($spec->types as $type) {
+    if ($type->name === 'InputFile' || isset($abstractNames[$type->name])) {
+        continue;
+    }
+
+    foreach ($type->fields ?? [] as $field) {
+        if (count($field->types) !== 1) {
+            continue;
+        }
+
+        $raw = $field->types[0];
+        $inner = innermostType($raw);
+        $isList = $raw !== $inner;
+        if (($isList && isset($known[$inner])) || (!$isList && isset($abstractNames[$raw]))) {
+            $fields[$type->name][$field->name] = $raw;
+        }
+    }
+}
+
+// -- Output -------------------------------------------------------------------
+$lines = [];
+$lines[] = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Bazzastyle\\BazzaBot\\Http;\n";
+$lines[] = "/**\n * AUTO-GENERATED — DO NOT EDIT BY HAND.\n *\n * Generated by tools/generate-registry.php from the Telegram Bot API spec (version {$spec->version}).\n"
+    . " * Regenerate with: php tools/generate-api.php\n *\n * Read by ObjectHydrator and TelegramResponse::value(); see tools/generate-registry.php for what each table holds.\n */\n"
+    . "final class TypeRegistry\n{";
+
+$lines[] = "    /** Bot API method => what it returns, as spec type names ('Message', 'bool', 'Array<Update>'). */\n    public const METHOD_RESULTS = [";
+foreach ($spec->methods as $method) {
+    $lines[] = '        ' . phpString($method->name) . ' => [' . implode(', ', array_map(static fn (string $t): string => phpString(normaliseResultType($t)), $method->return_types ?? [])) . '],';
+}
+$lines[] = "    ];\n";
+
+$lines[] = "    /** Types class => field => spec type, for list and abstract-typed fields only. */\n    public const FIELDS = [";
+foreach ($fields as $class => $classFields) {
+    $lines[] = '        ' . phpString($class) . ' => [';
+    foreach ($classFields as $name => $raw) {
+        $lines[] = '            ' . phpString($name) . ' => ' . phpString($raw) . ',';
+    }
+    $lines[] = '        ],';
+}
+$lines[] = "    ];\n";
+
+$lines[] = "    /** Abstract type => the field that selects the concrete class, and value => class. */\n    public const DISCRIMINATORS = [";
+foreach ($discriminators as $abstract => $info) {
+    $lines[] = '        ' . phpString($abstract) . " => [\n            'field' => " . phpString($info['field']) . ",\n            'classes' => [";
+    foreach ($info['classes'] as $value => $class) {
+        $lines[] = '                ' . phpString((string) $value) . ' => ' . phpString($class) . ',';
+    }
+    $lines[] = "            ],\n        ],";
+}
+$lines[] = "    ];\n}\n";
+
+file_put_contents(REGISTRY_PATH, implode("\n", $lines));
+
+$unresolved = array_keys(array_diff_key($abstractNames, $discriminators));
+fwrite(STDOUT, sprintf(
+    "Generated registry: %d methods, %d classes with list/abstract fields, %d discriminated abstract types -> %s\n"
+    . "Abstract types without a discriminator (stay arrays): %s\n",
+    count($spec->methods),
+    count($fields),
+    count($discriminators),
+    REGISTRY_PATH,
+    implode(', ', $unresolved) ?: 'none',
+));

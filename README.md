@@ -21,7 +21,7 @@ Nessuna dipendenza runtime a parte le estensioni PHP native (`curl`, `json`, `mb
   (30 msg/sec globali, 1 msg/sec per chat, 20 msg/min per gruppo), con gestione automatica dei 429.
   In memoria per il polling, oppure su file con lock **condiviso tra tutti i processi** per webhook + PHP-FPM
   (vedi "Rate limit condiviso tra processi").
-- **Risposte tipizzate**: `TelegramResponse::resultAs(Message::class)` e gli accessori `Update::getMessage()`,
+- **Risposte tipizzate**: `->value()` su ogni metodo generato (`sendMessage()` dà un `Message`, `getChatAdministrators()` una lista di `ChatMemberOwner`/`ChatMemberAdministrator`/...), `resultAs()` e gli accessori `Update::getMessage()`,
   `getFrom()`, `getChat()` restituiscono oggetti `Types\*` invece di `stdClass` (vedi "Risposte tipizzate").
 - **Update falliti nel webhook**: Telegram riconsegna un update che risponde con errore; il numero di
   riconsegne è limitato (vedi "Update che falliscono nel webhook").
@@ -142,6 +142,20 @@ controllo separato. `AdminList` è indipendente da `Bot`: puoi costruirla a mano
 > serve `use ($bot)` esplicito per usare `$bot->admins` dentro un handler, come nell'esempio sopra
 > e in `examples/updates/message.php` (comando `/ban`).
 
+#### Il comando visto da middleware e handler
+
+`Update::getCommand()` conosce solo la convenzione Telegram (`/comando`). Quello che il `Router` instrada davvero, con i
+prefissi di `COMMAND_PREFIXES`, lo dà il `Context`, già disponibile ai middleware (si calcola prima della pipeline):
+
+```php
+$context->command();           // "ban"   per "/ban x", ".ban x" e "#BAN x" (minuscolo, senza prefisso e senza @bot)
+$context->commandArguments();  // "x"     ("" se non ci sono argomenti, null se non è un comando)
+$context->commandPrefix();     // "/", "." o "#": quale prefisso l'ha introdotto
+```
+
+Un testo che per il `Router` non è un comando (per esempio `/start` quando i prefissi sono solo `.`) dà `null`. Un
+`Context` che non è passato da un `Router` ripiega su `Update::getCommand()`.
+
 ### Un file per ogni tipo di update
 
 Comandi e callback_data coprono i casi più comuni, ma un bot spesso deve reagire anche ad altri
@@ -156,6 +170,19 @@ $bot->router->onUpdateType(UpdateType::Poll, function (Context $context): void {
     // ...
 });
 ```
+
+`onUpdateType()` tiene **un solo** handler per tipo (l'ultimo registrato vince) e partecipa al "vince il primo che
+corrisponde". Quando più moduli devono reagire allo stesso evento (statistiche, audit, moderazione...) usa `listen()`:
+tutti gli ascoltatori del tipo girano, in ordine di registrazione, dopo i middleware e prima del routing, che poi sceglie
+comunque il suo unico handler.
+
+```php
+$bot->router->listen(UpdateType::Message, fn (Context $c) => $stats->count($c->update));
+$bot->router->listen(UpdateType::Message, fn (Context $c) => $audit->log($c->update));
+$bot->router->command('start', $startHandler);   // gira comunque, dopo i due ascoltatori
+```
+
+Un ascoltatore che chiama `$context->stopPropagation()` interrompe gli ascoltatori successivi e il routing.
 
 `examples/updates/` contiene un file per ciascun tipo non gestito da comando/callback (uno per
 file come in `vendor/bazzastyle/bazzabot/example/update/`, ma qui ogni file si registra da solo
@@ -299,8 +326,15 @@ Per un metodo aggiunto da Telegram dopo l'ultima rigenerazione (quindi non ancor
 $bot->client->call('someBrandNewMethod', ['chat_id' => $chatId]);
 ```
 
-> `__call()` magico non supporta i named argument di PHP (che non vengono inoltrati con le
-> chiavi), quindi per i metodi non ancora generati usa sempre `call()` con un array esplicito.
+Funziona anche il `__call()` magico, con argomenti con nome come sui metodi generati (o con un solo array):
+
+```php
+$bot->client->someBrandNewMethod(chat_id: $chatId, flag: true);
+$bot->client->someBrandNewMethod(['chat_id' => $chatId]);
+```
+
+Gli argomenti posizionali (o misti a quelli con nome) sono rifiutati con `BadMethodCallException`: senza una firma
+generata non c'è un nome da dare al parametro.
 
 ### Usare i Types come oggetti invece di array
 
@@ -349,7 +383,7 @@ machine-readable mantenuta dalla community su
 tutto dopo un aggiornamento Telegram:
 
 ```bash
-php tools/generate-api.php   # equivale a: generate-types.php + generate-methods.php
+php tools/generate-api.php   # equivale a: generate-types.php + generate-methods.php + generate-registry.php
 composer dump-autoload       # solo se sono stati aggiunti nuovi Types (nuove classi)
 composer test
 ```
@@ -365,15 +399,23 @@ a mano i file generati — le modifiche andrebbero perse alla rigenerazione succ
 
 ### Risposte tipizzate
 
-I Types descrivono ciò che invii, ma anche ciò che ricevi: `ObjectHydrator` trasforma lo `stdClass` di Telegram
-nello stesso oggetto che useresti per inviarlo.
+I Types descrivono ciò che invii, ma anche ciò che ricevi. Ogni metodo generato sa che cosa restituisce Telegram, e
+`value()` te lo dà già tipizzato:
 
 ```php
-use Bazzastyle\BazzaBot\Types\Message;
+$message = $bot->client->sendMessage(chat_id: $chatId, text: 'Ciao')->value();   // Message
+$message->message_id;                    // int
+$message->chat->type;                    // Chat, non stdClass
+$message->entities;                      // list<MessageEntity>
 
-$message = $bot->client->sendMessage(chat_id: $chatId, text: 'Ciao')->resultAs(Message::class);
-$message->message_id;     // int
-$message->chat->type;     // Chat, non stdClass
+$admins = $bot->client->getChatAdministrators(chat_id: $groupId)->value();       // list<ChatMember>
+foreach ($admins as $admin) {
+    if ($admin instanceof ChatMemberOwner) { /* ... */ }                          // creator
+    if ($admin instanceof ChatMemberAdministrator) { $admin->can_delete_messages; }
+}
+
+$bot->client->deleteMessage(chat_id: $chatId, message_id: 5)->value();           // bool
+$bot->client->getChatMemberCount(chat_id: $groupId)->value();                    // int
 
 // Dentro un handler:
 $context->update->getMessage(); // ?Message (anche il messaggio a cui è legato un callback_query)
@@ -381,13 +423,23 @@ $context->update->getFrom();    // ?User
 $context->update->getChat();    // ?Chat
 ```
 
-- `resultAs($class)` per un oggetto, `resultListAs($class)` per una lista. Se la risposta non è `ok` o la forma non
-  corrisponde lancia `HydrationException` (lo `stdClass` grezzo resta sempre disponibile in `$response->result`).
-- I campi che puntano a un Type concreto sono idratati ricorsivamente (`$message->chat`, `$message->from`,
-  `$message->reply_to_message`, ...).
-- I campi **astratti** (`MessageOrigin`, `ChatMember`, ... : la variante concreta dipende da un campo discriminante)
-  e le **liste** (`$message->entities`, `$message->photo`) restano array associativi, che ogni Type accetta già come
-  alternativa. I campi che la tua versione dei Types non conosce vengono ignorati.
+- Il tipo è anche nel docblock (`@return TelegramResponse<Message>`, `TelegramResponse<list<ChatMember>>`), quindi
+  PHPStan e l'IDE lo conoscono; la firma nativa resta `TelegramResponse`, per questo non cambia nulla per il codice
+  esistente. Un metodo che può rispondere in due modi (`editMessageText`: `Message` o `true`) dà quello arrivato.
+- `value()` lancia `TelegramApiException` se la risposta non è `ok` (come `throwIfError()`) e `HydrationException` se il
+  risultato non ha la forma documentata. Il risultato grezzo resta in `$response->result`. Per un metodo che il
+  framework non conosce (una `call()` per un metodo Bot API più nuovo) `value()` restituisce il risultato decodificato.
+- `resultAs($class)` e `resultListAs($class)` restano per chi vuole scegliere la classe.
+- L'idratazione è ricorsiva: oggetti annidati (`$message->chat`), **liste** anche di liste (`$message->entities`,
+  `$markup->inline_keyboard[0][0]`) e **tipi astratti** (`MessageOrigin`, `ChatMember`, `ReactionType`,
+  `TransactionPartner`, ...), la cui classe concreta si sceglie dal campo discriminante (`type`, `status` o `source`).
+  Serializzando il risultato con `json_encode()` si riottiene lo stesso payload.
+- Restano array associativi: un valore astratto con discriminante assente o **sconosciuto** (una variante aggiunta da
+  una Bot API più nuova: il tuo codice non si rompe), e i tre tipi astratti senza discriminante (`MaybeInaccessibleMessage`,
+  `InlineQueryResult`, `InputMessageContent`). I campi che la tua versione dei Types non conosce vengono ignorati.
+- Le tabelle usate (cosa restituisce ogni metodo, quali campi sono liste, quale discriminante) sono in
+  `src/Http/TypeRegistry.php`, generato da `tools/generate-registry.php`; un test controlla che sia coerente con
+  Types e metodi, così una rigenerazione parziale non passa inosservata.
 
 ### Update che falliscono nel webhook
 
@@ -600,8 +652,8 @@ composer check-coverage   # fallisce se la copertura delle righe è sotto la sog
 ```
 
 - Con xdebug: `XDEBUG_MODE=coverage composer test:coverage`. phpdbg **non** è più supportato da PHPUnit.
-- Copertura attuale ≈ 86% delle righe di `src/` (esclusi `src/Types` e `GeneratedMethods.php`); la soglia in CI
-  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) è 80 e va alzata man mano.
+- Copertura attuale ≈ 95% delle righe di `src/` (esclusi `src/Types` e `GeneratedMethods.php`); la soglia in CI
+  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) è 90 e va alzata man mano.
 - `TelegramClient`, `CurlMultiPool` e `PollingRunner` sono testati contro un **server Telegram finto**
   (`tests/Support/FakeTelegramServer.php`, un processo PHP locale a eventi): nessun test tocca la rete reale.
   Simula errori API, 429 con `retry_after`, risposte malformate, timeout e ritardi, e permette di misurare la

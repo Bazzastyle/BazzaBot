@@ -43,6 +43,32 @@ final class EnvTest extends TestCase
         Env::load('/nonexistent/path/.env');
     }
 
+    public function testSkipsCommentsLinesWithoutAssignmentAndInvalidKeys(): void
+    {
+        $path = $this->writeTempEnv("# c\nNOEQUALS\n1BAD=x\n=x\nGOOD=1 # inline\nQ=\"a\\nb\"\nS='raw # kept'\n");
+
+        self::assertSame(['GOOD' => '1', 'Q' => "a\nb", 'S' => 'raw # kept'], Env::load($path));
+        unlink($path);
+    }
+
+    public function testPutIntoEnvironmentRespectsOverwriteFlag(): void
+    {
+        $key = 'BZB_ENV_TEST_' . bin2hex(random_bytes(3));
+
+        Env::putIntoEnvironment([$key => 'first']);
+        self::assertSame('first', getenv($key));
+
+        Env::putIntoEnvironment([$key => 'second']);
+        self::assertSame('first', getenv($key));
+
+        Env::putIntoEnvironment([$key => 'third'], true);
+        self::assertSame('third', getenv($key));
+        self::assertSame('third', $_ENV[$key]);
+
+        putenv($key);
+        unset($_ENV[$key]);
+    }
+
     private function writeTempEnv(string $content): string
     {
         $path = tempnam(sys_get_temp_dir(), 'tgfw_env_test_');

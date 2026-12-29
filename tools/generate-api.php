@@ -4,8 +4,8 @@
 declare(strict_types=1);
 
 /**
- * Convenience wrapper: regenerates both src/Types/*.php and
- * src/Http/GeneratedMethods.php from the current Telegram Bot API spec.
+ * Convenience wrapper: regenerates src/Types/*.php, src/Http/GeneratedMethods.php and
+ * src/Http/TypeRegistry.php from the current Telegram Bot API spec.
  * Run this whenever Telegram publishes a new Bot API version:
  *
  *   php tools/generate-api.php
@@ -22,9 +22,14 @@ passthru(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/generate-types.php'), $ty
 $methodsExit = 0;
 passthru(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/generate-methods.php'), $methodsExit);
 
+$registryExit = 0;
+if ($typesExit === 0) {
+    passthru(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/generate-registry.php'), $registryExit);
+}
+
 $signaturesExit = 0;
-if ($typesExit === 0 && $methodsExit === 0) {
+if ($typesExit === 0 && $methodsExit === 0 && $registryExit === 0) {
     passthru(PHP_BINARY . ' ' . escapeshellarg(__DIR__ . '/check-signatures.php'), $signaturesExit);
 }
 
-exit(max($typesExit, $methodsExit, $signaturesExit));
+exit(max($typesExit, $methodsExit, $registryExit, $signaturesExit));

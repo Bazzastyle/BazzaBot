@@ -32,6 +32,38 @@ require __DIR__ . '/lib/spec-support.php';
 const OUTPUT_PATH = __DIR__ . '/../src/Http/GeneratedMethods.php';
 
 /**
+ * Turns a method's spec return types into the template argument of its TelegramResponse docblock:
+ * "Message", "Message|bool", "list<ChatMember>", "bool".
+ *
+ * @param array<int, string> $returnTypes Spec return types, e.g. ["Array<Update>"].
+ * @param array<string, true> $knownTypeNames Names that exist as generated classes or interfaces.
+ * @param array<string, true> $usedTypeNames written to: Types names referenced, for the `use` block
+ * @return string The template argument; "mixed" when a type is not recognised.
+ */
+function responseTemplate(array $returnTypes, array $knownTypeNames, array &$usedTypeNames): string
+{
+    $parts = [];
+    foreach ($returnTypes as $type) {
+        $type = preg_replace('/\\binteger\\b/', 'int', $type) ?? $type; // the spec spells some results "integer"
+        $isList = str_starts_with($type, 'Array<') && str_ends_with($type, '>');
+        $inner = $isList ? substr($type, 6, -1) : $type;
+
+        if (in_array($inner, ['int', 'string', 'bool', 'float'], true)) {
+            $name = $inner;
+        } elseif (isset($knownTypeNames[$inner])) {
+            $name = $inner;
+            $usedTypeNames[$inner] = true;
+        } else {
+            return 'mixed';
+        }
+
+        $parts[] = $isList ? "list<{$name}>" : $name;
+    }
+
+    return $parts === [] ? 'mixed' : implode('|', array_unique($parts));
+}
+
+/**
  * @param stdClass $method Method definition from the spec.
  * @param array<string, true> $abstractNames
  * @param array<string, true> $knownTypeNames
@@ -87,13 +119,15 @@ function generateMethod(stdClass $method, array $abstractNames, array $knownType
         ? "        return \$this->call(__FUNCTION__, []);"
         : "        \$args = [];\n" . implode("\n", $bodyLines) . "\n\n        return \$this->call(__FUNCTION__, \$args);";
 
+    $template = responseTemplate($method->return_types ?? [], $knownTypeNames, $usedTypeNames);
+
     $docLines = array_merge(
         ['     * ' . wrapComment($method->description, '     * ')],
         ['     *'],
         ['     * @see https://core.telegram.org/bots/api#' . strtolower($method->name)],
         $docParamLines === [] ? [] : array_merge(['     *'], $docParamLines),
         ['     *'],
-        ['     * @return TelegramResponse Telegram\'s response; its "ok" flag is false when the API call failed.'],
+        ["     * @return TelegramResponse<{$template}> Telegram's response; its \"ok\" flag is false when the API call failed, and value() gives the typed result."],
         ['     * @throws \\Bazzastyle\\BazzaBot\\Exception\\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.'],
         ['     * @throws \\JsonException If an array or object parameter cannot be JSON-encoded.'],
     );

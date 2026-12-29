@@ -6,11 +6,26 @@ namespace Bazzastyle\BazzaBot\Http;
 
 use Bazzastyle\BazzaBot\Types\{
     AcceptedGiftTypes,
+    BotAccessSettings,
+    BotCommand,
     BotCommandScope,
+    BotDescription,
+    BotFullInfo,
+    BotName,
+    BotShortDescription,
+    BusinessConnection,
     ChatAdministratorRights,
+    ChatFullInfo,
+    ChatInviteLink,
+    ChatMember,
     ChatPermissions,
+    ChatShareThemeBackdrops,
     EphemeralMessageParameters,
+    File,
     ForceReply,
+    ForumTopic,
+    GameHighScore,
+    Gifts,
     InlineKeyboardMarkup,
     InlineQueryResult,
     InlineQueryResultsButton,
@@ -25,10 +40,29 @@ use Bazzastyle\BazzaBot\Types\{
     LinkPreviewOptions,
     MaskPosition,
     MenuButton,
+    Message,
+    MessageId,
+    OwnedGifts,
+    Poll,
+    PreparedInlineMessage,
+    PreparedKeyboardButton,
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
     ReplyParameters,
+    SentGuestMessage,
+    SentWebAppMessage,
+    StarAmount,
+    StarTransactions,
+    Sticker,
+    StickerSet,
+    Story,
     SuggestedPostParameters,
+    UniqueGift,
+    Update,
+    UserChatBoosts,
+    UserProfileAudios,
+    UserProfilePhotos,
+    WebhookInfo,
 };
 
 /**
@@ -60,7 +94,7 @@ trait GeneratedMethods
      *     starting from -offset update from the end of the updates queue. All previous updates will be
      *     forgotten. (optional)
      * @param ?int $limit Limits the number of updates to be retrieved. Values between 1-100 are accepted. Defaults to 100. (optional)
-     * @param ?int $timeout Timeout in seconds for long polling. Defaults to 0, i.e. usual short polling. Should be positive,
+     * @param ?int $timeout Timeout in seconds for long polling. Defaults to 0, i.e. usual short polling. Should be positive;
      *     short polling should be used for testing purposes only. (optional)
      * @param ?array $allowed_updates A JSON-serialized list of the update types you want your bot to receive. For example, specify
      *     ["message", "edited_channel_post", "callback_query"] to only receive updates of these types. See
@@ -69,7 +103,7 @@ trait GeneratedMethods
      *     the previous setting will be used.Please note that this parameter doesn't affect updates created
      *     before the call to getUpdates, so unwanted updates may be received for a short period of time. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<Update>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -93,7 +127,7 @@ trait GeneratedMethods
      * Use this method to specify a URL and receive incoming updates via an outgoing webhook. Whenever
      * there is an update for the bot, we will send an HTTPS POST request to the specified URL, containing
      * a JSON-serialized Update. In case of an unsuccessful request (a request with response HTTP status
-     * code different from 2XY), we will repeat the request and give up after a reasonable amount of
+     * code different from 2XY), we will repeat the request and give up after a reasonable number of
      * attempts. Returns True on success. If you'd like to make sure that the webhook was set by you, you
      * can specify secret data in the parameter secret_token. If specified, the request will contain a
      * header “X-Telegram-Bot-Api-Secret-Token” with the secret token as content.
@@ -113,13 +147,13 @@ trait GeneratedMethods
      *     Update for a complete list of available update types. Specify an empty list to receive all update
      *     types except chat_member, message_reaction, and message_reaction_count (default). If not specified,
      *     the previous setting will be used.Please note that this parameter doesn't affect updates created
-     *     before the call to the setWebhook, so unwanted updates may be received for a short period of time. (optional)
+     *     before the call to setWebhook, so unwanted updates may be received for a short period of time. (optional)
      * @param ?bool $drop_pending_updates Pass True to drop all pending updates (optional)
      * @param ?string $secret_token A secret token to be sent in a header “X-Telegram-Bot-Api-Secret-Token” in every webhook
      *     request, 1-256 characters. Only characters A-Z, a-z, 0-9, _ and - are allowed. The header is useful
      *     to ensure that the request comes from a webhook set by you. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -153,7 +187,7 @@ trait GeneratedMethods
      *
      * @param ?bool $drop_pending_updates Pass True to drop all pending updates (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -168,12 +202,13 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to get current webhook status. Requires no parameters. On success, returns a
-     * WebhookInfo object. If the bot is using getUpdates, will return an object with the url field empty.
+     * Use this method to get the current webhook status. Requires no parameters. On success, returns a
+     * WebhookInfo object. If the bot is using getUpdates, it will return an object with the url field
+     * empty.
      *
      * @see https://core.telegram.org/bots/api#getwebhookinfo
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<WebhookInfo> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -184,11 +219,11 @@ trait GeneratedMethods
 
     /**
      * A simple method for testing your bot's authentication token. Requires no parameters. Returns
-     * information about the bot in form of a BotFullInfo object.
+     * information about the bot in the form of a BotFullInfo object.
      *
      * @see https://core.telegram.org/bots/api#getme
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BotFullInfo> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -199,14 +234,14 @@ trait GeneratedMethods
 
     /**
      * Use this method to log out from the cloud Bot API server before launching the bot locally. You must
-     * log out the bot before running it locally, otherwise there is no guarantee that the bot will receive
-     * updates. After a successful call, you can immediately log in on a local server, but will not be able
-     * to log in back to the cloud Bot API server for 10 minutes. Returns True on success. Requires no
-     * parameters.
+     * log out the bot before running it locally; otherwise, there is no guarantee that the bot will
+     * receive updates. After a successful call, you can immediately log in on a local server, but will not
+     * be able to log back in to the cloud Bot API server for 10 minutes. Returns True on success. Requires
+     * no parameters.
      *
      * @see https://core.telegram.org/bots/api#logout
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -223,7 +258,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#close
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -262,7 +297,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -329,7 +364,7 @@ trait GeneratedMethods
      * @param SuggestedPostParameters|array|null $suggested_post_parameters A JSON-serialized object containing the parameters of the suggested post to send; for direct
      *     messages chats only (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -382,7 +417,7 @@ trait GeneratedMethods
      * @param ?bool $disable_notification Sends the messages silently. Users will receive a notification with no sound. (optional)
      * @param ?bool $protect_content Protects the contents of the forwarded messages from forwarding and saving (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<MessageId>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -447,7 +482,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<MessageId> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -517,7 +552,7 @@ trait GeneratedMethods
      * @param ?bool $protect_content Protects the contents of the sent messages from forwarding and saving (optional)
      * @param ?bool $remove_caption Pass True to copy the messages without their captions (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<MessageId>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -582,7 +617,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -640,7 +675,7 @@ trait GeneratedMethods
      *     upload a new video using multipart/form-data. More information on Sending Files ». Sending live
      *     photos by a URL is currently unsupported.
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string $photo The static photo to send. Pass a file_id as String to send a photo that exists on the Telegram
-     *     servers (recommended) or upload a new video using multipart/form-data. More information on Sending
+     *     servers (recommended) or upload a new photo using multipart/form-data. More information on Sending
      *     Files ». Sending live photos by a URL is currently unsupported.
      * @param ?string $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent (optional)
      * @param int|string|null $chat_id Unique identifier for the target chat or username of the target bot, supergroup, or channel in the
@@ -650,13 +685,13 @@ trait GeneratedMethods
      * @param ?int $direct_messages_topic_id Identifier of the direct messages topic to which the message will be sent; required if the message
      *     is sent to a direct messages chat (optional)
      * @param EphemeralMessageParameters|array|null $ephemeral_message_parameters A JSON-serialized object containing the parameters of the ephemeral message to send (optional)
-     * @param ?string $caption Video caption (may also be used when resending videos by file_id), 0-1024 characters after entities
-     *     parsing (optional)
-     * @param ?string $parse_mode Mode for parsing entities in the video caption. See formatting options for more details. (optional)
+     * @param ?string $caption Live photo caption (may also be used when resending live photos by file_id), 0-1024 characters after
+     *     entities parsing (optional)
+     * @param ?string $parse_mode Mode for parsing entities in the live photo caption. See formatting options for more details. (optional)
      * @param ?array $caption_entities A JSON-serialized list of special entities that appear in the caption, which can be specified
      *     instead of parse_mode (optional)
      * @param ?bool $show_caption_above_media Pass True if the caption must be shown above the message media (optional)
-     * @param ?bool $has_spoiler Pass True if the video needs to be covered with a spoiler animation (optional)
+     * @param ?bool $has_spoiler Pass True if the live photo needs to be covered with a spoiler animation (optional)
      * @param ?bool $disable_notification Sends the message silently. Users will receive a notification with no sound. (optional)
      * @param ?bool $protect_content Protects the contents of the sent message from forwarding and saving (optional)
      * @param ?bool $allow_paid_broadcast Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1
@@ -669,7 +704,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -722,7 +757,7 @@ trait GeneratedMethods
     /**
      * Use this method to send audio files, if you want Telegram clients to display them in the music
      * player. Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned.
-     * Bots can currently send audio files of up to 50 MB in size, this limit may be changed in the future.
+     * Bots can currently send audio files of up to 50 MB in size; this limit may be changed in the future.
      * For sending voice messages, use the sendVoice method instead.
      *
      * @see https://core.telegram.org/bots/api#sendaudio
@@ -748,7 +783,7 @@ trait GeneratedMethods
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $thumbnail Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported
      *     server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's
      *     width and height should not exceed 320. Ignored if the file is not uploaded using
-     *     multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can
+     *     multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can
      *     pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under
      *     <file_attach_name>. More information on Sending Files » (optional)
      * @param ?bool $disable_notification Sends the message silently. Users will receive a notification with no sound. (optional)
@@ -763,7 +798,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -817,7 +852,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to send general files. On success, the sent Message is returned. Bots can currently
-     * send files of any type of up to 50 MB in size, this limit may be changed in the future.
+     * send files of any type of up to 50 MB in size; this limit may be changed in the future.
      *
      * @see https://core.telegram.org/bots/api#senddocument
      *
@@ -835,7 +870,7 @@ trait GeneratedMethods
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $thumbnail Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported
      *     server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's
      *     width and height should not exceed 320. Ignored if the file is not uploaded using
-     *     multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can
+     *     multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can
      *     pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under
      *     <file_attach_name>. More information on Sending Files » (optional)
      * @param ?string $caption Document caption (may also be used when resending documents by file_id), 0-1024 characters after
@@ -856,7 +891,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -905,9 +940,9 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to send video files, Telegram clients support MPEG4 videos (other formats may be
+     * Use this method to send video files; Telegram clients support MPEG4 videos (other formats may be
      * sent as Document). On success, the sent Message is returned. Bots can currently send video files of
-     * up to 50 MB in size, this limit may be changed in the future.
+     * up to 50 MB in size; this limit may be changed in the future.
      *
      * @see https://core.telegram.org/bots/api#sendvideo
      *
@@ -928,7 +963,7 @@ trait GeneratedMethods
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $thumbnail Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported
      *     server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's
      *     width and height should not exceed 320. Ignored if the file is not uploaded using
-     *     multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can
+     *     multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can
      *     pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under
      *     <file_attach_name>. More information on Sending Files » (optional)
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $cover Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram
@@ -956,7 +991,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1020,7 +1055,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to send animation files (GIF or H.264/MPEG-4 AVC video without sound). On success,
-     * the sent Message is returned. Bots can currently send animation files of up to 50 MB in size, this
+     * the sent Message is returned. Bots can currently send animation files of up to 50 MB in size; this
      * limit may be changed in the future.
      *
      * @see https://core.telegram.org/bots/api#sendanimation
@@ -1042,10 +1077,10 @@ trait GeneratedMethods
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $thumbnail Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported
      *     server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's
      *     width and height should not exceed 320. Ignored if the file is not uploaded using
-     *     multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can
+     *     multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can
      *     pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under
      *     <file_attach_name>. More information on Sending Files » (optional)
-     * @param ?string $caption Animation caption (may also be used when resending animation by file_id), 0-1024 characters after
+     * @param ?string $caption Animation caption (may also be used when resending animations by file_id), 0-1024 characters after
      *     entities parsing (optional)
      * @param ?string $parse_mode Mode for parsing entities in the animation caption. See formatting options for more details. (optional)
      * @param ?array $caption_entities A JSON-serialized list of special entities that appear in the caption, which can be specified
@@ -1064,7 +1099,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1124,7 +1159,7 @@ trait GeneratedMethods
      * Use this method to send audio files, if you want Telegram clients to display the file as a playable
      * voice message. For this to work, your audio must be in an .OGG file encoded with OPUS, or in .MP3
      * format, or in .M4A format (other formats may be sent as Audio or Document). On success, the sent
-     * Message is returned. Bots can currently send voice messages of up to 50 MB in size, this limit may
+     * Message is returned. Bots can currently send voice messages of up to 50 MB in size; this limit may
      * be changed in the future.
      *
      * @see https://core.telegram.org/bots/api#sendvoice
@@ -1157,7 +1192,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1204,7 +1239,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to send a rounded square MPEG4 video of up to 1 minute long. On success, the sent
+     * Use this method to send a rounded square MPEG4 video up to 1 minute long. On success, the sent
      * Message is returned.
      *
      * @see https://core.telegram.org/bots/api#sendvideonote
@@ -1225,7 +1260,7 @@ trait GeneratedMethods
      * @param \Bazzastyle\BazzaBot\Http\InputFile|string|null $thumbnail Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported
      *     server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's
      *     width and height should not exceed 320. Ignored if the file is not uploaded using
-     *     multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can
+     *     multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can
      *     pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under
      *     <file_attach_name>. More information on Sending Files » (optional)
      * @param ?bool $disable_notification Sends the message silently. Users will receive a notification with no sound. (optional)
@@ -1240,7 +1275,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1320,7 +1355,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1371,7 +1406,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to send again a shared widget created by the bot. Currently, in the production
+     * Use this method to resend a shared widget created by the bot. Currently, in the production
      * environment, widgets can be sent only to private chats, and sent widgets automatically have
      * protected content and therefore can't be forwarded. On success, the sent Message is returned.
      *
@@ -1396,7 +1431,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1451,7 +1486,7 @@ trait GeneratedMethods
      *     private chats of bots with forum topic mode enabled only (optional)
      * @param ?int $direct_messages_topic_id Identifier of the direct messages topic to which the message will be sent; required if the message
      *     is sent to a direct messages chat (optional)
-     * @param ?string $payload Bot-defined paid media payload, 0-128 bytes. This will not be displayed to the user, use it for your
+     * @param ?string $payload Bot-defined paid media payload, 0-128 bytes. This will not be displayed to the user; use it for your
      *     internal processes. (optional)
      * @param ?string $caption Media caption, 0-1024 characters after entities parsing (optional)
      * @param ?string $parse_mode Mode for parsing entities in the media caption. See formatting options for more details. (optional)
@@ -1469,7 +1504,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1517,7 +1552,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to send a group of photos, live photos, videos, documents or audios as an album.
-     * Documents and audio files can be only grouped in an album with messages of the same type. On
+     * Documents and audio files can only be grouped in an album with messages of the same type. On
      * success, an Array of Message objects that were sent is returned.
      *
      * @see https://core.telegram.org/bots/api#sendmediagroup
@@ -1537,7 +1572,7 @@ trait GeneratedMethods
      * @param ?string $message_effect_id Unique identifier of the message effect to be added to the message; for private chats only (optional)
      * @param ReplyParameters|array|null $reply_parameters Description of the message to reply to (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<Message>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1570,7 +1605,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to send point on the map. On success, the sent Message is returned.
+     * Use this method to send a point on the map. On success, the sent Message is returned.
      *
      * @see https://core.telegram.org/bots/api#sendlocation
      *
@@ -1604,7 +1639,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1686,7 +1721,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1767,7 +1802,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1830,8 +1865,8 @@ trait GeneratedMethods
      * @param ?bool $is_anonymous True, if the poll needs to be anonymous, defaults to True (optional)
      * @param ?string $type Poll type, “quiz” or “regular”, defaults to “regular” (optional)
      * @param ?bool $allows_multiple_answers Pass True if the poll allows multiple answers, defaults to False (optional)
-     * @param ?bool $allows_revoting Pass True if the poll allows to change chosen answer options, defaults to False for quizzes and to
-     *     True for regular polls (optional)
+     * @param ?bool $allows_revoting Pass True if the poll allows changing the chosen answer options, defaults to False for quizzes and
+     *     to True for regular polls (optional)
      * @param ?bool $shuffle_options Pass True if the poll options must be shown in random order (optional)
      * @param ?bool $allow_adding_options Pass True if answer options can be added to the poll after creation; not supported for anonymous
      *     polls and quizzes (optional)
@@ -1869,7 +1904,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -1964,7 +1999,7 @@ trait GeneratedMethods
      * @param ReplyParameters|array|null $reply_parameters A JSON-serialized object for description of the message to reply to (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2021,7 +2056,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2080,7 +2115,7 @@ trait GeneratedMethods
      *     after a short time or if the bot sends a message. To fully preserve the partial draft, the bot
      *     should send it as a new message. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2126,7 +2161,7 @@ trait GeneratedMethods
      * @param ?int $message_thread_id Unique identifier for the target message thread or topic of a forum; for supergroups and private
      *     chats of bots with forum topic mode enabled only (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2164,7 +2199,7 @@ trait GeneratedMethods
      *     used by bots. (optional)
      * @param ?bool $is_big Pass True to set the reaction with a big animation (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2193,7 +2228,7 @@ trait GeneratedMethods
      * @param ?int $offset Sequential number of the first photo to be returned. By default, all photos are returned. (optional)
      * @param ?int $limit Limits the number of photos to be retrieved. Values between 1-100 are accepted. Defaults to 100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<UserProfilePhotos> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2220,7 +2255,7 @@ trait GeneratedMethods
      * @param ?int $offset Sequential number of the first audio to be returned. By default, all audios are returned. (optional)
      * @param ?int $limit Limits the number of audios to be retrieved. Values between 1-100 are accepted. Defaults to 100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<UserProfileAudios> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2248,7 +2283,7 @@ trait GeneratedMethods
      * @param ?string $emoji_status_custom_emoji_id Custom emoji identifier of the emoji status to set. Pass an empty string to remove the status. (optional)
      * @param ?int $emoji_status_expiration_date Expiration date of the emoji status, if any (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2277,7 +2312,7 @@ trait GeneratedMethods
      *
      * @param string $file_id File identifier to get information about
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<File> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2302,14 +2337,14 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target group or username of the target supergroup or channel in the format
      *     @username
      * @param int $user_id Unique identifier of the target user
-     * @param ?int $until_date Date when the user will be unbanned; Unix time. If user is banned for more than 366 days or less
-     *     than 30 seconds from the current time they are considered to be banned forever. Applied for
+     * @param ?int $until_date Date when the user will be unbanned; Unix time. If the user is banned for more than 366 days or less
+     *     than 30 seconds from the current time, they are considered to be banned forever. Applied for
      *     supergroups and channels only. (optional)
      * @param ?bool $revoke_messages Pass True to delete all messages from the chat for the user that is being removed. If False, the
      *     user will be able to see messages in the group that were sent before the user was removed. Always
      *     True for supergroups and channels. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2344,7 +2379,7 @@ trait GeneratedMethods
      * @param int $user_id Unique identifier of the target user
      * @param ?bool $only_if_banned Do nothing if the user is not banned (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2376,11 +2411,11 @@ trait GeneratedMethods
      *     can_add_web_page_previews permissions will imply the can_send_messages, can_send_audios,
      *     can_send_documents, can_send_photos, can_send_videos, can_send_video_notes, and can_send_voice_notes
      *     permissions; the can_send_polls permission will imply the can_send_messages permission. (optional)
-     * @param ?int $until_date Date when restrictions will be lifted for the user; Unix time. If user is restricted for more than
-     *     366 days or less than 30 seconds from the current time, they are considered to be restricted
+     * @param ?int $until_date Date when restrictions will be lifted for the user; Unix time. If the user is restricted for more
+     *     than 366 days or less than 30 seconds from the current time, they are considered to be restricted
      *     forever. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2422,7 +2457,7 @@ trait GeneratedMethods
      * @param ?bool $can_promote_members Pass True if the administrator can add new administrators with a subset of their own privileges or
      *     demote administrators that they have promoted, directly or indirectly (promoted by administrators
      *     that were appointed by him) (optional)
-     * @param ?bool $can_change_info Pass True if the administrator can change chat title, photo and other settings (optional)
+     * @param ?bool $can_change_info Pass True if the administrator can change the chat title, photo and other settings (optional)
      * @param ?bool $can_invite_users Pass True if the administrator can invite new users to the chat (optional)
      * @param ?bool $can_post_stories Pass True if the administrator can post stories to the chat (optional)
      * @param ?bool $can_edit_stories Pass True if the administrator can edit stories posted by other users, post stories to the chat
@@ -2441,7 +2476,7 @@ trait GeneratedMethods
      * @param ?bool $can_send_welcome_messages Pass True if the administrator can manage chat welcome messages or directly send them in the case of
      *     bots (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2503,7 +2538,7 @@ trait GeneratedMethods
      * @param int $user_id Unique identifier of the target user
      * @param string $custom_title New custom title for the administrator; 0-16 characters, emoji are not allowed
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2532,7 +2567,7 @@ trait GeneratedMethods
      * @param int $user_id Unique identifier of the target user
      * @param ?string $tag New tag for the member; 0-16 characters, emoji are not allowed (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2561,7 +2596,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param int $sender_chat_id Unique identifier of the target sender chat
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2587,7 +2622,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param int $sender_chat_id Unique identifier of the target sender chat
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2606,7 +2641,7 @@ trait GeneratedMethods
     /**
      * Use this method to set default chat permissions for all members. The bot must be an administrator in
      * the group or a supergroup for this to work and must have the can_restrict_members administrator
-     * rights. Returns True on success.
+     * right. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#setchatpermissions
      *
@@ -2617,7 +2652,7 @@ trait GeneratedMethods
      *     can_send_documents, can_send_photos, can_send_videos, can_send_video_notes, and can_send_voice_notes
      *     permissions; the can_send_polls permission will imply the can_send_messages permission. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2644,7 +2679,7 @@ trait GeneratedMethods
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<string> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2661,7 +2696,8 @@ trait GeneratedMethods
     /**
      * Use this method to create an additional invite link for a chat. The bot must be an administrator in
      * the chat for this to work and must have the appropriate administrator rights. The link can be
-     * revoked using the method revokeChatInviteLink. Returns the new invite link as ChatInviteLink object.
+     * revoked using the method revokeChatInviteLink. Returns the new invite link as a ChatInviteLink
+     * object.
      *
      * @see https://core.telegram.org/bots/api#createchatinvitelink
      *
@@ -2673,7 +2709,7 @@ trait GeneratedMethods
      * @param ?bool $creates_join_request True, if users joining the chat via the link need to be approved by chat administrators. If True,
      *     member_limit can't be specified. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatInviteLink> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2711,7 +2747,7 @@ trait GeneratedMethods
      * @param ?bool $creates_join_request True, if users joining the chat via the link need to be approved by chat administrators. If True,
      *     member_limit can't be specified. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatInviteLink> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2737,7 +2773,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to create a subscription invite link for a channel chat. The bot must have the
-     * can_invite_users administrator rights. The link can be edited using the method
+     * can_invite_users administrator right. The link can be edited using the method
      * editChatSubscriptionInviteLink or revoked using the method revokeChatInviteLink. Returns the new
      * invite link as a ChatInviteLink object.
      *
@@ -2751,7 +2787,7 @@ trait GeneratedMethods
      *     to be a member of the chat; 1-10000
      * @param ?string $name Invite link name; 0-32 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatInviteLink> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2773,7 +2809,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to edit a subscription invite link created by the bot. The bot must have the
-     * can_invite_users administrator rights. Returns the edited invite link as a ChatInviteLink object.
+     * can_invite_users administrator right. Returns the edited invite link as a ChatInviteLink object.
      *
      * @see https://core.telegram.org/bots/api#editchatsubscriptioninvitelink
      *
@@ -2781,7 +2817,7 @@ trait GeneratedMethods
      * @param string $invite_link The invite link to edit
      * @param ?string $name Invite link name; 0-32 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatInviteLink> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2802,7 +2838,7 @@ trait GeneratedMethods
     /**
      * Use this method to revoke an invite link created by the bot. If the primary link is revoked, a new
      * link is automatically generated. The bot must be an administrator in the chat for this to work and
-     * must have the appropriate administrator rights. Returns the revoked invite link as ChatInviteLink
+     * must have the appropriate administrator rights. Returns the revoked invite link as a ChatInviteLink
      * object.
      *
      * @see https://core.telegram.org/bots/api#revokechatinvitelink
@@ -2810,7 +2846,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier of the target chat or username of the target channel in the format @username
      * @param string $invite_link The invite link to revoke
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatInviteLink> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2835,7 +2871,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param int $user_id Unique identifier of the target user
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2860,7 +2896,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param int $user_id Unique identifier of the target user
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2885,7 +2921,7 @@ trait GeneratedMethods
      * @param string $result Result of the query. Must be either “approve” to allow the user to join the chat, “decline”
      *     to disallow the user to join the chat, or “queue” to leave the decision to other administrators.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2911,7 +2947,7 @@ trait GeneratedMethods
      * @param string $chat_join_request_query_id Unique identifier of the join request query
      * @param string $web_app_url An HTTPS URL of a Web App to be opened with additional data as specified in Initializing Web Apps
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2937,7 +2973,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param \Bazzastyle\BazzaBot\Http\InputFile $photo New chat photo, uploaded using multipart/form-data
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2962,7 +2998,7 @@ trait GeneratedMethods
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -2986,7 +3022,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param string $title New chat title, 1-128 characters
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3012,7 +3048,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      * @param ?string $description New chat description, 0-255 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3042,7 +3078,7 @@ trait GeneratedMethods
      * @param ?bool $disable_notification Pass True if it is not necessary to send a notification to all chat members about the new pinned
      *     message. Notifications are always disabled in channels and private chats. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3075,7 +3111,7 @@ trait GeneratedMethods
      * @param ?int $message_id Identifier of the message to unpin. Required if business_connection_id is specified. If not
      *     specified, the most recent pinned message (by sending date) will be unpinned. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3103,7 +3139,7 @@ trait GeneratedMethods
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target channel in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3125,7 +3161,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup or channel in the format
      *     @username. Channel direct messages chats aren't supported; leave the corresponding channel instead.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3148,7 +3184,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup or channel in the format
      *     @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatFullInfo> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3172,7 +3208,7 @@ trait GeneratedMethods
      * @param ?bool $return_bots Pass True to additionally receive all bots that are administrators of the chat. By default, bots
      *     other than the current bot are omitted. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<ChatMember>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3196,7 +3232,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup or channel in the format
      *     @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<int> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3220,7 +3256,7 @@ trait GeneratedMethods
      *     @username
      * @param int $user_id Unique identifier of the target user
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatMember> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3243,7 +3279,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#getchatsharethemebackdrops
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatShareThemeBackdrops> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3261,7 +3297,7 @@ trait GeneratedMethods
      * @param int $user_id Unique identifier for the target user
      * @param int $limit The maximum number of messages to return; 1-20
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<Message>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3288,7 +3324,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param string $sticker_set_name Name of the sticker set to be set as the group sticker set
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3314,7 +3350,7 @@ trait GeneratedMethods
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3334,7 +3370,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#getforumtopiciconstickers
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<Sticker>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3359,7 +3395,7 @@ trait GeneratedMethods
      * @param ?string $icon_custom_emoji_id Unique identifier of the custom emoji shown as the topic icon. Use getForumTopicIconStickers to get
      *     all allowed custom emoji identifiers. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ForumTopic> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3380,10 +3416,10 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to edit name and icon of a topic in a forum supergroup chat or a private chat with a
-     * user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work
-     * and must have the can_manage_topics administrator rights, unless it is the creator of the topic.
-     * Returns True on success.
+     * Use this method to edit the name and icon of a topic in a forum supergroup chat or a private chat
+     * with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this
+     * to work and must have the can_manage_topics administrator right, unless it is the creator of the
+     * topic. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#editforumtopic
      *
@@ -3395,7 +3431,7 @@ trait GeneratedMethods
      *     get all allowed custom emoji identifiers. Pass an empty string to remove the icon. If not specified,
      *     the current icon will be kept. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3417,7 +3453,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to close an open topic in a forum supergroup chat. The bot must be an administrator
-     * in the chat for this to work and must have the can_manage_topics administrator rights, unless it is
+     * in the chat for this to work and must have the can_manage_topics administrator right, unless it is
      * the creator of the topic. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#closeforumtopic
@@ -3425,7 +3461,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param int $message_thread_id Unique identifier for the target message thread of the forum topic
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3443,7 +3479,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to reopen a closed topic in a forum supergroup chat. The bot must be an
-     * administrator in the chat for this to work and must have the can_manage_topics administrator rights,
+     * administrator in the chat for this to work and must have the can_manage_topics administrator right,
      * unless it is the creator of the topic. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#reopenforumtopic
@@ -3451,7 +3487,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param int $message_thread_id Unique identifier for the target message thread of the forum topic
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3470,7 +3506,7 @@ trait GeneratedMethods
     /**
      * Use this method to delete a forum topic along with all its messages in a forum supergroup chat or a
      * private chat with a user. In the case of a supergroup chat the bot must be an administrator in the
-     * chat for this to work and must have the can_delete_messages administrator rights. Returns True on
+     * chat for this to work and must have the can_delete_messages administrator right. Returns True on
      * success.
      *
      * @see https://core.telegram.org/bots/api#deleteforumtopic
@@ -3478,7 +3514,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param int $message_thread_id Unique identifier for the target message thread of the forum topic
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3505,7 +3541,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param int $message_thread_id Unique identifier for the target message thread of the forum topic
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3524,14 +3560,14 @@ trait GeneratedMethods
     /**
      * Use this method to edit the name of the 'General' topic in a forum supergroup chat. The bot must be
      * an administrator in the chat for this to work and must have the can_manage_topics administrator
-     * rights. Returns True on success.
+     * right. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#editgeneralforumtopic
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      * @param string $name New topic name, 1-128 characters
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3549,14 +3585,14 @@ trait GeneratedMethods
 
     /**
      * Use this method to close an open 'General' topic in a forum supergroup chat. The bot must be an
-     * administrator in the chat for this to work and must have the can_manage_topics administrator rights.
+     * administrator in the chat for this to work and must have the can_manage_topics administrator right.
      * Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#closegeneralforumtopic
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3572,14 +3608,14 @@ trait GeneratedMethods
 
     /**
      * Use this method to reopen a closed 'General' topic in a forum supergroup chat. The bot must be an
-     * administrator in the chat for this to work and must have the can_manage_topics administrator rights.
+     * administrator in the chat for this to work and must have the can_manage_topics administrator right.
      * The topic will be automatically unhidden if it was hidden. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#reopengeneralforumtopic
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3595,14 +3631,14 @@ trait GeneratedMethods
 
     /**
      * Use this method to hide the 'General' topic in a forum supergroup chat. The bot must be an
-     * administrator in the chat for this to work and must have the can_manage_topics administrator rights.
+     * administrator in the chat for this to work and must have the can_manage_topics administrator right.
      * The topic will be automatically closed if it was open. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#hidegeneralforumtopic
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3618,14 +3654,14 @@ trait GeneratedMethods
 
     /**
      * Use this method to unhide the 'General' topic in a forum supergroup chat. The bot must be an
-     * administrator in the chat for this to work and must have the can_manage_topics administrator rights.
+     * administrator in the chat for this to work and must have the can_manage_topics administrator right.
      * Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#unhidegeneralforumtopic
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3648,7 +3684,7 @@ trait GeneratedMethods
      *
      * @param int|string $chat_id Unique identifier for the target chat or username of the target supergroup in the format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3680,7 +3716,7 @@ trait GeneratedMethods
      * @param ?int $cache_time The maximum amount of time in seconds that the result of the callback query may be cached
      *     client-side. Defaults to 0. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3713,7 +3749,7 @@ trait GeneratedMethods
      * @param string $widget_query_id Unique identifier for the query to be answered
      * @param ?string $data Data to be returned to the widget, 0-1024 bytes (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3738,7 +3774,7 @@ trait GeneratedMethods
      * @param string $guest_query_id Unique identifier for the query to be answered
      * @param InlineQueryResult|array $result A JSON-serialized object describing the message to be sent
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<SentGuestMessage> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3763,7 +3799,7 @@ trait GeneratedMethods
      * @param int|string $chat_id Unique identifier for the chat or username of the channel in the format @username
      * @param int $user_id Unique identifier of the target user
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<UserChatBoosts> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3787,7 +3823,7 @@ trait GeneratedMethods
      *
      * @param string $business_connection_id Unique identifier of the business connection
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BusinessConnection> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3808,7 +3844,7 @@ trait GeneratedMethods
      *
      * @param int $user_id User identifier of the managed bot whose token will be returned
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<string> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3830,7 +3866,7 @@ trait GeneratedMethods
      *
      * @param int $user_id User identifier of the managed bot whose token will be replaced
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<string> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3852,7 +3888,7 @@ trait GeneratedMethods
      *
      * @param int $user_id User identifier of the managed bot whose access settings will be returned
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BotAccessSettings> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3876,7 +3912,7 @@ trait GeneratedMethods
      * @param ?array $added_user_ids A JSON-serialized list of up to 10 identifiers of users who will have access to the bot in addition
      *     to its owner. Ignored if is_access_restricted is False. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3895,7 +3931,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Use this method to change settings of the bot. Settings that aren't specified remain unchanged.
+     * Use this method to change the settings of the bot. Settings that aren't specified remain unchanged.
      * Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#setmysettings
@@ -3929,7 +3965,7 @@ trait GeneratedMethods
      *     inaccessible message if the message has just been deleted), or “inline” (the field
      *     inline_message_id is always used instead of the field message). (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -3984,7 +4020,7 @@ trait GeneratedMethods
      * @param ?string $language_code A two-letter ISO 639-1 language code. If empty, commands will be applied to all users from the given
      *     scope, for whose language there are no dedicated commands. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4013,7 +4049,7 @@ trait GeneratedMethods
      * @param ?string $language_code A two-letter ISO 639-1 language code. If empty, commands will be applied to all users from the given
      *     scope, for whose language there are no dedicated commands. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4038,7 +4074,7 @@ trait GeneratedMethods
      * @param BotCommandScope|array|null $scope A JSON-serialized object, describing scope of users. Defaults to BotCommandScopeDefault. (optional)
      * @param ?string $language_code A two-letter ISO 639-1 language code or an empty string (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<BotCommand>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4064,7 +4100,7 @@ trait GeneratedMethods
      * @param ?string $language_code A two-letter ISO 639-1 language code. If empty, the name will be shown to all users for whose
      *     language there is no dedicated name. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4087,7 +4123,7 @@ trait GeneratedMethods
      *
      * @param ?string $language_code A two-letter ISO 639-1 language code or an empty string (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BotName> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4112,7 +4148,7 @@ trait GeneratedMethods
      * @param ?string $language_code A two-letter ISO 639-1 language code. If empty, the description will be applied to all users for
      *     whose language there is no dedicated description. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4136,7 +4172,7 @@ trait GeneratedMethods
      *
      * @param ?string $language_code A two-letter ISO 639-1 language code or an empty string (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BotDescription> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4161,7 +4197,7 @@ trait GeneratedMethods
      * @param ?string $language_code A two-letter ISO 639-1 language code. If empty, the short description will be applied to all users
      *     for whose language there is no dedicated short description. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4185,7 +4221,7 @@ trait GeneratedMethods
      *
      * @param ?string $language_code A two-letter ISO 639-1 language code or an empty string (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<BotShortDescription> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4206,7 +4242,7 @@ trait GeneratedMethods
      *
      * @param InputProfilePhoto|array $photo The new profile photo to set
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4225,7 +4261,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#removemyprofilephoto
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4244,7 +4280,7 @@ trait GeneratedMethods
      *     be changed. (optional)
      * @param MenuButton|array|null $menu_button A JSON-serialized object for the bot's new menu button. Defaults to MenuButtonDefault. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4269,7 +4305,7 @@ trait GeneratedMethods
      * @param ?int $chat_id Unique identifier for the target private chat. If not specified, the bot's default menu button will
      *     be returned. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<MenuButton> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4295,7 +4331,7 @@ trait GeneratedMethods
      * @param ?bool $for_channels Pass True to change the default administrator rights of the bot in channels. Otherwise, the default
      *     administrator rights of the bot for groups and supergroups will be changed. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4317,10 +4353,10 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#getmydefaultadministratorrights
      *
-     * @param ?bool $for_channels Pass True to get default administrator rights of the bot in channels. Otherwise, default
+     * @param ?bool $for_channels Pass True to get the default administrator rights of the bot in channels. Otherwise, the default
      *     administrator rights of the bot for groups and supergroups will be returned. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<ChatAdministratorRights> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4340,7 +4376,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#getavailablegifts
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Gifts> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4370,7 +4406,7 @@ trait GeneratedMethods
      *     of text_parse_mode. Entities other than “bold”, “italic”, “underline”,
      *     “strikethrough”, “spoiler”, “custom_emoji”, and “date_time” are ignored. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4414,7 +4450,7 @@ trait GeneratedMethods
      *     of text_parse_mode. Entities other than “bold”, “italic”, “underline”,
      *     “strikethrough”, “spoiler”, “custom_emoji”, and “date_time” are ignored. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4452,7 +4488,7 @@ trait GeneratedMethods
      * @param ?array $custom_description_entities A JSON-serialized list of special entities that appear in the custom description, which can be
      *     specified instead of custom_description_parse_mode. Only “text_link” entities are supported. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4487,7 +4523,7 @@ trait GeneratedMethods
      * @param ?array $custom_description_entities A JSON-serialized list of special entities that appear in the custom description, which can be
      *     specified instead of custom_description_parse_mode. Only “text_link” entities are supported. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4515,7 +4551,7 @@ trait GeneratedMethods
      *
      * @param int $user_id Unique identifier of the target user
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4535,10 +4571,10 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#removechatverification
      *
-     * @param int|string $chat_id Unique identifier for the target chat or username of the target bot or channel in the format
-     *     @username
+     * @param int|string $chat_id Unique identifier for the target chat or username of the target bot, supergroup, or channel in the
+     *     format @username
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4553,7 +4589,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Marks incoming message as read on behalf of a business account. Requires the can_read_messages
+     * Marks an incoming message as read on behalf of a business account. Requires the can_read_messages
      * business bot right. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#readbusinessmessage
@@ -4563,7 +4599,7 @@ trait GeneratedMethods
      *     the last 24 hours.
      * @param int $message_id Unique identifier of the message to mark as read
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4582,7 +4618,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Delete messages on behalf of a business account. Requires the can_delete_sent_messages business bot
+     * Deletes messages on behalf of a business account. Requires the can_delete_sent_messages business bot
      * right to delete messages sent by the bot itself, or the can_delete_all_messages business bot right
      * to delete any message. Returns True on success.
      *
@@ -4592,7 +4628,7 @@ trait GeneratedMethods
      * @param array $message_ids A JSON-serialized list of 1-100 identifiers of messages to delete. All messages must be from the
      *     same chat. See deleteMessage for limitations on which messages can be deleted.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4609,7 +4645,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Changes the first and last name of a managed business account. Requires the can_change_name business
+     * Changes the first and last name of a managed business account. Requires the can_edit_name business
      * bot right. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#setbusinessaccountname
@@ -4618,7 +4654,7 @@ trait GeneratedMethods
      * @param string $first_name The new value of the first name for the business account; 1-64 characters
      * @param ?string $last_name The new value of the last name for the business account; 0-64 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4637,7 +4673,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Changes the username of a managed business account. Requires the can_change_username business bot
+     * Changes the username of a managed business account. Requires the can_edit_username business bot
      * right. Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#setbusinessaccountusername
@@ -4645,7 +4681,7 @@ trait GeneratedMethods
      * @param string $business_connection_id Unique identifier of the business connection
      * @param ?string $username The new value of the username for the business account; 0-32 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4662,15 +4698,15 @@ trait GeneratedMethods
     }
 
     /**
-     * Changes the bio of a managed business account. Requires the can_change_bio business bot right.
-     * Returns True on success.
+     * Changes the bio of a managed business account. Requires the can_edit_bio business bot right. Returns
+     * True on success.
      *
      * @see https://core.telegram.org/bots/api#setbusinessaccountbio
      *
      * @param string $business_connection_id Unique identifier of the business connection
      * @param ?string $bio The new value of the bio for the business account; 0-140 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4697,7 +4733,7 @@ trait GeneratedMethods
      * @param ?bool $is_public Pass True to set the public photo, which will be visible even if the main photo is hidden by the
      *     business account's privacy settings. An account can have only one public photo. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4726,7 +4762,7 @@ trait GeneratedMethods
      *     business account's privacy settings. After the main photo is removed, the previous profile photo (if
      *     present) becomes the main photo. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4753,7 +4789,7 @@ trait GeneratedMethods
      *     in the input field
      * @param AcceptedGiftTypes|array $accepted_gift_types Types of gifts accepted by the business account
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4779,7 +4815,7 @@ trait GeneratedMethods
      *
      * @param string $business_connection_id Unique identifier of the business connection
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<StarAmount> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4802,7 +4838,7 @@ trait GeneratedMethods
      * @param string $business_connection_id Unique identifier of the business connection
      * @param int $star_count Number of Telegram Stars to transfer; 1-10000
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4836,11 +4872,11 @@ trait GeneratedMethods
      * @param ?bool $exclude_from_blockchain Pass True to exclude gifts that were assigned from the TON blockchain and can't be resold or
      *     transferred in Telegram (optional)
      * @param ?bool $sort_by_price Pass True to sort results by gift price instead of send date. Sorting is applied before pagination. (optional)
-     * @param ?string $offset Offset of the first entry to return as received from the previous request; use empty string to get
-     *     the first chunk of results (optional)
+     * @param ?string $offset Offset of the first entry to return as received from the previous request; use an empty string to
+     *     get the first chunk of results (optional)
      * @param ?int $limit The maximum number of gifts to be returned; 1-100. Defaults to 100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<OwnedGifts> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4893,7 +4929,7 @@ trait GeneratedMethods
      *     get the first chunk of results (optional)
      * @param ?int $limit The maximum number of gifts to be returned; 1-100. Defaults to 100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<OwnedGifts> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4946,7 +4982,7 @@ trait GeneratedMethods
      *     get the first chunk of results (optional)
      * @param ?int $limit The maximum number of gifts to be returned; 1-100. Defaults to 100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<OwnedGifts> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -4988,7 +5024,7 @@ trait GeneratedMethods
      *
      * @param string $name Unique name of the gift
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<UniqueGift> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5011,7 +5047,7 @@ trait GeneratedMethods
      * @param string $business_connection_id Unique identifier of the business connection
      * @param string $owned_gift_id Unique identifier of the regular gift that should be converted to Telegram Stars
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5038,10 +5074,10 @@ trait GeneratedMethods
      * @param string $owned_gift_id Unique identifier of the regular gift that should be upgraded to a unique one
      * @param ?bool $keep_original_details Pass True to keep the original gift text, sender and receiver in the upgraded gift (optional)
      * @param ?int $star_count The amount of Telegram Stars that will be paid for the upgrade from the business account balance. If
-     *     gift.prepaid_upgrade_star_count > 0, then pass 0, otherwise, the can_transfer_stars business bot
+     *     gift.prepaid_upgrade_star_count > 0, then pass 0; otherwise, the can_transfer_stars business bot
      *     right is required and gift.upgrade_star_count must be passed. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5063,18 +5099,19 @@ trait GeneratedMethods
 
     /**
      * Transfers an owned unique gift to another user. Requires the can_transfer_and_upgrade_gifts business
-     * bot right. Requires can_transfer_stars business bot right if the transfer is paid. Returns True on
-     * success.
+     * bot right. Requires the can_transfer_stars business bot right if the transfer is paid. Returns True
+     * on success.
      *
      * @see https://core.telegram.org/bots/api#transfergift
      *
      * @param string $business_connection_id Unique identifier of the business connection
-     * @param string $owned_gift_id Unique identifier of the regular gift that should be transferred
-     * @param int $new_owner_chat_id Unique identifier of the chat which will own the gift. The chat must be active in the last 24 hours.
+     * @param string $owned_gift_id Unique identifier of the unique gift that should be transferred
+     * @param int $new_owner_chat_id Unique identifier of the chat which will own the gift. The chat must have been active in the last 24
+     *     hours.
      * @param ?int $star_count The amount of Telegram Stars that will be paid for the transfer from the business account balance.
      *     If positive, then the can_transfer_stars business bot right is required. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5104,7 +5141,7 @@ trait GeneratedMethods
      * @param string $business_connection_id Unique identifier of the business connection
      * @param string $owned_gift_id Unique identifier of the regular gift that should be deleted
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5138,7 +5175,7 @@ trait GeneratedMethods
      * @param ?bool $post_to_chat_page Pass True to keep the story accessible after it expires (optional)
      * @param ?bool $protect_content Pass True if the content of the story must be protected from forwarding and screenshotting (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Story> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5184,7 +5221,7 @@ trait GeneratedMethods
      * @param ?bool $post_to_chat_page Pass True to keep the story accessible after it expires (optional)
      * @param ?bool $protect_content Pass True if the content of the story must be protected from forwarding and screenshotting (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Story> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5223,7 +5260,7 @@ trait GeneratedMethods
      *     instead of parse_mode (optional)
      * @param ?array $areas A JSON-serialized list of clickable areas to be shown on the story (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Story> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5258,7 +5295,7 @@ trait GeneratedMethods
      * @param string $business_connection_id Unique identifier of the business connection
      * @param int $story_id Unique identifier of the story to delete
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5284,7 +5321,7 @@ trait GeneratedMethods
      * @param string $web_app_query_id Unique identifier for the query to be answered
      * @param InlineQueryResult|array $result A JSON-serialized object describing the message to be sent
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<SentWebAppMessage> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5312,7 +5349,7 @@ trait GeneratedMethods
      * @param ?bool $allow_group_chats Pass True if the message can be sent to group and supergroup chats (optional)
      * @param ?bool $allow_channel_chats Pass True if the message can be sent to channel chats (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<PreparedInlineMessage> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5346,7 +5383,7 @@ trait GeneratedMethods
      * @param KeyboardButton|array $button A JSON-serialized object describing the button to be saved. The button must be of the type
      *     request_users, request_chat, or request_managed_bot.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<PreparedKeyboardButton> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5364,7 +5401,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to edit text, rich and game messages. On success, if the edited message is not an
-     * inline message, the edited Message is returned, otherwise True is returned. Note that business
+     * inline message, the edited Message is returned; otherwise, True is returned. Note that business
      * messages that were not sent by the bot and do not contain an inline keyboard can only be edited
      * within 48 hours from the time they were sent.
      *
@@ -5382,10 +5419,10 @@ trait GeneratedMethods
      *     instead of parse_mode (optional)
      * @param LinkPreviewOptions|array|null $link_preview_options Link preview generation options for the message (optional)
      * @param InputRichMessage|array|null $rich_message New rich content of the message; required if text isn't specified. Direct upload of new files and
-     *     explicit upload of files by a URL isn't supported when an inline message is edited. (optional)
+     *     explicit upload of files by a URL aren't supported when an inline message is edited. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5419,7 +5456,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to edit captions of messages. On success, if the edited message is not an inline
-     * message, the edited Message is returned, otherwise True is returned. Note that business messages
+     * message, the edited Message is returned; otherwise, True is returned. Note that business messages
      * that were not sent by the bot and do not contain an inline keyboard can only be edited within 48
      * hours from the time they were sent.
      *
@@ -5434,11 +5471,11 @@ trait GeneratedMethods
      * @param ?string $parse_mode Mode for parsing entities in the message caption. See formatting options for more details. (optional)
      * @param ?array $caption_entities A JSON-serialized list of special entities that appear in the caption, which can be specified
      *     instead of parse_mode (optional)
-     * @param ?bool $show_caption_above_media Pass True if the caption must be shown above the message media. Supported only for animation, photo
-     *     and video messages. (optional)
+     * @param ?bool $show_caption_above_media Pass True if the caption must be shown above the message media. Supported only for animation, live
+     *     photo, paid media, photo, video and widget messages. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5470,11 +5507,11 @@ trait GeneratedMethods
 
     /**
      * Use this method to edit animation, audio, document, live photo, photo, or video messages, or to
-     * replace a text or a rich message with a media. If a message is part of a message album, then it can
-     * be edited only to an audio for audio albums, only to a document for document albums and to a photo,
-     * a live photo, or a video otherwise. When an inline message is edited, a new file can't be uploaded;
+     * replace a text or a rich message with media. If a message is part of a message album, then it can be
+     * edited only to an audio for audio albums, only to a document for document albums and to a photo, a
+     * live photo, or a video otherwise. When an inline message is edited, a new file can't be uploaded;
      * use a previously uploaded file via its file_id or specify a URL. On success, if the edited message
-     * is not an inline message, the edited Message is returned, otherwise True is returned. Note that
+     * is not an inline message, the edited Message is returned; otherwise, True is returned. Note that
      * business messages that were not sent by the bot and do not contain an inline keyboard can only be
      * edited within 48 hours from the time they were sent.
      *
@@ -5488,7 +5525,7 @@ trait GeneratedMethods
      * @param ?string $inline_message_id Required if chat_id and message_id are not specified. Identifier of the inline message. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for a new inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5515,7 +5552,8 @@ trait GeneratedMethods
     /**
      * Use this method to edit live location messages. A location can be edited until its live_period
      * expires or editing is explicitly disabled by a call to stopMessageLiveLocation. On success, if the
-     * edited message is not an inline message, the edited Message is returned, otherwise True is returned.
+     * edited message is not an inline message, the edited Message is returned; otherwise, True is
+     * returned.
      *
      * @see https://core.telegram.org/bots/api#editmessagelivelocation
      *
@@ -5536,7 +5574,7 @@ trait GeneratedMethods
      *     between 1 and 100000 if specified. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for a new inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5572,7 +5610,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to stop updating a live location message before live_period expires. On success, if
-     * the message is not an inline message, the edited Message is returned, otherwise True is returned.
+     * the message is not an inline message, the edited Message is returned; otherwise, True is returned.
      *
      * @see https://core.telegram.org/bots/api#stopmessagelivelocation
      *
@@ -5584,7 +5622,7 @@ trait GeneratedMethods
      * @param ?string $inline_message_id Required if chat_id and message_id are not specified. Identifier of the inline message. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for a new inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5612,13 +5650,13 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#editmessagechecklist
      *
-     * @param string $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent
+     * @param string $business_connection_id Unique identifier of the business connection on behalf of which the message to be edited was sent
      * @param int|string $chat_id Unique identifier for the target chat or username of the target bot in the format @username
      * @param int $message_id Unique identifier for the target message
      * @param InputChecklist|array $checklist A JSON-serialized object for the new checklist
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for the new inline keyboard for the message (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5656,7 +5694,7 @@ trait GeneratedMethods
      * @param ?string $chat_data New data of the widget, which is specific to the message, 0-1024 bytes; pass an empty string to
      *     remove the data. If omitted, then the data isn't changed. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5689,7 +5727,7 @@ trait GeneratedMethods
      * @param ?int $cache_time The maximum amount of time in seconds that the public data of the widget may be cached client-side;
      *     5-3600. If omitted, then the current value is kept, which is 30 by default. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5709,7 +5747,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to edit only the reply markup of messages. On success, if the edited message is not
-     * an inline message, the edited Message is returned, otherwise True is returned. Note that business
+     * an inline message, the edited Message is returned; otherwise, True is returned. Note that business
      * messages that were not sent by the bot and do not contain an inline keyboard can only be edited
      * within 48 hours from the time they were sent.
      *
@@ -5722,7 +5760,7 @@ trait GeneratedMethods
      * @param ?string $inline_message_id Required if chat_id and message_id are not specified. Identifier of the inline message. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5755,7 +5793,7 @@ trait GeneratedMethods
      * @param ?string $business_connection_id Unique identifier of the business connection on behalf of which the message to be edited was sent (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for a new message inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Poll> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5794,7 +5832,7 @@ trait GeneratedMethods
      * @param LinkPreviewOptions|array|null $link_preview_options Link preview generation options for the message (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5837,7 +5875,7 @@ trait GeneratedMethods
      * @param InputMedia|array $media A JSON-serialized object for the new media content of the message
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5873,11 +5911,11 @@ trait GeneratedMethods
      * @param ?string $parse_mode Mode for parsing entities in the message caption. See formatting options for more details. (optional)
      * @param ?array $caption_entities A JSON-serialized list of special entities that appear in the caption, which can be specified
      *     instead of parse_mode (optional)
-     * @param ?bool $show_caption_above_media Pass True if the caption must be shown above the message media. Supported only for animation, photo
-     *     and video messages. (optional)
+     * @param ?bool $show_caption_above_media Pass True if the caption must be shown above the message media. Supported only for animation, live
+     *     photo, photo and video messages. (optional)
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5917,7 +5955,7 @@ trait GeneratedMethods
      * @param int $ephemeral_message_id Identifier of the ephemeral message to edit
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5946,10 +5984,10 @@ trait GeneratedMethods
      * @param int $chat_id Unique identifier for the target direct messages chat
      * @param int $message_id Identifier of a suggested post message to approve
      * @param ?int $send_date Point in time (Unix timestamp) when the post is expected to be published; omit if the date has
-     *     already been specified when the suggested post was created. If specified, then the date must be not
+     *     already been specified when the suggested post was created. If specified, then the date must not be
      *     more than 2678400 seconds (30 days) in the future. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -5978,7 +6016,7 @@ trait GeneratedMethods
      * @param int $message_id Identifier of a suggested post message to decline
      * @param ?string $comment Comment for the creator of the suggested post; 0-128 characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6003,9 +6041,9 @@ trait GeneratedMethods
      * only be deleted if it was sent more than 24 hours ago.- Bots can delete outgoing messages in private
      * chats, groups, and supergroups.- Bots can delete incoming messages in private chats.- Bots granted
      * can_post_messages permissions can delete outgoing messages in channels.- If the bot is an
-     * administrator of a group, it can delete any message there.- If the bot has can_delete_messages
+     * administrator of a group, it can delete any message there.- If the bot has the can_delete_messages
      * administrator right in a supergroup or a channel, it can delete any message there.- If the bot has
-     * can_manage_direct_messages administrator right in a channel, it can delete any message in the
+     * the can_manage_direct_messages administrator right in a channel, it can delete any message in the
      * corresponding direct messages chat.Returns True on success.
      *
      * @see https://core.telegram.org/bots/api#deletemessage
@@ -6014,7 +6052,7 @@ trait GeneratedMethods
      *     format @username
      * @param int $message_id Identifier of the message to delete
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6041,7 +6079,7 @@ trait GeneratedMethods
      * @param array $message_ids A JSON-serialized list of 1-100 identifiers of messages to delete. See deleteMessage for limitations
      *     on which messages can be deleted.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6067,7 +6105,7 @@ trait GeneratedMethods
      * @param int $receiver_user_id Identifier of the user who received the message
      * @param int $ephemeral_message_id Identifier of the ephemeral message to delete
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6096,7 +6134,7 @@ trait GeneratedMethods
      * @param ?int $user_id Identifier of the user whose reaction will be removed, if the reaction was added by a user (optional)
      * @param ?int $actor_chat_id Identifier of the chat whose reaction will be removed, if the reaction was added by a chat (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6127,7 +6165,7 @@ trait GeneratedMethods
      * @param ?int $user_id Identifier of the user whose reactions will be removed, if the reactions were added by a user (optional)
      * @param ?int $actor_chat_id Identifier of the chat whose reactions will be removed, if the reactions were added by a chat (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6176,7 +6214,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6223,7 +6261,7 @@ trait GeneratedMethods
      *
      * @param string $name Name of the sticker set
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<StickerSet> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6246,7 +6284,7 @@ trait GeneratedMethods
      * @param array $custom_emoji_ids A JSON-serialized list of custom emoji identifiers. At most 200 custom emoji identifiers can be
      *     specified.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<Sticker>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6272,7 +6310,7 @@ trait GeneratedMethods
      *     https://core.telegram.org/stickers for technical requirements. More information on Sending Files »
      * @param string $sticker_format Format of the sticker, must be one of “static”, “animated”, “video”
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<File> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6309,7 +6347,7 @@ trait GeneratedMethods
      *     messages, the accent color if used as emoji status, white on chat photos, or another appropriate
      *     color based on context; for custom emoji sticker sets only (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6344,7 +6382,7 @@ trait GeneratedMethods
      * @param InputSticker|array $sticker A JSON-serialized object with information about the added sticker. If exactly the same sticker had
      *     already been added to the set, then the set isn't changed.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6371,7 +6409,7 @@ trait GeneratedMethods
      * @param string $sticker File identifier of the sticker
      * @param int $position New sticker position in the set, zero-based
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6394,7 +6432,7 @@ trait GeneratedMethods
      *
      * @param string $sticker File identifier of the sticker
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6421,7 +6459,7 @@ trait GeneratedMethods
      * @param InputSticker|array $sticker A JSON-serialized object with information about the added sticker. If exactly the same sticker had
      *     already been added to the set, then the set remains unchanged.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6450,7 +6488,7 @@ trait GeneratedMethods
      * @param string $sticker File identifier of the sticker
      * @param array $emoji_list A JSON-serialized list of 1-20 emoji associated with the sticker
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6473,10 +6511,10 @@ trait GeneratedMethods
      * @see https://core.telegram.org/bots/api#setstickerkeywords
      *
      * @param string $sticker File identifier of the sticker
-     * @param ?array $keywords A JSON-serialized list of 0-20 search keywords for the sticker with total length of up to 64
+     * @param ?array $keywords A JSON-serialized list of 0-20 search keywords for the sticker with a total length of up to 64
      *     characters (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6502,7 +6540,7 @@ trait GeneratedMethods
      * @param MaskPosition|array|null $mask_position A JSON-serialized object with the position where the mask should be placed on faces. Omit the
      *     parameter to remove the mask position. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6526,7 +6564,7 @@ trait GeneratedMethods
      * @param string $name Sticker set name
      * @param string $title Sticker set title, 1-64 characters
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6563,7 +6601,7 @@ trait GeneratedMethods
      *     can't be uploaded via HTTP URL. If omitted, then the thumbnail is dropped and the first sticker is
      *     used as the thumbnail. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6592,7 +6630,7 @@ trait GeneratedMethods
      * @param ?string $custom_emoji_id Custom emoji identifier of a sticker from the sticker set; pass an empty string to drop the
      *     thumbnail and use the first sticker as the thumbnail (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6615,7 +6653,7 @@ trait GeneratedMethods
      *
      * @param string $name Sticker set name
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6636,8 +6674,8 @@ trait GeneratedMethods
      * @see https://core.telegram.org/bots/api#sendrichmessage
      *
      * @param InputRichMessage|array $rich_message The message to be sent
-     * @param ?string $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent. Bot can
-     *     send rich messages on behalf of a business account only if the corresponding user can send rich
+     * @param ?string $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent. The bot
+     *     can send rich messages on behalf of a business account only if the corresponding user can send rich
      *     messages. (optional)
      * @param int|string|null $chat_id Unique identifier for the target chat or username of the target bot, supergroup, or channel in the
      *     format @username; required unless the message is sent as an ephemeral reply to a callback query (optional)
@@ -6658,7 +6696,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|ReplyKeyboardMarkup|ReplyKeyboardRemove|ForceReply|array|null $reply_markup Additional interface options. A JSON-serialized object for an inline keyboard, custom reply
      *     keyboard, instructions to remove a reply keyboard or to force a reply from the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6708,7 +6746,7 @@ trait GeneratedMethods
      * @param int $draft_id Unique identifier of the message draft; must be non-zero. Changes to drafts with the same identifier
      *     are animated. Otherwise, the draft is replaced without animation.
      * @param InputRichMessage|array $rich_message The partial message to be streamed. Direct upload of new files and explicit upload of files by a URL
-     *     isn't supported.
+     *     aren't supported.
      * @param ?int $message_thread_id Unique identifier for the target message thread (optional)
      * @param ?bool $can_stop Pass True to show the user a button to stop further drafts. The bot will receive an Update
      *     “stopped_message_generation” if the user presses the button. (optional)
@@ -6716,7 +6754,7 @@ trait GeneratedMethods
      *     after a short time or if the bot sends a message. To fully preserve the partial draft, the bot
      *     should send it as a new message. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6757,7 +6795,7 @@ trait GeneratedMethods
      *     Offset length can't exceed 64 bytes. (optional)
      * @param InlineQueryResultsButton|array|null $button A JSON-serialized object describing a button to be shown above inline query results (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6790,7 +6828,7 @@ trait GeneratedMethods
      *     format @username
      * @param string $title Product name, 1-32 characters
      * @param string $description Product description, 1-255 characters
-     * @param string $payload Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use it for your
+     * @param string $payload Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user; use it for your
      *     internal processes.
      * @param string $currency Three-letter ISO 4217 currency code, see more on currencies. Pass “XTR” for payments in Telegram
      *     Stars.
@@ -6804,17 +6842,17 @@ trait GeneratedMethods
      *     Stars. (optional)
      * @param ?int $max_tip_amount The maximum accepted amount for tips in the smallest units of the currency (integer, not
      *     float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp
-     *     parameter in currencies.json, it shows the number of digits past the decimal point for each currency
+     *     parameter in currencies.json; it shows the number of digits past the decimal point for each currency
      *     (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. (optional)
      * @param ?array $suggested_tip_amounts A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer,
      *     not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must
-     *     be positive, passed in a strictly increased order and must not exceed max_tip_amount. (optional)
+     *     be positive, passed in a strictly increasing order and must not exceed max_tip_amount. (optional)
      * @param ?string $start_parameter Unique deep-linking parameter. If left empty, forwarded copies of the sent message will have a Pay
      *     button, allowing multiple users to pay directly from the forwarded message, using the same invoice.
      *     If non-empty, forwarded copies of the sent message will have a URL button with a deep link to the
      *     bot (instead of a Pay button), with the value used as the start parameter. (optional)
      * @param ?string $provider_data JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed
-     *     description of required fields should be provided by the payment provider. (optional)
+     *     description of the required fields should be provided by the payment provider. (optional)
      * @param ?string $photo_url URL of the product photo for the invoice. Can be a photo of the goods or a marketing image for a
      *     service. People like it better when they see what they are paying for. (optional)
      * @param ?int $photo_size Photo size in bytes (optional)
@@ -6845,7 +6883,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard. If empty, one 'Pay total price' button will be
      *     shown. If not empty, the first button must be a Pay button. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -6927,7 +6965,7 @@ trait GeneratedMethods
      *
      * @param string $title Product name, 1-32 characters
      * @param string $description Product description, 1-255 characters
-     * @param string $payload Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use it for your
+     * @param string $payload Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user; use it for your
      *     internal processes.
      * @param string $currency Three-letter ISO 4217 currency code, see more on currencies. Pass “XTR” for payments in Telegram
      *     Stars.
@@ -6940,17 +6978,17 @@ trait GeneratedMethods
      * @param ?int $subscription_period The number of seconds the subscription will be active for before the next payment. The currency must
      *     be set to “XTR” (Telegram Stars) if the parameter is used. Currently, it must always be 2592000
      *     (30 days) if specified. Any number of subscriptions can be active for a given bot at the same time,
-     *     including multiple concurrent subscriptions from the same user. Subscription price must no exceed
+     *     including multiple concurrent subscriptions from the same user. Subscription price must not exceed
      *     10000 Telegram Stars. (optional)
      * @param ?int $max_tip_amount The maximum accepted amount for tips in the smallest units of the currency (integer, not
      *     float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp
-     *     parameter in currencies.json, it shows the number of digits past the decimal point for each currency
+     *     parameter in currencies.json; it shows the number of digits past the decimal point for each currency
      *     (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. (optional)
      * @param ?array $suggested_tip_amounts A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer,
      *     not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must
-     *     be positive, passed in a strictly increased order and must not exceed max_tip_amount. (optional)
+     *     be positive, passed in a strictly increasing order and must not exceed max_tip_amount. (optional)
      * @param ?string $provider_data JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed
-     *     description of required fields should be provided by the payment provider. (optional)
+     *     description of the required fields should be provided by the payment provider. (optional)
      * @param ?string $photo_url URL of the product photo for the invoice. Can be a photo of the goods or a marketing image for a
      *     service. (optional)
      * @param ?int $photo_size Photo size in bytes (optional)
@@ -6970,7 +7008,7 @@ trait GeneratedMethods
      *     Telegram Stars. (optional)
      * @param ?bool $is_flexible Pass True if the final price depends on the shipping method. Ignored for payments in Telegram Stars. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<string> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7037,11 +7075,11 @@ trait GeneratedMethods
      * @param bool $ok Pass True if delivery to the specified address is possible and False if there are any problems (for
      *     example, if delivery to the specified address is not possible)
      * @param ?array $shipping_options Required if ok is True. A JSON-serialized Array of available shipping options. (optional)
-     * @param ?string $error_message Required if ok is False. Error message in human readable form that explains why it is impossible to
+     * @param ?string $error_message Required if ok is False. Error message in human-readable form that explains why it is impossible to
      *     complete the order (e.g. “Sorry, delivery to your desired address is unavailable”). Telegram
      *     will display this message to the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7072,12 +7110,12 @@ trait GeneratedMethods
      * @param string $pre_checkout_query_id Unique identifier for the query to be answered
      * @param bool $ok Specify True if everything is alright (goods are available, etc.) and the bot is ready to proceed
      *     with the order. Use False if there are any problems.
-     * @param ?string $error_message Required if ok is False. Error message in human readable form that explains the reason for failure
+     * @param ?string $error_message Required if ok is False. Error message in human-readable form that explains the reason for failure
      *     to proceed with the checkout (e.g. "Sorry, somebody just bought the last of our amazing black
      *     T-shirts while you were busy filling out your payment details. Please choose a different color or
      *     garment!"). Telegram will display this message to the user. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7101,7 +7139,7 @@ trait GeneratedMethods
      *
      * @see https://core.telegram.org/bots/api#getmystarbalance
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<StarAmount> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7120,7 +7158,7 @@ trait GeneratedMethods
      * @param ?int $limit The maximum number of transactions to be retrieved. Values between 1-100 are accepted. Defaults to
      *     100. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<StarTransactions> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7144,7 +7182,7 @@ trait GeneratedMethods
      * @param int $user_id Identifier of the user whose payment will be refunded
      * @param string $telegram_payment_charge_id Telegram payment identifier
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7172,7 +7210,7 @@ trait GeneratedMethods
      *     end of the current subscription period. Pass False to allow the user to re-enable a subscription
      *     that was previously canceled by the bot.
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7191,7 +7229,7 @@ trait GeneratedMethods
     }
 
     /**
-     * Informs a user that some of the Telegram Passport elements they provided contains errors. The user
+     * Informs a user that some of the Telegram Passport elements they provided contain errors. The user
      * will not be able to re-submit their Passport to you until the errors are fixed (the contents of the
      * field for which you returned the error must change). Returns True on success. Use this if the data
      * submitted by the user doesn't satisfy the standards your service requires for any reason. For
@@ -7204,7 +7242,7 @@ trait GeneratedMethods
      * @param int $user_id User identifier
      * @param array $errors A JSON-serialized Array describing the errors
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7241,7 +7279,7 @@ trait GeneratedMethods
      * @param InlineKeyboardMarkup|array|null $reply_markup A JSON-serialized object for an inline keyboard. If empty, one 'Play game_title' button will be
      *     shown. If not empty, the first button must launch the game. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7275,7 +7313,7 @@ trait GeneratedMethods
 
     /**
      * Use this method to set the score of the specified user in a game message. On success, if the message
-     * is not an inline message, the Message is returned, otherwise True is returned. Returns an error, if
+     * is not an inline message, the Message is returned; otherwise, True is returned. Returns an error if
      * the new score is not greater than the user's current score in the chat and force is False.
      *
      * @see https://core.telegram.org/bots/api#setgamescore
@@ -7289,7 +7327,7 @@ trait GeneratedMethods
      * @param ?int $message_id Required if inline_message_id is not specified. Identifier of the sent message. (optional)
      * @param ?string $inline_message_id Required if chat_id and message_id are not specified. Identifier of the inline message. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<Message|bool> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
@@ -7326,7 +7364,7 @@ trait GeneratedMethods
      * @param ?int $message_id Required if inline_message_id is not specified. Identifier of the sent message. (optional)
      * @param ?string $inline_message_id Required if chat_id and message_id are not specified. Identifier of the inline message. (optional)
      *
-     * @return TelegramResponse Telegram's response; its "ok" flag is false when the API call failed.
+     * @return TelegramResponse<list<GameHighScore>> Telegram's response; its "ok" flag is false when the API call failed, and value() gives the typed result.
      * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */

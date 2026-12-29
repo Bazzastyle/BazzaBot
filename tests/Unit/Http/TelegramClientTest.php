@@ -255,11 +255,27 @@ final class TelegramClientTest extends TestCase
         self::assertSame(['chat_id' => '3', 'flag' => '1'], $request['post']);
     }
 
+    public function testMagicCallAcceptsNamedArguments(): void
+    {
+        $this->client()->someBrandNewMethod(chat_id: 3, flag: true, skipped: null, text: 'hi');
+
+        $request = self::$server->requests('someBrandNewMethod')[0];
+        self::assertSame(['chat_id' => '3', 'flag' => '1', 'text' => 'hi'], $request['post'], 'nulls are dropped, like on the generated methods');
+    }
+
     public function testMagicCallRejectsPositionalArguments(): void
     {
         $this->expectException(\BadMethodCallException::class);
 
         $this->client()->someBrandNewMethod(1, 2);
+    }
+
+    public function testMagicCallRejectsMixingPositionalAndNamedArguments(): void
+    {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('every argument must be named');
+
+        $this->client()->someBrandNewMethod(1, text: 'x');
     }
 
     public function testCallManyRunsRequestsConcurrentlyAndKeepsResultsByKey(): void

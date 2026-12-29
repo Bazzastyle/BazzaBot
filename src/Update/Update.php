@@ -184,7 +184,8 @@ final class Update
     }
 
     /**
-     * Tells whether the text starts with a "/command" (Telegram convention only, not the Router prefixes).
+     * Tells whether the text starts with a "/command" (Telegram convention only, not the Router prefixes:
+     * for those use Context::command()).
      *
      * @return bool True if the text starts with a "/command".
      */
@@ -195,6 +196,9 @@ final class Update
 
     /**
      * Returns the command name without "/" and without "@botname" (e.g. "/start@MyBot hi" gives "start").
+     *
+     * Only "/" is recognised. A Router configured with other prefixes (".", "#") routes on more than that:
+     * Context::command() gives the command the Router sees, and is what handlers and middleware should use.
      *
      * @return string|null The command name, or null.
      */

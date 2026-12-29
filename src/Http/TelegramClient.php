@@ -143,14 +143,14 @@ final class TelegramClient
                 ]);
 
                 if ($attempt > $this->maxRetries) {
-                    return new TelegramResponse(false, null, null, $curlError);
+                    return new TelegramResponse(false, null, null, $curlError, null, $method);
                 }
 
                 usleep(200_000 * $attempt);
                 continue;
             }
 
-            $response = TelegramResponse::fromJson($body);
+            $response = TelegramResponse::fromJson($body, $method);
             $this->rateLimiter->onResponse($chatId, $response);
 
             // A proxy or gateway may answer 502/504 with an HTML body: no error_code, but still a server error.
@@ -244,15 +244,16 @@ final class TelegramClient
     }
 
     /**
-     * Magic shortcut for call(), usable only as $client->method(['param' => ...]).
+     * Magic shortcut for call(), for methods that are not generated yet.
      *
-     * PHP does not forward named-argument names through __call(), so any other
-     * calling convention is rejected.
+     * Named arguments work as they do on the generated methods: `$client->someNewMethod(chat_id: $id, flag: true)`.
+     * A single associative array is accepted as well: `$client->someNewMethod(['chat_id' => $id])`.
+     * Positional arguments are rejected, because without a generated signature there is no name to give them.
      *
      * @param string $name Bot API method name.
-     * @param array<int, mixed> $arguments Either empty or a single associative array.
+     * @param array<int|string, mixed> $arguments Named arguments, or a single associative array, or nothing.
      * @return TelegramResponse Telegram's response.
-     * @throws \BadMethodCallException If the arguments cannot be mapped to parameters.
+     * @throws \BadMethodCallException If the arguments cannot be mapped to parameter names.
      * @throws RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
      * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
@@ -262,16 +263,25 @@ final class TelegramClient
             return $this->call($name, []);
         }
 
-        if (count($arguments) === 1 && is_array($arguments[0])) {
+        if (count($arguments) === 1 && array_key_exists(0, $arguments) && is_array($arguments[0])) {
             return $this->call($name, $arguments[0]);
         }
 
-        throw new \BadMethodCallException(sprintf(
-            'Cannot resolve arguments for magic call to "%s()": PHP does not forward named-argument '
-            . 'names through __call(). Use $client->call(\'%s\', [...]) with an explicit associative array instead.',
-            $name,
-            $name,
-        ));
+        $params = [];
+        foreach ($arguments as $key => $value) {
+            if (!is_string($key)) {
+                throw new \BadMethodCallException(sprintf(
+                    'Cannot resolve arguments for magic call to "%s()": it has no generated signature, so every argument '
+                    . 'must be named, e.g. $client->%s(chat_id: $id), or given as one associative array.',
+                    $name,
+                    $name,
+                ));
+            }
+
+            $params[$key] = $value;
+        }
+
+        return $this->call($name, $params);
     }
 
     /**
@@ -306,11 +316,11 @@ final class TelegramClient
             $entry = $raw[$id] ?? null;
 
             if ($entry === null || $entry['error'] !== null || $entry['response'] === null) {
-                $responses[$id] = new TelegramResponse(false, null, null, $entry['error'] ?? 'No response received');
+                $responses[$id] = new TelegramResponse(false, null, null, $entry['error'] ?? 'No response received', null, $request['method']);
                 continue;
             }
 
-            $response = TelegramResponse::fromJson($entry['response']);
+            $response = TelegramResponse::fromJson($entry['response'], $request['method']);
             $chatId = $this->extractChatId($request['params'] ?? []);
             $this->rateLimiter->onResponse($chatId, $response);
 
