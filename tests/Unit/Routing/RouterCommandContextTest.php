@@ -65,7 +65,7 @@ final class RouterCommandContextTest extends TestCase
             {
             }
 
-            public function process(Context $context, callable $next): void
+            public function process(Context $context, \Closure $next): void
             {
                 $this->seen = $context->command();
                 $next($context);
