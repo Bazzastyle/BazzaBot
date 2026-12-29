@@ -18,7 +18,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *     Can't be used to download or reuse the file.
  * @param ?int $file_size Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have
  *     difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed
- *     64-bit integer or double-precision float type are safe for storing this value. (optional)
+ *     64-bit integer or double-precision float type is safe for storing this value. (optional)
  * @param ?string $file_path Optional. File path. Use https://api.telegram.org/file/bot<token>/<file_path> to get the file. (optional)
  */
 final class File implements \JsonSerializable

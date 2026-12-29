@@ -13,7 +13,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @see https://core.telegram.org/bots/api#storyareatypeweather
  *
  * @param string $type Type of the area, always “weather”
- * @param float $temperature Temperature, in degree Celsius
+ * @param float $temperature Temperature, in degrees Celsius
  * @param string $emoji Emoji representing the weather
  * @param int $background_color A color of the area background in the ARGB format
  */

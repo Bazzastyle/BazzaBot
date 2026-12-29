@@ -15,7 +15,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param string $type Type of the area, always “suggested_reaction”
  * @param ReactionType|array $reaction_type Type of the reaction
  * @param ?bool $is_dark Optional. Pass True if the reaction area has a dark background (optional)
- * @param ?bool $is_flipped Optional. Pass True if reaction area corner is flipped (optional)
+ * @param ?bool $is_flipped Optional. Pass True if the reaction area corner is flipped (optional)
  */
 final class StoryAreaTypeSuggestedReaction implements StoryAreaType, \JsonSerializable
 {

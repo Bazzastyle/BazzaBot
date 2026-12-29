@@ -13,8 +13,8 @@ namespace Bazzastyle\BazzaBot\Types;
  *
  * @param int $id Unique identifier for this chat. This number may have more than 32 significant bits and some
  *     programming languages may have difficulty/silent defects in interpreting it. But it has at most 52
- *     significant bits, so a signed 64-bit integer or double-precision float type are safe for storing
- *     this identifier.
+ *     significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this
+ *     identifier.
  * @param string $type Type of the chat, can be either “private”, “group”, “supergroup” or “channel”
  * @param int $accent_color_id Identifier of the accent color for the chat name and backgrounds of the chat photo, reply header,
  *     and link preview. See accent colors for more details.
@@ -48,7 +48,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?int $emoji_status_expiration_date Optional. Expiration date of the emoji status of the chat or the other party in a private chat, in
  *     Unix time, if any (optional)
  * @param ?string $bio Optional. Bio of the other party in a private chat (optional)
- * @param ?bool $has_private_forwards Optional. True, if privacy settings of the other party in the private chat allows to use
+ * @param ?bool $has_private_forwards Optional. True, if the privacy settings of the other party in the private chat allow using
  *     tg://user?id=<user_id> links only in chats with the user (optional)
  * @param ?bool $has_restricted_voice_and_video_messages Optional. True, if the privacy settings of the other party restrict sending voice and video note
  *     messages in the private chat (optional)
@@ -80,7 +80,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?int $linked_chat_id Optional. Unique identifier for the linked chat, i.e. the discussion group identifier for a channel
  *     and vice versa; for supergroups and channel chats. This identifier may be greater than 32 bits and
  *     some programming languages may have difficulty/silent defects in interpreting it. But it is smaller
- *     than 52 bits, so a signed 64 bit integer or double-precision float type are safe for storing this
+ *     than 52 bits, so a signed 64-bit integer or double-precision float type is safe for storing this
  *     identifier. (optional)
  * @param ChatLocation|array|null $location Optional. For supergroups, the location to which the supergroup is connected (optional)
  * @param UserRating|array|null $rating Optional. For private chats, the rating of the user if any (optional)

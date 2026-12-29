@@ -17,7 +17,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param Location|array|null $location Optional. Sender location, only for bots that enabled user location requests via @BotFather or using
  *     the parameter needs_inline_query_location of the method setMySettings (optional)
  * @param ?string $inline_message_id Optional. Identifier of the sent inline message. Available only if there is an inline keyboard
- *     attached to the message. Will be also received in callback queries and can be used to edit the
+ *     attached to the message. Will also be received in callback queries and can be used to edit the
  *     message. (optional)
  */
 final class ChosenInlineResult implements \JsonSerializable

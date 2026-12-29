@@ -30,7 +30,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?string $description Optional. Short description of the result (optional)
  * @param InlineKeyboardMarkup|array|null $reply_markup Optional. Inline keyboard attached to the message (optional)
  * @param InputMessageContent|array|null $input_message_content Optional. Content of the message to be sent instead of the video. This field is required if
- *     InlineQueryResultVideo is used to send an HTML-page as a result (e.g., a YouTube video). (optional)
+ *     InlineQueryResultVideo is used to send an HTML page as a result (e.g., a YouTube video). (optional)
  */
 final class InlineQueryResultVideo implements InlineQueryResult, \JsonSerializable
 {

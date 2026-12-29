@@ -18,7 +18,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param bool $is_primary True, if the link is primary
  * @param bool $is_revoked True, if the link is revoked
  * @param ?string $name Optional. Invite link name (optional)
- * @param ?int $expire_date Optional. Point in time (Unix timestamp) when the link will expire or has been expired (optional)
+ * @param ?int $expire_date Optional. Point in time (Unix timestamp) when the link will expire or has expired (optional)
  * @param ?int $member_limit Optional. The maximum number of users that can be members of the chat simultaneously after joining
  *     the chat via this invite link; 1-99999 (optional)
  * @param ?int $pending_join_request_count Optional. Number of pending join requests created using this link (optional)

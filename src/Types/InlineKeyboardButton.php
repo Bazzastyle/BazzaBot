@@ -45,9 +45,9 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param CopyTextButton|array|null $copy_text Optional. Description of the button that copies the specified text to the clipboard (optional)
  * @param CallbackGame|array|null $callback_game Optional. Description of the game that will be launched when the user presses the button.NOTE: This
  *     type of button must always be the first button in the first row. (optional)
- * @param ?bool $pay Optional. Specify True, to send a Pay button. Substrings “⭐” and “XTR” in the buttons's
- *     text will be replaced with a Telegram Star icon.NOTE: This type of button must always be the first
- *     button in the first row and can only be used in invoice messages. (optional)
+ * @param ?bool $pay Optional. Specify True to send a Pay button. Substrings “⭐” and “XTR” in the button's text
+ *     will be replaced with a Telegram Star icon.NOTE: This type of button must always be the first button
+ *     in the first row and can only be used in invoice messages. (optional)
  * @param DisabledButton|array|null $disabled Optional. If set, then the button is disabled and does nothing (optional)
  */
 final class InlineKeyboardButton implements \JsonSerializable

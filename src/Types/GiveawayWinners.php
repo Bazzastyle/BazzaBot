@@ -25,7 +25,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?bool $only_new_members Optional. True, if only users who had joined the chats after the giveaway started were eligible to
  *     win (optional)
  * @param ?bool $was_refunded Optional. True, if the giveaway was canceled because the payment for it was refunded (optional)
- * @param ?string $prize_description Optional. Description of additional giveaway prize (optional)
+ * @param ?string $prize_description Optional. Description of an additional giveaway prize (optional)
  */
 final class GiveawayWinners implements \JsonSerializable
 {

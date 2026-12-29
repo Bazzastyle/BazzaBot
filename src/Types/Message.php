@@ -115,25 +115,25 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ChatOwnerLeft|array|null $chat_owner_left Optional. Service message: chat owner has left (optional)
  * @param ChatOwnerChanged|array|null $chat_owner_changed Optional. Service message: chat owner has changed (optional)
  * @param ?string $new_chat_title Optional. A chat title was changed to this value (optional)
- * @param ?array $new_chat_photo Optional. A chat photo was change to this value (optional)
+ * @param ?array $new_chat_photo Optional. A chat photo was changed to this value (optional)
  * @param ?bool $delete_chat_photo Optional. Service message: the chat photo was deleted (optional)
  * @param ?bool $group_chat_created Optional. Service message: the group has been created (optional)
  * @param ?bool $supergroup_chat_created Optional. Service message: the supergroup has been created. This field can't be received in a
- *     message coming through updates, because bot can't be a member of a supergroup when it is created. It
- *     can only be found in reply_to_message if someone replies to a very first message in a directly
+ *     message coming through updates, because a bot can't be a member of a supergroup when it is created.
+ *     It can only be found in reply_to_message if someone replies to the very first message in a directly
  *     created supergroup. (optional)
  * @param ?bool $channel_chat_created Optional. Service message: the channel has been created. This field can't be received in a message
- *     coming through updates, because bot can't be a member of a channel when it is created. It can only
- *     be found in reply_to_message if someone replies to a very first message in a channel. (optional)
+ *     coming through updates, because a bot can't be a member of a channel when it is created. It can only
+ *     be found in reply_to_message if someone replies to the very first message in a channel. (optional)
  * @param MessageAutoDeleteTimerChanged|array|null $message_auto_delete_timer_changed Optional. Service message: auto-delete timer settings changed in the chat (optional)
  * @param ?int $migrate_to_chat_id Optional. The group has been migrated to a supergroup with the specified identifier. This number may
  *     have more than 32 significant bits and some programming languages may have difficulty/silent defects
  *     in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or
- *     double-precision float type are safe for storing this identifier. (optional)
+ *     double-precision float type is safe for storing this identifier. (optional)
  * @param ?int $migrate_from_chat_id Optional. The supergroup has been migrated from a group with the specified identifier. This number
  *     may have more than 32 significant bits and some programming languages may have difficulty/silent
  *     defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or
- *     double-precision float type are safe for storing this identifier. (optional)
+ *     double-precision float type is safe for storing this identifier. (optional)
  * @param MaybeInaccessibleMessage|array|null $pinned_message Optional. Specified message was pinned. Note that the Message object in this field will not contain
  *     further reply_to_message fields even if it itself is a reply. (optional)
  * @param Invoice|array|null $invoice Optional. Message is an invoice for a payment, information about the invoice. More about payments » (optional)

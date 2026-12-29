@@ -14,7 +14,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param string $id Unique query identifier
  * @param User|array $from User who sent the query
  * @param string $invoice_payload Bot-specified invoice payload
- * @param ShippingAddress|array $shipping_address User specified shipping address
+ * @param ShippingAddress|array $shipping_address User-specified shipping address
  */
 final class ShippingQuery implements \JsonSerializable
 {

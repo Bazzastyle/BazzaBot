@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * 
+ * Describes the parameters of an ephemeral message to be sent.
  *
  * @see https://core.telegram.org/bots/api#ephemeralmessageparameters
  *

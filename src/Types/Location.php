@@ -16,7 +16,8 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?float $horizontal_accuracy Optional. The radius of uncertainty for the location, measured in meters; 0-1500 (optional)
  * @param ?int $live_period Optional. Time relative to the message sending date, during which the location can be updated; in
  *     seconds. For active live locations only. (optional)
- * @param ?int $heading Optional. The direction in which user is moving, in degrees; 1-360. For active live locations only. (optional)
+ * @param ?int $heading Optional. The direction in which the user is moving, in degrees; 1-360. For active live locations
+ *     only. (optional)
  * @param ?int $proximity_alert_radius Optional. The maximum distance for proximity alerts about approaching another chat member, in
  *     meters. For sent live locations only. (optional)
  */

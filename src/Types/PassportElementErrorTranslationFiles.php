@@ -8,7 +8,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
  * Represents an issue with the translated version of a document. The error is considered resolved when
- * a file with the document translation change.
+ * a file with the document translation changes.
  *
  * @see https://core.telegram.org/bots/api#passportelementerrortranslationfiles
  *

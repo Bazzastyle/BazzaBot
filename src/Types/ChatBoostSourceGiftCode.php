@@ -13,7 +13,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @see https://core.telegram.org/bots/api#chatboostsourcegiftcode
  *
  * @param string $source Source of the boost, always “gift_code”
- * @param User|array $user User for which the gift code was created
+ * @param User|array $user User for whom the gift code was created
  */
 final class ChatBoostSourceGiftCode implements ChatBoostSource, \JsonSerializable
 {

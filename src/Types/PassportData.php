@@ -11,8 +11,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *
  * @see https://core.telegram.org/bots/api#passportdata
  *
- * @param array $data Array with information about documents and other Telegram Passport elements that was shared with the
- *     bot
+ * @param array $data Array with information shared with the bot about documents and other Telegram Passport elements
  * @param EncryptedCredentials|array $credentials Encrypted credentials required to decrypt the data
  */
 final class PassportData implements \JsonSerializable

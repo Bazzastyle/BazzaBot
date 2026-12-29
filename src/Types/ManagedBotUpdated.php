@@ -13,7 +13,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @see https://core.telegram.org/bots/api#managedbotupdated
  *
  * @param User|array $user User that created the bot
- * @param User|array $bot Information about the bot. Token of the bot can be fetched using the method getManagedBotToken.
+ * @param User|array $bot Information about the bot. The token of the bot can be fetched using the method getManagedBotToken.
  */
 final class ManagedBotUpdated implements \JsonSerializable
 {

@@ -20,8 +20,8 @@ namespace Bazzastyle\BazzaBot\Types;
  *     for a .TGS animation, “video” for a .WEBM video
  * @param array $emoji_list List of 1-20 emoji associated with the sticker
  * @param MaskPosition|array|null $mask_position Optional. Position where the mask should be placed on faces. For “mask” stickers only. (optional)
- * @param ?array $keywords Optional. List of 0-20 search keywords for the sticker with total length of up to 64 characters. For
- *     “regular” and “custom_emoji” stickers only. (optional)
+ * @param ?array $keywords Optional. List of 0-20 search keywords for the sticker with a total length of up to 64 characters.
+ *     For “regular” and “custom_emoji” stickers only. (optional)
  */
 final class InputSticker implements \JsonSerializable
 {

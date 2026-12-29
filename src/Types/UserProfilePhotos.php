@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * This object represent a user's profile pictures.
+ * This object represents a user's profile pictures.
  *
  * @see https://core.telegram.org/bots/api#userprofilephotos
  *

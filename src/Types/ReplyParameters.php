@@ -41,7 +41,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *     contain the whole text. Formatting of the quoted parts must be kept, and rich texts must be nested
  *     in the same way as in the message received from the server. Mathematical expressions must be quoted
  *     entirely. Buttons in RichBlockButtons, anchors and dividers can't be quoted. Up to 32 quoted texts
- *     with total length up to 1024 characters can be specified. Only plain text, RichTextBold,
+ *     with a total length of up to 1024 characters can be specified. Only plain text, RichTextBold,
  *     RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextSubscript,
  *     RichTextSuperscript, RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression, and
  *     arrays of them are kept in the quote; other rich text types are replaced with their text. If

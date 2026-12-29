@@ -7,7 +7,8 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * A block quotation, corresponding to the HTML tag <blockquote> with custom attribute "expandable".
+ * A block quotation, corresponding to the HTML tag <blockquote> with the custom attribute
+ * "expandable".
  *
  * @see https://core.telegram.org/bots/api#richblockexpandableblockquotation
  *

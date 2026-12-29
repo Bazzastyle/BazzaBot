@@ -19,7 +19,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ?string $mime_type Optional. MIME type of the file as defined by the sender (optional)
  * @param ?int $file_size Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have
  *     difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed
- *     64-bit integer or double-precision float type are safe for storing this value. (optional)
+ *     64-bit integer or double-precision float type is safe for storing this value. (optional)
  */
 final class Document implements \JsonSerializable
 {

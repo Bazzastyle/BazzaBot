@@ -19,7 +19,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param string $codec Codec that was used to encode the video, for example, “h264”, “h265”, or “av01”
  * @param ?int $file_size Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have
  *     difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed
- *     64-bit integer or double-precision float type are safe for storing this value. (optional)
+ *     64-bit integer or double-precision float type is safe for storing this value. (optional)
  */
 final class VideoQuality implements \JsonSerializable
 {

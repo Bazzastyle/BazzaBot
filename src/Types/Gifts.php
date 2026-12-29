@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * This object represent a list of gifts.
+ * This object represents a list of gifts.
  *
  * @see https://core.telegram.org/bots/api#gifts
  *

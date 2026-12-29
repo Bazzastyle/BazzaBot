@@ -24,7 +24,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *     inline custom emoji stickers), or “date_time” (for formatted date and time).
  * @param int $offset Offset in UTF-16 code units to the start of the entity
  * @param int $length Length of the entity in UTF-16 code units
- * @param ?string $url Optional. For “text_link” only, URL that will be opened after user taps on the text (optional)
+ * @param ?string $url Optional. For “text_link” only, URL that will be opened after the user taps on the text (optional)
  * @param User|array|null $user Optional. For “text_mention” only, the mentioned user (optional)
  * @param ?string $language Optional. For “pre” only, the programming language of the entity text (optional)
  * @param ?string $custom_emoji_id Optional. For “custom_emoji” only, unique identifier of the custom emoji. Use

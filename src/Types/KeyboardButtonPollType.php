@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * This object represents type of a poll, which is allowed to be created and sent when the
+ * This object represents the type of a poll, which is allowed to be created and sent when the
  * corresponding button is pressed.
  *
  * @see https://core.telegram.org/bots/api#keyboardbuttonpolltype

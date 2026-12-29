@@ -15,8 +15,8 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param int $update_id The update's unique identifier. Update identifiers start from a certain positive number and increase
  *     sequentially. This identifier becomes especially handy if you're using webhooks, since it allows you
  *     to ignore repeated updates or to restore the correct update sequence, should they get out of order.
- *     If there are no new updates for at least a week, then identifier of the next update will be chosen
- *     randomly instead of sequentially.
+ *     If there are no new updates for at least a week, then the identifier of the next update will be
+ *     chosen randomly instead of sequentially.
  * @param Message|array|null $message Optional. New incoming message of any kind - text, photo, sticker, etc. (optional)
  * @param Message|array|null $edited_message Optional. New version of a message that is known to the bot and was edited. This update may at times
  *     be triggered by changes to message fields that are either unavailable or not actively used by your
@@ -37,8 +37,8 @@ namespace Bazzastyle\BazzaBot\Types;
  *     updates. The update isn't received for reactions set by bots. (optional)
  * @param MessageReactionCountUpdated|array|null $message_reaction_count Optional. Reactions to a message with anonymous reactions were changed. The bot must be an
  *     administrator in the chat and must explicitly specify "message_reaction_count" in the list of
- *     allowed_updates to receive these updates. The updates are grouped and can be sent with delay up to a
- *     few minutes. (optional)
+ *     allowed_updates to receive these updates. The updates are grouped and can be sent with a delay of up
+ *     to a few minutes. (optional)
  * @param InlineQuery|array|null $inline_query Optional. New incoming inline query (optional)
  * @param ChosenInlineResult|array|null $chosen_inline_result Optional. The result of an inline query that was chosen by a user and sent to their chat partner.
  *     Please see our documentation on the feedback collecting for details on how to enable these updates
@@ -50,8 +50,8 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param ShippingQuery|array|null $shipping_query Optional. New incoming shipping query. Only for invoices with flexible price. (optional)
  * @param PreCheckoutQuery|array|null $pre_checkout_query Optional. New incoming pre-checkout query. Contains full information about checkout. (optional)
  * @param PaidMediaPurchased|array|null $purchased_paid_media Optional. A user purchased paid media with a non-empty payload sent by the bot in a non-channel chat (optional)
- * @param Poll|array|null $poll Optional. New poll state. Bots receive only updates about manually stopped polls and polls, which
- *     are sent by the bot. (optional)
+ * @param Poll|array|null $poll Optional. New poll state. Bots receive only updates about manually stopped polls and polls which are
+ *     sent by the bot. (optional)
  * @param PollAnswer|array|null $poll_answer Optional. A user changed their answer in a non-anonymous poll. Bots receive new votes only in polls
  *     that were sent by the bot itself. (optional)
  * @param ChatMemberUpdated|array|null $my_chat_member Optional. The bot's chat member status was updated in a chat. For private chats, this update is
@@ -64,7 +64,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *     these updates. (optional)
  * @param ChatBoostRemoved|array|null $removed_chat_boost Optional. A boost was removed from a chat. The bot must be an administrator in the chat to receive
  *     these updates. (optional)
- * @param ManagedBotUpdated|array|null $managed_bot Optional. A new bot was created to be managed by the bot, or token or owner of a managed bot was
+ * @param ManagedBotUpdated|array|null $managed_bot Optional. A new bot was created to be managed by the bot, or the token or owner of a managed bot was
  *     changed (optional)
  * @param BotSubscriptionUpdated|array|null $subscription Optional. User payment subscription has changed (optional)
  * @param MessageGenerationStopped|array|null $stopped_message_generation Optional. A user asked the bot to stop the generation of a message (optional)

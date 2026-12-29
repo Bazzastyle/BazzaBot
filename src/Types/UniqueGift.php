@@ -18,7 +18,7 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param UniqueGiftModel|array $model Model of the gift
  * @param UniqueGiftSymbol|array $symbol Symbol of the gift
  * @param UniqueGiftBackdrop|array $backdrop Backdrop of the gift
- * @param ?bool $is_premium Optional. True, if the original regular gift was exclusively purchaseable by Telegram Premium
+ * @param ?bool $is_premium Optional. True, if the original regular gift was exclusively purchasable by Telegram Premium
  *     subscribers (optional)
  * @param ?bool $is_burned Optional. True, if the gift was used to craft another gift and isn't available anymore (optional)
  * @param ?bool $is_from_blockchain Optional. True, if the gift is assigned from the TON blockchain and can't be resold or transferred

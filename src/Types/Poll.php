@@ -19,8 +19,8 @@ namespace Bazzastyle\BazzaBot\Types;
  * @param bool $is_anonymous True, if the poll is anonymous
  * @param string $type Poll type, currently can be “regular” or “quiz”
  * @param bool $allows_multiple_answers True, if the poll allows multiple answers
- * @param bool $allows_revoting True, if the poll allows to change the chosen answer options
- * @param bool $members_only True if voting is limited to users who have been members of the chat where the poll was originally
+ * @param bool $allows_revoting True, if the poll allows changing the chosen answer options
+ * @param bool $members_only True, if voting is limited to users who have been members of the chat where the poll was originally
  *     sent for more than 24 hours
  * @param ?array $question_entities Optional. Special entities that appear in the question. Currently, only custom emoji entities are
  *     allowed in poll questions (optional)

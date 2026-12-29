@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * This object represents a service message about General forum topic hidden in the chat. Currently
+ * This object represents a service message about the General forum topic hidden in the chat. Currently
  * holds no information.
  *
  * @see https://core.telegram.org/bots/api#generalforumtopichidden

@@ -7,7 +7,7 @@ namespace Bazzastyle\BazzaBot\Types;
 /**
  * AUTO-GENERATED — DO NOT EDIT BY HAND. Regenerate with: php tools/generate-types.php
  *
- * This object represents a game. Use BotFather to create and edit games, their short names will act as
+ * This object represents a game. Use BotFather to create and edit games; their short names will act as
  * unique identifiers.
  *
  * @see https://core.telegram.org/bots/api#game

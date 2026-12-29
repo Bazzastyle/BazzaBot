@@ -14,9 +14,9 @@ namespace Bazzastyle\BazzaBot\Types;
  *
  * @param ?array $blocks Optional. Content of the rich message to send described as a list of blocks (optional)
  * @param ?string $html Optional. Content of the rich message to send described using HTML formatting. See rich message
- *     formatting options for more details. Use media field to specify the media used in the message. (optional)
+ *     formatting options for more details. Use the media field to specify the media used in the message. (optional)
  * @param ?string $markdown Optional. Content of the rich message to send described using Markdown formatting. See rich message
- *     formatting options for more details. Use media field to specify the media used in the message. (optional)
+ *     formatting options for more details. Use the media field to specify the media used in the message. (optional)
  * @param ?array $media Optional. List of media that are specified in the markdown or html fields using tg://photo?id=,
  *     tg://video?id=, tg://document?id=, and tg://audio?id= links (optional)
  * @param ?bool $is_rtl Optional. Pass True if the rich message must be shown right-to-left (optional)

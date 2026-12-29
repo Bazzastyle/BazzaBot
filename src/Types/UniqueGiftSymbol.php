@@ -13,7 +13,7 @@ namespace Bazzastyle\BazzaBot\Types;
  *
  * @param string $name Name of the symbol
  * @param Sticker|array $sticker The sticker that represents the unique gift
- * @param int $rarity_per_mille The number of unique gifts that receive this model for every 1000 gifts upgraded
+ * @param int $rarity_per_mille The number of unique gifts that receive this symbol for every 1000 gifts upgraded
  */
 final class UniqueGiftSymbol implements \JsonSerializable
 {
