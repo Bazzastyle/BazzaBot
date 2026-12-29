@@ -15,6 +15,10 @@ final class TokenBucket
     private float $tokens;
     private float $lastRefillMicrotime;
 
+    /**
+     * @param float $capacity Maximum number of tokens; the bucket starts full.
+     * @param float $refillPerSecond Tokens added per second.
+     */
     public function __construct(
         private readonly float $capacity,
         private readonly float $refillPerSecond,
@@ -23,6 +27,12 @@ final class TokenBucket
         $this->lastRefillMicrotime = microtime(true);
     }
 
+    /**
+     * Consumes tokens if enough are available, without waiting.
+     *
+     * @param float $count Tokens to consume.
+     * @return bool True if consumed, false if not enough tokens were available.
+     */
     public function tryConsume(float $count = 1.0): bool
     {
         $this->refill();
@@ -39,6 +49,9 @@ final class TokenBucket
     /**
      * Seconds to wait before $count tokens would be available, without
      * actually consuming them. Returns 0.0 if available right now.
+     *
+     * @param float $count Tokens needed.
+     * @return float Seconds to wait; 0.0 if available now.
      */
     public function waitTime(float $count = 1.0): float
     {
@@ -55,6 +68,8 @@ final class TokenBucket
 
     /**
      * Blocks (usleep) until $count tokens are available, then consumes them.
+     *
+     * @param float $count Tokens to consume.
      */
     public function waitAndConsume(float $count = 1.0): void
     {
@@ -66,6 +81,9 @@ final class TokenBucket
         }
     }
 
+    /**
+     * Adds the tokens accrued since the last refill, capped at the capacity.
+     */
     private function refill(): void
     {
         $now = microtime(true);

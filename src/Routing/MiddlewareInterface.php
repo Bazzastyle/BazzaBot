@@ -12,5 +12,11 @@ namespace Bazzastyle\BazzaBot\Routing;
  */
 interface MiddlewareInterface
 {
+    /**
+     * Handles the update and decides whether to continue the pipeline.
+     *
+     * @param Context $context Current update context.
+     * @param \Closure $next Continuation: call $next($context) to run the rest of the pipeline.
+     */
     public function process(Context $context, \Closure $next): void;
 }

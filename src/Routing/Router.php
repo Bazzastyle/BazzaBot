@@ -44,10 +44,10 @@ final class Router
     private readonly string $prefixCharMask;
 
     /**
-     * @param array<int, string> $commandPrefixes symbols that trigger command
-     *        matching, e.g. ['/'] (Telegram's own convention) or ['/', '.', '#']
-     *        to also accept ".ban"/"#ban" as plain-text pseudo-commands.
-     *        Defaults to ['/'] if empty/unset.
+     * Compiles the command-matching pattern.
+     *
+     * @param array<int, string> $commandPrefixes Symbols that trigger command matching, e.g. ['/'] or ['/', '.', '#'].
+     *        Empty entries are ignored; defaults to ['/'] when none remain.
      */
     public function __construct(array $commandPrefixes = ['/'])
     {
@@ -74,14 +74,13 @@ final class Router
     }
 
     /**
-     * Registers a handler for a command name, WITHOUT its prefix (e.g.
-     * "ban", not "/ban" or ".ban") — the same handler fires regardless of
-     * which configured prefix symbol the user actually typed.
+     * Registers a handler for a command name, without its prefix (e.g. "ban").
      *
-     * @param callable(Context, string): void $handler receives the raw text
-     *        after the command name (e.g. "/ban @mario spam" -> "@mario spam"),
-     *        so splitting it into distinct arguments (a mention, a reason, ...)
-     *        is up to the handler.
+     * The same handler fires for every configured prefix. Names are case-insensitive.
+     *
+     * @param string $name Command name without prefix, e.g. "ban".
+     * @param callable(Context, string): void $handler Receives the context and the raw text after the command name.
+     * @return static This router, for chaining.
      */
     public function command(string $name, callable $handler): static
     {
@@ -90,7 +89,13 @@ final class Router
         return $this;
     }
 
-    /** @param callable(Context): void $handler exact callback_data match */
+    /**
+     * Registers a handler for an exact callback_data value.
+     *
+     * @param string $exactData callback_data value to match exactly.
+     * @param callable(Context): void $handler
+     * @return static This router, for chaining.
+     */
     public function callback(string $exactData, callable $handler): static
     {
         $this->callbackHandlers[$exactData] = $handler;
@@ -99,10 +104,13 @@ final class Router
     }
 
     /**
-     * Registers a fnmatch()-style wildcard pattern (e.g. "menu:*") against
-     * callback_data. Patterns are tried in registration order.
+     * Registers a handler for callback_data matching an fnmatch() pattern (e.g. "menu:*").
      *
+     * Patterns are tried in registration order.
+     *
+     * @param string $pattern fnmatch() pattern, e.g. "menu:*".
      * @param callable(Context): void $handler
+     * @return static This router, for chaining.
      */
     public function callbackPattern(string $pattern, callable $handler): static
     {
@@ -112,14 +120,14 @@ final class Router
     }
 
     /**
-     * Registers a handler for a whole Telegram update type (poll, my_chat_member,
-     * chat_join_request, inline_query, ...) — for update kinds that don't fit
-     * the command/callback model. One handler per type; the last call for a
-     * given type wins. Tried after command/callback matching (so a command
-     * still takes priority for message updates) but before onText()/fallback().
-     * See examples/updates/ for one file per type.
+     * Registers a handler for a whole update type (poll, my_chat_member, inline_query, ...).
      *
+     * One handler per type; the last registration wins. Tried after command and
+     * callback matching, before onText() and fallback().
+     *
+     * @param UpdateType $type Update type the handler is bound to.
      * @param callable(Context): void $handler
+     * @return static This router, for chaining.
      */
     public function onUpdateType(UpdateType $type, callable $handler): static
     {
@@ -128,7 +136,12 @@ final class Router
         return $this;
     }
 
-    /** @param callable(Context): void $handler fallback for non-command text messages */
+    /**
+     * Registers the handler for text messages that no command, callback or update-type handler took.
+     *
+     * @param callable(Context): void $handler
+     * @return static This router, for chaining.
+     */
     public function onText(callable $handler): static
     {
         $this->textHandler = $handler;
@@ -136,7 +149,12 @@ final class Router
         return $this;
     }
 
-    /** @param callable(Context): void $handler last-resort handler if nothing else matched */
+    /**
+     * Registers the last-resort handler, used when nothing else matched.
+     *
+     * @param callable(Context): void $handler
+     * @return static This router, for chaining.
+     */
     public function fallback(callable $handler): static
     {
         $this->fallbackHandler = $handler;
@@ -144,6 +162,12 @@ final class Router
         return $this;
     }
 
+    /**
+     * Appends a middleware to the pipeline; middlewares run in registration order.
+     *
+     * @param MiddlewareInterface $middleware Middleware appended to the pipeline.
+     * @return static This router, for chaining.
+     */
     public function middleware(MiddlewareInterface $middleware): static
     {
         $this->middlewares[] = $middleware;
@@ -151,6 +175,14 @@ final class Router
         return $this;
     }
 
+    /**
+     * Runs the update through the middleware pipeline and then through routing.
+     *
+     * The pipeline stops as soon as Context::stopPropagation() is called.
+     *
+     * @param Context $context Context of the update to process.
+     * @throws \Throwable Whatever a middleware or handler throws.
+     */
     public function dispatch(Context $context): void
     {
         $terminal = function (Context $context): void {
@@ -173,6 +205,12 @@ final class Router
         $chain($context);
     }
 
+    /**
+     * Picks the first matching handler: command, exact callback, callback pattern, update type, text, fallback.
+     *
+     * @param Context $context Context of the update to route.
+     * @throws \Throwable Whatever the matched handler throws.
+     */
     private function route(Context $context): void
     {
         $update = $context->update;
@@ -222,8 +260,10 @@ final class Router
     }
 
     /**
-     * @return array{0: string, 1: string}|null [commandName, rawArgs] — e.g. for
-     *         "/ban @mario spam" -> ['ban', '@mario spam']; for "/ban" alone -> ['ban', '']
+     * Extracts the command name and its arguments from a text, if it starts with a configured prefix.
+     *
+     * @param string $text Message text or caption.
+     * @return array{0: string, 1: string}|null [lowercase command name, trimmed raw arguments], or null if not a command.
      */
     private function matchCommand(string $text): ?array
     {

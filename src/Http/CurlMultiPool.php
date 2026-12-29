@@ -14,6 +14,10 @@ namespace Bazzastyle\BazzaBot\Http;
  */
 final class CurlMultiPool
 {
+    /**
+     * @param int $maxConcurrent Maximum number of requests in flight at the same time.
+     * @param int $timeoutMs Maximum time to wait in curl_multi_select() between polls, in milliseconds.
+     */
     public function __construct(
         private readonly int $maxConcurrent = 20,
         private readonly int $timeoutMs = 30000,
@@ -21,9 +25,14 @@ final class CurlMultiPool
     }
 
     /**
-     * @param iterable<string, callable(): \CurlHandle> $handleFactories keyed by a caller-chosen
-     *        logical id (e.g. chat_id) used to correlate results back to requests
+     * Runs every request concurrently and waits for all of them to finish.
+     *
+     * Handles are created lazily from the factories, so memory stays bounded.
+     *
+     * @param iterable<string, callable(): \CurlHandle> $handleFactories Keyed by a caller-chosen
+     *        logical id (e.g. chat_id) used to correlate results back to requests.
      * @return array<string, array{response: string|null, error: string|null, httpCode: int}>
+     * @throws \Throwable Whatever a handle factory throws; the multi handle is still closed.
      */
     public function execute(iterable $handleFactories): array
     {
@@ -81,8 +90,11 @@ final class CurlMultiPool
     }
 
     /**
-     * @param array<string, callable(): \CurlHandle> $queue
-     * @param array<int, array{0: string, 1: \CurlHandle}> $active
+     * Starts queued requests until the concurrency window is full or the queue is empty.
+     *
+     * @param \CurlMultiHandle $multiHandle The curl_multi handle new requests are added to.
+     * @param array<string, callable(): \CurlHandle> $queue Pending handle factories (consumed).
+     * @param array<int, array{0: string, 1: \CurlHandle}> $active In-flight handles keyed by object id (updated).
      */
     private function fillWindow(\CurlMultiHandle $multiHandle, array &$queue, array &$active): void
     {

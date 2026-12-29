@@ -13,7 +13,11 @@ use Bazzastyle\BazzaBot\Exception\TelegramApiException;
 final class TelegramResponse
 {
     /**
-     * @param array<string, mixed>|null $parameters
+     * @param bool $ok Whether Telegram reported success.
+     * @param mixed $result The "result" payload (decoded JSON), on success.
+     * @param int|null $errorCode Telegram error code, on failure.
+     * @param string|null $description Human-readable error description, on failure.
+     * @param array<string, mixed>|null $parameters Extra data such as retry_after or migrate_to_chat_id.
      */
     public function __construct(
         public readonly bool $ok,
@@ -24,6 +28,14 @@ final class TelegramResponse
     ) {
     }
 
+    /**
+     * Builds a response from a raw Telegram JSON body.
+     *
+     * Malformed JSON yields a failed response instead of an exception.
+     *
+     * @param string $json Raw response body from Telegram.
+     * @return self The decoded response; a failed one if the JSON is malformed.
+     */
     public static function fromJson(string $json): self
     {
         $decoded = json_decode($json, false);
@@ -46,6 +58,11 @@ final class TelegramResponse
         );
     }
 
+    /**
+     * Returns the seconds Telegram asked to wait before retrying, if present.
+     *
+     * @return int|null Seconds to wait, or null when absent.
+     */
     public function getRetryAfter(): ?int
     {
         $value = $this->parameters['retry_after'] ?? null;
@@ -53,6 +70,11 @@ final class TelegramResponse
         return $value === null ? null : (int) $value;
     }
 
+    /**
+     * Tells whether Telegram answered with HTTP 429 (too many requests).
+     *
+     * @return bool True for error code 429.
+     */
     public function isRateLimited(): bool
     {
         return $this->errorCode === 429;
@@ -61,7 +83,10 @@ final class TelegramResponse
     /**
      * Returns $this when ok, otherwise throws TelegramApiException.
      *
+     * @param string $method Bot API method that was called, for the exception message.
      * @param array<string, mixed> $params the params sent for this call, for exception context
+     * @return static This response, when ok.
+     * @throws TelegramApiException If the response is not ok.
      */
     public function throwIfError(string $method = '', array $params = []): static
     {

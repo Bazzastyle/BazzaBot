@@ -11,6 +11,14 @@ declare(strict_types=1);
 const SPEC_URL = 'https://raw.githubusercontent.com/davtur19/TuriBotGen/refs/heads/master/botapi.json';
 const LINE_WIDTH = 100;
 
+/**
+ * Downloads and decodes the Telegram Bot API spec (JSON).
+ * Prints an error and exits with status 1 if the download fails or the
+ * payload lacks the "methods"/"types" sections.
+ *
+ * @param string $url Location of the machine-readable spec.
+ * @return stdClass The decoded spec.
+ */
 function fetchSpec(string $url = SPEC_URL): stdClass
 {
     $context = stream_context_create(['http' => [
@@ -34,6 +42,15 @@ function fetchSpec(string $url = SPEC_URL): stdClass
     return $data;
 }
 
+/**
+ * Collapses whitespace in a description, neutralises any "*\/" that would
+ * close the docblock early, and word-wraps it to $width columns.
+ *
+ * @param string $text Raw description from the spec.
+ * @param string $continuationIndent Prefix put at the start of every wrapped line after the first.
+ * @param int $width Maximum line width.
+ * @return string The wrapped text.
+ */
 function wrapComment(string $text, string $continuationIndent, int $width = LINE_WIDTH): string
 {
     $text = trim(preg_replace('/\s+/', ' ', str_replace('*/', '* /', $text)) ?? '');
@@ -47,6 +64,7 @@ function wrapComment(string $text, string $continuationIndent, int $width = LINE
  * BotCommandScope). Every one of their listed subtypes is expected to exist
  * as its own entry in $spec->types.
  *
+ * @param stdClass $spec Decoded Bot API spec.
  * @return array<string, true>
  */
 function abstractTypeNames(stdClass $spec): array
@@ -67,6 +85,7 @@ function abstractTypeNames(stdClass $spec): array
  * Bazzastyle\BazzaBot\Http\InputFile (a local-file upload wrapper), so no
  * Types\InputFile class is generated for it.
  *
+ * @param stdClass $spec Decoded Bot API spec.
  * @return array<string, true>
  */
 function knownTypeNames(stdClass $spec): array
@@ -97,6 +116,7 @@ function knownTypeNames(stdClass $spec): array
  * @param array<int, string> $rawTypes
  * @param array<string, true> $abstractNames
  * @param array<string, true> $knownTypeNames
+ * @return string The PHP type declaration, e.g. "string|array".
  */
 function mapFieldType(array $rawTypes, array $abstractNames, array $knownTypeNames): string
 {
@@ -125,6 +145,14 @@ function mapFieldType(array $rawTypes, array $abstractNames, array $knownTypeNam
     return implode('|', array_unique($mapped));
 }
 
+/**
+ * Makes a type nullable when the field is optional: "?int" for a single type,
+ * "int|string|null" for a union. Required fields are returned unchanged.
+ *
+ * @param string $type PHP type, possibly a union.
+ * @param bool $optional Whether the field is optional.
+ * @return string The type, made nullable if optional.
+ */
 function nullableType(string $type, bool $optional): string
 {
     if (!$optional) {
@@ -142,7 +170,9 @@ function nullableType(string $type, bool $optional): string
  * string when $names is empty, so callers can always append the result
  * without an extra conditional.
  *
- * @param array<int, string> $names
+ * @param string $prefix Namespace prefix shared by all names.
+ * @param array<int, string> $names Class names to import, without the prefix.
+ * @return string The `use` block, or an empty string.
  */
 function buildGroupedUseLines(string $prefix, array $names): string
 {
@@ -163,6 +193,8 @@ function buildGroupedUseLines(string $prefix, array $names): string
  * are recognised by the shared "AUTO-GENERATED" header, not by wiping the
  * directory wholesale, in case a maintainer ever drops a hand-written file
  * there by mistake.
+ *
+ * @param string $directory Directory to clean.
  */
 function clearGeneratedFiles(string $directory): void
 {

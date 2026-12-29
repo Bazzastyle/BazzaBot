@@ -12,11 +12,20 @@ use Psr\Log\{AbstractLogger, LoggerInterface};
  */
 final class MultiLogger extends AbstractLogger
 {
-    /** @param LoggerInterface[] $loggers */
+    /**
+     * @param LoggerInterface[] $loggers Loggers that receive every entry.
+     */
     public function __construct(private readonly array $loggers)
     {
     }
 
+    /**
+     * Forwards the entry to every wrapped logger.
+     *
+     * @param mixed $level PSR-3 level.
+     * @param string|\Stringable $message Message, optionally with {placeholders}.
+     * @param array<string, mixed> $context Log context.
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         foreach ($this->loggers as $logger) {

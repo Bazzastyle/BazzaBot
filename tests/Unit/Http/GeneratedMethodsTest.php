@@ -25,28 +25,28 @@ final class GeneratedMethodsTest extends TestCase
 
     public function testSendMessageHasExpectedRequiredAndOptionalParameters(): void
     {
-        $method = new \ReflectionMethod(TelegramClient::class, 'sendMessage');
-        $params = $method->getParameters();
+        $params = self::parametersByName('sendMessage');
 
-        self::assertSame('chat_id', $params[0]->getName());
-        self::assertFalse($params[0]->isOptional());
-        self::assertSame('text', $params[1]->getName());
-        self::assertFalse($params[1]->isOptional());
+        // Since Bot API 10.5.0 chat_id is optional (ephemeral messages address the
+        // recipient differently), so "text" is the only required parameter.
+        self::assertSame(['text'], self::requiredParameterNames('sendMessage'));
+        self::assertFalse($params['text']->isOptional());
 
-        $parseModeParam = current(array_filter($params, static fn ($p) => $p->getName() === 'parse_mode'));
-        self::assertNotFalse($parseModeParam);
-        self::assertTrue($parseModeParam->isOptional());
-        self::assertTrue($parseModeParam->allowsNull());
+        foreach (['chat_id', 'parse_mode'] as $optionalName) {
+            self::assertArrayHasKey($optionalName, $params);
+            self::assertTrue($params[$optionalName]->isOptional(), "{$optionalName} must be optional");
+            self::assertTrue($params[$optionalName]->allowsNull(), "{$optionalName} must accept null");
+        }
     }
 
     public function testSendPhotoAcceptsInputFileOrStringForThePhotoParameter(): void
     {
-        $method = new \ReflectionMethod(TelegramClient::class, 'sendPhoto');
-        $photoParam = $method->getParameters()[1];
+        $params = self::parametersByName('sendPhoto');
 
-        self::assertSame('photo', $photoParam->getName());
+        self::assertArrayHasKey('photo', $params);
+        self::assertFalse($params['photo']->isOptional());
 
-        $type = $photoParam->getType();
+        $type = $params['photo']->getType();
         self::assertInstanceOf(ReflectionUnionType::class, $type);
 
         $typeNames = array_map(
@@ -63,5 +63,30 @@ final class GeneratedMethodsTest extends TestCase
         $method = new \ReflectionMethod(TelegramClient::class, 'getMe');
 
         self::assertCount(0, $method->getParameters());
+    }
+
+    /**
+     * Looks parameters up by name: their position follows the order of the Telegram
+     * spec, which changes between Bot API versions.
+     *
+     * @return array<string, \ReflectionParameter>
+     */
+    private static function parametersByName(string $method): array
+    {
+        $params = [];
+        foreach ((new \ReflectionMethod(TelegramClient::class, $method))->getParameters() as $param) {
+            $params[$param->getName()] = $param;
+        }
+
+        return $params;
+    }
+
+    /** @return array<int, string> */
+    private static function requiredParameterNames(string $method): array
+    {
+        return array_keys(array_filter(
+            self::parametersByName($method),
+            static fn (\ReflectionParameter $p): bool => !$p->isOptional(),
+        ));
     }
 }

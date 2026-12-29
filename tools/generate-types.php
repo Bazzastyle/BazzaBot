@@ -38,9 +38,11 @@ require __DIR__ . '/lib/spec-support.php';
 const OUTPUT_DIR = __DIR__ . '/../src/Types';
 
 /**
+ * @param stdClass $type Type definition from the spec.
  * @param array<string, true> $abstractNames
  * @param array<string, true> $knownTypeNames
  * @param array<string, array<int, string>> $implementsMap
+ * @return string Full PHP source of the class or interface file.
  */
 function generateClass(stdClass $type, array $abstractNames, array $knownTypeNames, array $implementsMap): string
 {

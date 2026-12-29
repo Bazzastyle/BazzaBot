@@ -11,6 +11,11 @@ use Bazzastyle\BazzaBot\Http\TelegramResponse;
  */
 class TelegramApiException extends BazzabotException
 {
+    /**
+     * @param TelegramResponse $response The failed response.
+     * @param string $method Bot API method that was called.
+     * @param array<string, mixed> $params Parameters sent with the call, kept for context.
+     */
     public function __construct(
         private readonly TelegramResponse $response,
         private readonly string $method,
@@ -27,17 +32,31 @@ class TelegramApiException extends BazzabotException
         );
     }
 
+    /**
+     * Returns the failed Telegram response.
+     *
+     * @return TelegramResponse The failed response.
+     */
     public function getResponse(): TelegramResponse
     {
         return $this->response;
     }
 
+    /**
+     * Returns the Bot API method that failed.
+     *
+     * @return string The Bot API method name.
+     */
     public function getMethod(): string
     {
         return $this->method;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Returns the parameters sent with the failed call.
+     *
+     * @return array<string, mixed>
+     */
     public function getParams(): array
     {
         return $this->params;

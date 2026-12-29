@@ -26,6 +26,16 @@ final class TelegramClient
 {
     use GeneratedMethods;
 
+    /**
+     * @param string $token Bot token (never logged).
+     * @param RateLimiterInterface $rateLimiter Limiter applied to every outgoing request.
+     * @param LoggerInterface|null $logger PSR-3 logger; null disables logging.
+     * @param string $apiEndpoint Base URL, ending with "/bot".
+     * @param int $timeoutSeconds Total timeout of a single request.
+     * @param int $connectTimeoutSeconds Connection timeout of a single request.
+     * @param int $maxRetries Retries after a network error or a 429 before giving up.
+     * @param CurlMultiPool $pool Concurrency engine used by callMany()/broadcast().
+     */
     public function __construct(
         private readonly string $token,
         private readonly RateLimiterInterface $rateLimiter,
@@ -38,6 +48,11 @@ final class TelegramClient
     ) {
     }
 
+    /**
+     * Returns the configured logger, or a NullLogger when none was provided.
+     *
+     * @return LoggerInterface The configured logger or a NullLogger.
+     */
     private function logger(): LoggerInterface
     {
         return $this->logger ?? new NullLogger();
@@ -46,11 +61,16 @@ final class TelegramClient
     // -- Generic API coverage -------------------------------------------------
 
     /**
-     * Calls any Telegram Bot API method by name. GeneratedMethods' typed
-     * methods delegate here; use this directly for methods Telegram has
-     * added since the trait was last regenerated.
+     * Calls any Bot API method by name.
      *
-     * @param array<string, mixed> $params
+     * Waits on the rate limiter, retries on network errors and on 429 (honouring
+     * retry_after), and logs API errors. A non-ok answer is returned, not thrown.
+     *
+     * @param string $method Bot API method name, e.g. "sendMessage".
+     * @param array<string, mixed> $params Method parameters; Types objects, arrays and InputFile are accepted.
+     * @return TelegramResponse Telegram's response; a failed one for API errors and exhausted network retries.
+     * @throws RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     public function call(string $method, array $params = []): TelegramResponse
     {
@@ -114,13 +134,17 @@ final class TelegramClient
     }
 
     /**
-     * Magic sugar for `call()`. PHP does NOT forward named-argument names
-     * through __call (only positional values), so this only supports being
-     * invoked with a single associative array argument, e.g.:
-     *   $client->promoteChatMember(['chat_id' => $id, 'user_id' => $uid]);
-     * For any other calling convention, use call() explicitly.
+     * Magic shortcut for call(), usable only as $client->method(['param' => ...]).
      *
-     * @param array<int, mixed> $arguments
+     * PHP does not forward named-argument names through __call(), so any other
+     * calling convention is rejected.
+     *
+     * @param string $name Bot API method name.
+     * @param array<int, mixed> $arguments Either empty or a single associative array.
+     * @return TelegramResponse Telegram's response.
+     * @throws \BadMethodCallException If the arguments cannot be mapped to parameters.
+     * @throws RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     public function __call(string $name, array $arguments): TelegramResponse
     {
@@ -141,12 +165,14 @@ final class TelegramClient
     }
 
     /**
-     * Fires many requests concurrently via CurlMultiPool. Each entry's
-     * chat_id (if present) is still paced through the rate limiter before
-     * being enqueued, so the sliding admission respects Telegram's limits.
+     * Sends many requests concurrently through the CurlMultiPool.
      *
-     * @param array<string, array{method: string, params?: array<string, mixed>}> $requests
-     * @return array<string, TelegramResponse>
+     * Each request is paced by the rate limiter before being queued. Failures are
+     * returned as failed responses, never thrown.
+     *
+     * @param array<string, array{method: string, params?: array<string, mixed>}> $requests Keyed by a logical id.
+     * @return array<string, TelegramResponse> Responses keyed by the same ids.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     public function callMany(array $requests): array
     {
@@ -193,12 +219,13 @@ final class TelegramClient
     }
 
     /**
-     * Sends the same method/params to many chats concurrently. Yields
-     * chat_id => TelegramResponse as results become available.
+     * Sends the same method to many chats concurrently.
      *
-     * @param array<int, int|string> $chatIds
-     * @param array<string, mixed> $paramsTemplate
-     * @return iterable<string, TelegramResponse>
+     * @param string $method Bot API method name.
+     * @param array<int, int|string> $chatIds Recipient chats.
+     * @param array<string, mixed> $paramsTemplate Parameters shared by every request (chat_id is added).
+     * @return iterable<string, TelegramResponse> chat_id => response.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     public function broadcast(string $method, array $chatIds, array $paramsTemplate = []): iterable
     {
@@ -217,7 +244,14 @@ final class TelegramClient
 
     // -- Internals -------------------------------------------------------------
 
-    /** @param array<string, mixed> $params */
+    /**
+     * Performs one blocking request.
+     *
+     * @param string $method Bot API method name.
+     * @param array<string, mixed> $params Method parameters.
+     * @return array{0: string, 1: int, 2: string|null} [body, HTTP status, cURL error or null]
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
+     */
     private function executeRequest(string $method, array $params): array
     {
         $handle = $this->createHandle($method, $params);
@@ -229,7 +263,14 @@ final class TelegramClient
         return [$body !== false ? $body : '', $httpCode, $error];
     }
 
-    /** @param array<string, mixed> $params */
+    /**
+     * Creates a configured cURL handle for a POST to the given method.
+     *
+     * @param string $method Bot API method name.
+     * @param array<string, mixed> $params Method parameters.
+     * @return \CurlHandle A cURL handle ready to be executed.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
+     */
     private function createHandle(string $method, array $params): \CurlHandle
     {
         $handle = curl_init();
@@ -245,18 +286,27 @@ final class TelegramClient
         return $handle;
     }
 
+    /**
+     * Builds the request URL. It contains the token and must never be logged.
+     *
+     * @param string $method Bot API method name.
+     * @return string The full method URL, including the token.
+     */
     private function buildUrl(string $method): string
     {
         return rtrim($this->apiEndpoint, '/') . $this->token . '/' . $method;
     }
 
     /**
-     * Always builds a multipart/form-data field array: Telegram accepts this
-     * for every method (with or without file uploads), so a single code path
-     * covers both, with no risk of forgetting Content-Type handling.
+     * Converts parameters into a multipart/form-data field array.
      *
-     * @param array<string, mixed> $params
+     * Nulls are dropped, InputFile becomes a CURLFile, arrays and JsonSerializable
+     * objects are JSON-encoded, booleans become "1"/"0". Multipart is used for
+     * every call so that uploads and plain calls share one code path.
+     *
+     * @param array<string, mixed> $params Method parameters.
      * @return array<string, mixed>
+     * @throws \JsonException If an array or object parameter cannot be JSON-encoded.
      */
     private function normalizeParams(array $params): array
     {
@@ -282,12 +332,23 @@ final class TelegramClient
         return $out;
     }
 
-    /** @param array<string, mixed> $params */
+    /**
+     * Returns the chat_id parameter, if any, used for rate limiting.
+     *
+     * @param array<string, mixed> $params Method parameters.
+     * @return int|string|null The chat id, or null when the call has none.
+     */
     private function extractChatId(array $params): int|string|null
     {
         return $params['chat_id'] ?? null;
     }
 
+    /**
+     * Tells whether a chat id refers to a group (negative numeric ids); usernames count as non-group.
+     *
+     * @param int|string|null $chatId Chat id or username; null means no chat.
+     * @return bool True for group and supergroup ids.
+     */
     private function isGroupChat(int|string|null $chatId): bool
     {
         if ($chatId === null || (is_string($chatId) && !is_numeric($chatId))) {

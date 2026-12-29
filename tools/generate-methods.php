@@ -32,9 +32,11 @@ require __DIR__ . '/lib/spec-support.php';
 const OUTPUT_PATH = __DIR__ . '/../src/Http/GeneratedMethods.php';
 
 /**
+ * @param stdClass $method Method definition from the spec.
  * @param array<string, true> $abstractNames
  * @param array<string, true> $knownTypeNames
  * @param array<string, true> $usedTypeNames written to: class/interface names referenced, for the `use` block
+ * @return string PHP source of the method, ready to be placed in the trait.
  */
 function generateMethod(stdClass $method, array $abstractNames, array $knownTypeNames, array &$usedTypeNames): string
 {
@@ -91,7 +93,9 @@ function generateMethod(stdClass $method, array $abstractNames, array $knownType
         ['     * @see https://core.telegram.org/bots/api#' . strtolower($method->name)],
         $docParamLines === [] ? [] : array_merge(['     *'], $docParamLines),
         ['     *'],
-        ['     * @return TelegramResponse'],
+        ['     * @return TelegramResponse Telegram\'s response; its "ok" flag is false when the API call failed.'],
+        ['     * @throws \\Bazzastyle\\BazzaBot\\Exception\\RateLimitExceededException If Telegram keeps answering 429 beyond the retry budget.'],
+        ['     * @throws \\JsonException If an array or object parameter cannot be JSON-encoded.'],
     );
 
     return "    /**\n" . implode("\n", $docLines) . "\n     */\n    {$signature}\n    {\n{$body}\n    }\n";

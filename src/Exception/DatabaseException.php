@@ -10,6 +10,15 @@ namespace Bazzastyle\BazzaBot\Exception;
  */
 class DatabaseException extends BazzabotException
 {
+    /**
+     * Wraps a PDOException, keeping it as the previous exception and the SQL in the message.
+     *
+     * Bound parameter values are deliberately never included.
+     *
+     * @param \PDOException $e The original PDO exception, kept as previous.
+     * @param string $sql The failed SQL (without bound values).
+     * @return self The wrapping exception.
+     */
     public static function fromPdoException(\PDOException $e, string $sql): self
     {
         return new self(

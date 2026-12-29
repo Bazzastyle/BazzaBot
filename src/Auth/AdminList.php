@@ -18,7 +18,9 @@ final class AdminList
     /** @var array<int, true> */
     private readonly array $ids;
 
-    /** @param array<int, int|string> $ids */
+    /**
+     * @param array<int, int|string> $ids Telegram user ids; non-numeric entries are ignored.
+     */
     public function __construct(array $ids = [])
     {
         $normalized = [];
@@ -31,6 +33,15 @@ final class AdminList
         $this->ids = $normalized;
     }
 
+    /**
+     * Builds an AdminList from a comma-separated configuration value.
+     *
+     * Blank entries are skipped, so "1, 2,," yields the ids 1 and 2.
+     *
+     * @param Config $config Configuration source.
+     * @param string $key Configuration key holding the comma-separated ids.
+     * @return self The list built from the configured ids.
+     */
     public static function fromConfig(Config $config, string $key = 'ADMINS'): self
     {
         $raw = $config->getString($key, '') ?? '';
@@ -47,6 +58,9 @@ final class AdminList
      * of Update::getFromId() for update types with no "from" user) and
      * always returns false for it, so callers don't need a separate null
      * check before calling isAdmin().
+     *
+     * @param int|string|null $userId Telegram user id, or null when the update has no "from" user.
+     * @return bool True if the user is a configured administrator.
      */
     public function isAdmin(int|string|null $userId): bool
     {
@@ -57,12 +71,21 @@ final class AdminList
         return isset($this->ids[(int) $userId]);
     }
 
+    /**
+     * Tells whether no administrator is configured.
+     *
+     * @return bool True if no administrator is configured.
+     */
     public function isEmpty(): bool
     {
         return $this->ids === [];
     }
 
-    /** @return array<int, int> */
+    /**
+     * Returns every configured administrator id.
+     *
+     * @return array<int, int>
+     */
     public function all(): array
     {
         return array_keys($this->ids);

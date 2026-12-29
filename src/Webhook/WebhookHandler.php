@@ -18,6 +18,12 @@ use Psr\Log\LoggerInterface;
  */
 final class WebhookHandler
 {
+    /**
+     * @param TelegramClient $client Client given to handlers.
+     * @param Router $router Router that receives the update.
+     * @param WebhookValidator $validator Request authenticity checks.
+     * @param LoggerInterface $logger Logger for rejected and failed requests.
+     */
     public function __construct(
         private readonly TelegramClient $client,
         private readonly Router $router,
@@ -26,6 +32,15 @@ final class WebhookHandler
     ) {
     }
 
+    /**
+     * Validates, parses and dispatches one webhook request, then sets the HTTP status.
+     *
+     * Statuses: 200 handled, 401 failed validation, 400 invalid payload, 500 unhandled exception.
+     *
+     * @param string|null $rawBody Raw body; defaults to reading php://input.
+     * @param string|null $secretHeader Value of X-Telegram-Bot-Api-Secret-Token.
+     * @param string|null $sourceIp Real source IP, for the optional allowlist.
+     */
     public function handle(?string $rawBody = null, ?string $secretHeader = null, ?string $sourceIp = null): void
     {
         try {
@@ -57,6 +72,11 @@ final class WebhookHandler
         }
     }
 
+    /**
+     * Sets the HTTP status code, unless headers were already sent.
+     *
+     * @param int $statusCode HTTP status code to send.
+     */
     private function respond(int $statusCode): void
     {
         if (!headers_sent()) {

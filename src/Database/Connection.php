@@ -23,7 +23,14 @@ final class Connection
 
     private readonly \PDO $pdo;
 
-    /** @param array<string, mixed> $params host/port/name/user/password/charset/path */
+    /**
+     * Opens the PDO connection with exceptions, associative fetch and native prepared statements.
+     *
+     * @param string $driver One of "mysql", "pgsql" or "sqlite".
+     * @param array<string, mixed> $params host/port/name/user/password/charset/path
+     * @throws ConfigException If the driver is unsupported or its PHP extension is not installed.
+     * @throws DatabaseException If the connection cannot be established.
+     */
     public function __construct(string $driver, array $params)
     {
         DriverDetector::assertAvailable($driver);
@@ -40,6 +47,14 @@ final class Connection
         }
     }
 
+    /**
+     * Creates a connection from the DB_* configuration keys.
+     *
+     * @param Config $config Configuration holding DB_DRIVER, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD and DB_CHARSET.
+     * @return self The opened connection.
+     * @throws ConfigException If DB_DRIVER is missing or the driver is unavailable.
+     * @throws DatabaseException If the connection cannot be established.
+     */
     public static function fromConfig(Config $config): self
     {
         $driver = $config->getString('DB_DRIVER');
@@ -58,8 +73,12 @@ final class Connection
     }
 
     /**
-     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings tuples [name, value, 'str'|'int'|'bool'|'null']
+     * Runs a SELECT-like statement and returns every row.
+     *
+     * @param string $sql SQL with named placeholders.
+     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings Tuples [name, value, 'str'|'int'|'bool'|'null'].
      * @return array<int, array<string, mixed>>
+     * @throws DatabaseException On any PDO failure.
      */
     public function query(string $sql, array $bindings = []): array
     {
@@ -67,7 +86,12 @@ final class Connection
     }
 
     /**
-     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings
+     * Runs a write statement (INSERT/UPDATE/DELETE/DDL).
+     *
+     * @param string $sql SQL with named placeholders.
+     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings Tuples [name, value, type].
+     * @return int Number of affected rows.
+     * @throws DatabaseException On any PDO failure.
      */
     public function execute(string $sql, array $bindings = []): int
     {
@@ -75,7 +99,12 @@ final class Connection
     }
 
     /**
-     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings
+     * Runs an INSERT and returns the generated id.
+     *
+     * @param string $sql SQL with named placeholders.
+     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings Tuples [name, value, type].
+     * @return string|false Last insert id as reported by the driver, or false if unsupported.
+     * @throws DatabaseException On any PDO failure.
      */
     public function insertAndGetId(string $sql, array $bindings = []): string|false
     {
@@ -84,7 +113,15 @@ final class Connection
         return $this->pdo->lastInsertId();
     }
 
-    /** @param \Closure(self): mixed $callback */
+    /**
+     * Runs a callback inside a transaction.
+     *
+     * Commits when the callback returns, rolls back and rethrows when it throws.
+     *
+     * @param \Closure(self): mixed $callback Receives this connection.
+     * @return mixed Whatever the callback returns.
+     * @throws \Throwable Whatever the callback throws, or a PDOException from begin/commit, after the rollback.
+     */
     public function transaction(\Closure $callback): mixed
     {
         $this->pdo->beginTransaction();
@@ -101,12 +138,24 @@ final class Connection
         }
     }
 
+    /**
+     * Exposes the underlying PDO instance for needs not covered by this wrapper.
+     *
+     * @return \PDO The underlying PDO instance.
+     */
     public function pdo(): \PDO
     {
         return $this->pdo;
     }
 
-    /** @param array<int, array{0: string, 1: mixed, 2: string}> $bindings */
+    /**
+     * Prepares, binds and executes a statement.
+     *
+     * @param string $sql SQL with named placeholders.
+     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings Tuples [name, value, type].
+     * @return \PDOStatement The executed statement.
+     * @throws DatabaseException If PDO fails; the message never includes bound values.
+     */
     private function prepareAndBind(string $sql, array $bindings): \PDOStatement
     {
         try {
@@ -120,7 +169,14 @@ final class Connection
         }
     }
 
-    /** @param array<int, array{0: string, 1: mixed, 2: string}> $bindings */
+    /**
+     * Binds every tuple to the statement, adding the ":" prefix to names when missing.
+     *
+     * Unknown types are bound as strings.
+     *
+     * @param \PDOStatement $stmt Prepared statement to bind to.
+     * @param array<int, array{0: string, 1: mixed, 2: string}> $bindings Tuples [name, value, type].
+     */
     private function bindValues(\PDOStatement $stmt, array $bindings): void
     {
         foreach ($bindings as [$name, $value, $type]) {
@@ -136,7 +192,14 @@ final class Connection
         }
     }
 
-    /** @param array<string, mixed> $params */
+    /**
+     * Builds the PDO DSN string for a driver, applying per-driver defaults.
+     *
+     * @param string $driver One of "mysql", "pgsql" or "sqlite".
+     * @param array<string, mixed> $params Connection parameters.
+     * @return string The DSN string.
+     * @throws ConfigException If the driver is not supported.
+     */
     private function buildDsn(string $driver, array $params): string
     {
         return match ($driver) {

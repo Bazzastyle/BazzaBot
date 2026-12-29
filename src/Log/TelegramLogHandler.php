@@ -15,6 +15,11 @@ use Psr\Log\{AbstractLogger, LogLevel};
  */
 final class TelegramLogHandler extends AbstractLogger
 {
+    /**
+     * @param TelegramClient $client Client dedicated to logging (must not log back into this handler).
+     * @param int|string $chatId Chat that receives the entries.
+     * @param string $minLevel Lowest PSR-3 level that is sent.
+     */
     public function __construct(
         private readonly TelegramClient $client,
         private readonly int|string $chatId,
@@ -22,6 +27,15 @@ final class TelegramLogHandler extends AbstractLogger
     ) {
     }
 
+    /**
+     * Sends the entry to the Telegram chat when it reaches the minimum level.
+     *
+     * Any failure while sending is swallowed on purpose.
+     *
+     * @param mixed $level PSR-3 level.
+     * @param string|\Stringable $message Message, optionally with {placeholders}.
+     * @param array<string, mixed> $context Log context.
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $level = (string) $level;
@@ -40,7 +54,16 @@ final class TelegramLogHandler extends AbstractLogger
         }
     }
 
-    /** @param array<string, mixed> $context */
+    /**
+     * Builds the HTML message: bold level and date, escaped text and a <pre> context block.
+     *
+     * The result is truncated to Telegram's 4096-character limit.
+     *
+     * @param string $level PSR-3 level.
+     * @param string $message Plain-text message, HTML-escaped by this method.
+     * @param array<string, mixed> $context Raw context, sanitized before use.
+     * @return string The HTML message, at most 4096 characters.
+     */
     private function formatHtml(string $level, string $message, array $context): string
     {
         $lines = [

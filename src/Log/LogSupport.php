@@ -24,22 +24,43 @@ final class LogSupport
         LogLevel::DEBUG => 7,
     ];
 
+    /**
+     * Not instantiable: static helpers only.
+     */
     private function __construct()
     {
     }
 
+    /**
+     * Tells whether $level is at least as severe as $minLevel.
+     *
+     * @param string $level PSR-3 level of the entry.
+     * @param string $minLevel Lowest PSR-3 level that passes.
+     * @return bool True if $level is at least as severe as $minLevel.
+     */
     public static function atLeast(string $level, string $minLevel): bool
     {
         return self::priority($level) <= self::priority($minLevel);
     }
 
+    /**
+     * Returns the numeric severity of a PSR-3 level (lower is more severe); unknown levels count as "info".
+     *
+     * @param string $level PSR-3 level.
+     * @return int Severity rank, 0 (emergency) to 7 (debug).
+     */
     private static function priority(string $level): int
     {
         return self::PRIORITIES[$level] ?? self::PRIORITIES[LogLevel::INFO];
     }
 
     /**
-     * @param array<string, mixed> $context
+     * Reduces context values to scalars so they can always be serialized.
+     *
+     * Throwables become "Class: message", Stringables are cast, other objects and
+     * arrays become their type name in parentheses.
+     *
+     * @param array<string, mixed> $context Raw context.
      * @return array<string, scalar|null>
      */
     public static function sanitizeContext(array $context): array

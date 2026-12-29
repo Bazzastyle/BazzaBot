@@ -14,7 +14,13 @@ use Bazzastyle\BazzaBot\Exception\ConfigException;
 final class Env
 {
     /**
+     * Parses a .env file into a key/value array.
+     *
+     * Does not modify the process environment; see putIntoEnvironment().
+     *
+     * @param string $path Path to the .env file.
      * @return array<string, string>
+     * @throws ConfigException If the file is missing, unreadable or cannot be read.
      */
     public static function load(string $path): array
     {
@@ -40,7 +46,13 @@ final class Env
     }
 
     /**
-     * @return array{0: string, 1: string}|null
+     * Parses a single .env line.
+     *
+     * Skips blank lines, comments, lines without "=" and invalid key names.
+     * Inline " #" comments are stripped only from unquoted values.
+     *
+     * @param string $line One raw line of the file.
+     * @return array{0: string, 1: string}|null [key, value], or null if the line carries no assignment.
      */
     private static function parseLine(string $line): ?array
     {
@@ -75,6 +87,15 @@ final class Env
         return [$key, $value];
     }
 
+    /**
+     * Removes matching surrounding quotes from a value.
+     *
+     * Double-quoted values also have the \n, \" and \\ escape sequences decoded;
+     * single-quoted values are taken literally.
+     *
+     * @param string $value Trimmed value, possibly wrapped in quotes.
+     * @return string The value without surrounding quotes, with escapes decoded for double quotes.
+     */
     private static function unquote(string $value): string
     {
         $length = strlen($value);
@@ -91,7 +112,10 @@ final class Env
     }
 
     /**
-     * @param array<string, string> $vars
+     * Exports values into the process environment (putenv and $_ENV).
+     *
+     * @param array<string, string> $vars Variables to export.
+     * @param bool $overwriteExisting When false, variables that are already defined are left untouched.
      */
     public static function putIntoEnvironment(array $vars, bool $overwriteExisting = false): void
     {

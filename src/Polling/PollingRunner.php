@@ -20,7 +20,15 @@ final class PollingRunner
 {
     private bool $shouldStop = false;
 
-    /** @param array<int, string>|null $allowedUpdates */
+    /**
+     * @param TelegramClient $client Client used for getUpdates.
+     * @param Router $router Router that receives every update.
+     * @param LoggerInterface $logger Logger for failures.
+     * @param string $offsetStoragePath File where the next offset is persisted.
+     * @param int $limit Maximum updates per getUpdates call.
+     * @param int $timeout Long-polling timeout in seconds.
+     * @param array<int, string>|null $allowedUpdates Update types to receive; null keeps Telegram's default.
+     */
     public function __construct(
         private readonly TelegramClient $client,
         private readonly Router $router,
@@ -32,6 +40,15 @@ final class PollingRunner
     ) {
     }
 
+    /**
+     * Runs the polling loop until stop() is called or SIGINT/SIGTERM is received.
+     *
+     * The offset is saved after each update, and exceptions thrown by handlers are
+     * logged without interrupting the loop. A failed getUpdates is retried after 1 second.
+     *
+     * @throws \Bazzastyle\BazzaBot\Exception\RateLimitExceededException If Telegram keeps answering 429 to getUpdates beyond the retry budget.
+     * @throws \JsonException If the getUpdates parameters cannot be JSON-encoded.
+     */
     public function run(): void
     {
         $this->registerSignalHandlers();
@@ -73,11 +90,17 @@ final class PollingRunner
         }
     }
 
+    /**
+     * Asks the loop to exit after the current iteration.
+     */
     public function stop(): void
     {
         $this->shouldStop = true;
     }
 
+    /**
+     * Installs SIGINT/SIGTERM handlers calling stop(); does nothing when pcntl is unavailable.
+     */
     private function registerSignalHandlers(): void
     {
         if (!function_exists('pcntl_signal') || !function_exists('pcntl_async_signals')) {
@@ -93,6 +116,11 @@ final class PollingRunner
         });
     }
 
+    /**
+     * Reads the persisted offset, returning 0 when the file is missing or invalid.
+     *
+     * @return int The stored offset, or 0.
+     */
     private function loadOffset(): int
     {
         if (!is_file($this->offsetStoragePath)) {
@@ -104,6 +132,11 @@ final class PollingRunner
         return ctype_digit($content) ? (int) $content : 0;
     }
 
+    /**
+     * Persists the offset atomically (temporary file plus rename).
+     *
+     * @param int $offset Id of the next update to request (last processed update_id + 1).
+     */
     private function saveOffset(int $offset): void
     {
         $dir = dirname($this->offsetStoragePath);

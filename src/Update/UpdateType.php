@@ -36,6 +36,12 @@ enum UpdateType: string
     case Subscription = 'subscription';
     case Unknown = 'unknown';
 
+    /**
+     * Detects the update type from the first known key present in the payload; Unknown if none.
+     *
+     * @param \stdClass $update Decoded update object.
+     * @return self The detected type.
+     */
     public static function detect(\stdClass $update): self
     {
         foreach (self::cases() as $case) {
