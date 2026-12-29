@@ -5,6 +5,17 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.5.0] - 2026-12-29
+
+### Aggiunto
+- Rotazione giornaliera dei log: `LOG_RETENTION_DAYS` (default 7, 0 la disattiva) e parametro `retentionDays` di
+  `FileLogger`. I file del giorno si chiamano `nome-AAAA-MM-GG.estensione`; quelli più vecchi vengono cancellati.
+
+### Modificato
+- **Cambia il nome del file di log** per chi usa `Bot::fromEnvFile()`: con `APP_LOG_PATH=var/bot.log` si scrive in
+  `var/bot-AAAA-MM-GG.log`. Il vecchio `var/bot.log` resta dov'è e non viene più aggiornato né cancellato. Per
+  mantenere il comportamento precedente: `LOG_RETENTION_DAYS=0`.
+
 ## [3.4.0] - 2026-12-29
 
 ### Aggiunto
@@ -87,7 +98,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...HEAD
+[3.5.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...3.5.0
 [3.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...3.4.0
 [3.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.2...3.3.0
 [3.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.1...3.2

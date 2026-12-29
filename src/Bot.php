@@ -79,7 +79,12 @@ final class Bot
 
         $logPath = $config->getString('APP_LOG_PATH', 'var/bot.log');
         $debug = $config->getBool('APP_DEBUG', false);
-        $fileLogger = new FileLogger($logPath, 'bot', $debug ? LogLevel::DEBUG : LogLevel::INFO);
+        $fileLogger = new FileLogger(
+            $logPath,
+            'bot',
+            $debug ? LogLevel::DEBUG : LogLevel::INFO,
+            max(0, $config->getInt('LOG_RETENTION_DAYS', 7)),
+        );
 
         $token = $tokenOverride !== null && $tokenOverride !== ''
             ? $tokenOverride

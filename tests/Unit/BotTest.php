@@ -192,6 +192,44 @@ final class BotTest extends TestCase
         self::assertSame([], glob($dir . '/webhook_updates_*'));
     }
 
+    public function testLogsRotateDailyForSevenDaysByDefault(): void
+    {
+        $dir = $this->workDir();
+        touch($dir . '/bot-2000-01-01.log'); // before the Bot exists: building it already logs a warning
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'APP_DEBUG' => 'true']));
+
+        $bot->logger->info('hello');
+
+        self::assertFileExists($dir . '/bot-' . date('Y-m-d') . '.log');
+        self::assertFileDoesNotExist($dir . '/bot.log');
+        self::assertFileDoesNotExist($dir . '/bot-2000-01-01.log', 'older than the default 7 days');
+    }
+
+    public function testLogRetentionComesFromTheEnvFile(): void
+    {
+        $dir = $this->workDir();
+        $yesterday = date('Y-m-d', strtotime('-1 day'));
+        $old = date('Y-m-d', strtotime('-3 days'));
+        touch($dir . "/bot-{$yesterday}.log");
+        touch($dir . "/bot-{$old}.log");
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'LOG_RETENTION_DAYS' => '3']));
+
+        $bot->logger->warning('x');
+
+        self::assertFileExists($dir . "/bot-{$yesterday}.log");
+        self::assertFileDoesNotExist($dir . "/bot-{$old}.log", 'outside a 3-day window');
+    }
+
+    public function testZeroRetentionKeepsTheSingleLogFile(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'LOG_RETENTION_DAYS' => '0']));
+
+        $bot->logger->warning('x');
+
+        self::assertFileExists($dir . '/bot.log');
+    }
+
     private function updateBody(int $updateId): string
     {
         return json_encode([

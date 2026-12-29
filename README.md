@@ -484,6 +484,27 @@ Se una rottura è voluta, va rilasciata come versione major; dopo averla rivista
   scritto nella descrizione, così non si unisce per distrazione. Le PR aperte con `GITHUB_TOKEN` non avviano gli altri
   workflow: imposta il secret `REGEN_TOKEN` (un personal access token) per far girare `Tests` anche sulla PR.
 
+## Rotazione dei log
+
+I log non finiscono più in un solo file che cresce: con `LOG_RETENTION_DAYS` (default **7**) ogni giorno ha il suo file,
+`var/bot-2026-12-29.log` per `APP_LOG_PATH=var/bot.log`, e i file più vecchi di quei giorni (oggi compreso) vengono cancellati.
+
+```dotenv
+APP_LOG_PATH=var/bot.log
+LOG_RETENTION_DAYS=7   # 0 = nessuna rotazione: un solo file var/bot.log, come prima
+```
+
+- Non c'è nessun `rename`: ogni processo (PHP-FPM o CLI) calcola il nome del file di oggi e lo scrive con `flock`, quindi
+  più processi insieme non si pestano i piedi. La pulizia avviene quando un processo crea il file di un nuovo giorno.
+- Si cancellano solo file chiamati esattamente `nome-AAAA-MM-GG.estensione`, datati dal nome e non dalla data di
+  modifica. Il vecchio `var/bot.log` (e qualunque altro file) non viene mai toccato: dopo l'aggiornamento resta lì, e
+  puoi cancellarlo a mano.
+- Il giorno cambia secondo il fuso orario di PHP, lo stesso che compare nelle righe di log.
+- Se la CLI gira con un utente diverso da quello di PHP-FPM, il primo che scrive in un giorno crea il file con i propri
+  permessi: tieni la cartella dei log scrivibile da entrambi (stesso utente, o gruppo comune con `chmod g+ws`), altrimenti
+  l'altro non riesce a scrivere e le righe vanno perse in silenzio.
+- Usando `FileLogger` direttamente: `new FileLogger($path, 'bot', 'info', retentionDays: 7)`; di default è 0 (nessuna rotazione).
+
 ## Idempotenza del webhook
 
 Telegram può consegnare due volte lo stesso `update_id` (un tentativo dopo una risposta lenta, due consegne in parallelo).
