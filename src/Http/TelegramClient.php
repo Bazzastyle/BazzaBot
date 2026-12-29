@@ -37,8 +37,10 @@ final class TelegramClient
      * @param int $timeoutSeconds Total timeout of a single request.
      * @param int $connectTimeoutSeconds Connection timeout of a single request.
      * @param int $maxRetries Retries after a network error, a 5xx or a 429 before giving up.
-     * @param CurlMultiPool $pool Concurrency engine used by callMany()/broadcast().
+     * @param CurlMultiPool $pool Concurrency engine of the default cURL transport (ignored when $transport is given).
      * @param bool $retryServerErrors Whether 5xx answers are retried like network errors (see call()).
+     * @param HttpTransport|null $transport How requests reach Telegram; null uses cURL. Testing\FakeTransport
+     *        replaces it in tests.
      */
     public function __construct(
         private readonly string $token,
@@ -48,10 +50,14 @@ final class TelegramClient
         private readonly int $timeoutSeconds = 30,
         private readonly int $connectTimeoutSeconds = 10,
         private readonly int $maxRetries = 2,
-        private readonly CurlMultiPool $pool = new CurlMultiPool(),
+        CurlMultiPool $pool = new CurlMultiPool(),
         private readonly bool $retryServerErrors = true,
+        ?HttpTransport $transport = null,
     ) {
+        $this->transport = $transport ?? new CurlTransport($pool);
     }
+
+    private readonly HttpTransport $transport;
 
     /** @var (\Closure(int|string, int): void)|null */
     private ?\Closure $chatMigratedListener = null;
@@ -269,7 +275,7 @@ final class TelegramClient
     }
 
     /**
-     * Sends many requests concurrently through the CurlMultiPool.
+     * Sends many requests concurrently through the transport.
      *
      * Each request is paced by the rate limiter before being queued. Failures are
      * returned as failed responses, never thrown.
@@ -288,11 +294,11 @@ final class TelegramClient
                 $isGroup = $this->isGroupChat($chatId);
                 $this->rateLimiter->acquire($chatId, $isGroup);
 
-                yield (string) $id => fn (): \CurlHandle => $this->createHandle($method, $params);
+                yield (string) $id => fn (): array => $this->describe($method, $params);
             }
         })();
 
-        $raw = $this->pool->execute($factories);
+        $raw = $this->transport->sendMany($factories, $this->connectTimeoutSeconds);
 
         $responses = [];
         foreach ($requests as $id => $request) {
@@ -357,46 +363,44 @@ final class TelegramClient
     // -- Internals -------------------------------------------------------------
 
     /**
-     * Performs one blocking request.
+     * Performs one blocking request through the transport.
      *
      * @param string $method Bot API method name.
      * @param array<string, mixed> $params Method parameters.
-     * @return array{0: string, 1: int, 2: string|null} [body, HTTP status, cURL error or null]
+     * @return array{0: string, 1: int, 2: string|null} [body, HTTP status, transport error or null]
      * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     private function executeRequest(string $method, array $params): array
     {
-        $handle = $this->createHandle($method, $params);
-        $body = curl_exec($handle);
-        $error = curl_error($handle) ?: null;
-        $httpCode = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        // No curl_close(): it has had no effect since PHP 8.0 (the handle is freed when it goes out of
-        // scope) and it is deprecated since PHP 8.5.
+        $request = $this->describe($method, $params);
 
-        return [is_string($body) ? $body : '', $httpCode, $error];
+        return $this->transport->send(
+            $request['url'],
+            $method,
+            $params,
+            $request['fields'],
+            $request['timeout'],
+            $this->connectTimeoutSeconds,
+        );
     }
 
     /**
-     * Creates a configured cURL handle for a POST to the given method.
+     * Describes one request for the transport: where to send it, what, and how long to wait.
      *
      * @param string $method Bot API method name.
      * @param array<string, mixed> $params Method parameters.
-     * @return \CurlHandle A cURL handle ready to be executed.
+     * @return array{url: non-empty-string, method: string, params: array<string, mixed>, fields: array<string, mixed>, timeout: int}
      * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
-    private function createHandle(string $method, array $params): \CurlHandle
+    private function describe(string $method, array $params): array
     {
-        $handle = curl_init();
-        curl_setopt_array($handle, [
-            CURLOPT_URL => $this->buildUrl($method),
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $this->normalizeParams($params),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => $this->connectTimeoutSeconds,
-            CURLOPT_TIMEOUT => $this->timeoutFor($method, $params),
-        ]);
-
-        return $handle;
+        return [
+            'url' => $this->buildUrl($method),
+            'method' => $method,
+            'params' => $params,
+            'fields' => $this->normalizeParams($params),
+            'timeout' => $this->timeoutFor($method, $params),
+        ];
     }
 
     /**

@@ -5,6 +5,18 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Idempotenza del webhook: `UpdateDeduplicator` ignora un `update_id` già gestito o in corso (`WEBHOOK_DEDUP_TTL`,
+  default 21600 s, 0 disattiva).
+- `HttpTransport` e `CurlTransport`: `TelegramClient` accetta un trasporto sostituibile (ultimo parametro opzionale,
+  nessuna rottura; il parametro `$pool` resta valido).
+- `Testing\FakeTelegram` e `Testing\FakeTransport`: test degli handler senza rete, con `reply()`, `fail()`,
+  `failNetwork()`, `dispatch()`, `assertSent()`, `assertNothingSent()`.
+
+### Modificato
+- Con la deduplicazione attiva (default) un update ripetuto non esegue più gli handler: se un bot si affidava a
+  riconsegne di un update già riuscito, imposta `WEBHOOK_DEDUP_TTL=0`.
+
 ## [3.3.0] - 2026-12-29
 
 Solo aggiunte e correzioni, nessuna rottura della firma pubblica.

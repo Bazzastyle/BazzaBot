@@ -160,6 +160,38 @@ final class BotTest extends TestCase
         self::assertSame([], glob($dir . '/webhook_failures_*'));
     }
 
+    public function testWebhookIgnoresAnUpdateItAlreadyProcessed(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log']));
+        $runs = 0;
+        $bot->router->command('boom', function (Context $c) use (&$runs): void {
+            $runs++;
+        });
+
+        self::assertSame(200, $bot->handleWebhook($this->updateBody(21)));
+        self::assertSame(200, $bot->handleWebhook($this->updateBody(21)));
+
+        self::assertSame(1, $runs);
+        self::assertNotEmpty(glob($dir . '/webhook_updates_*/21.update'));
+    }
+
+    public function testWebhookDeduplicationCanBeDisabled(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'WEBHOOK_DEDUP_TTL' => '0']));
+        $runs = 0;
+        $bot->router->command('boom', function (Context $c) use (&$runs): void {
+            $runs++;
+        });
+
+        $bot->handleWebhook($this->updateBody(22));
+        $bot->handleWebhook($this->updateBody(22));
+
+        self::assertSame(2, $runs);
+        self::assertSame([], glob($dir . '/webhook_updates_*'));
+    }
+
     private function updateBody(int $updateId): string
     {
         return json_encode([

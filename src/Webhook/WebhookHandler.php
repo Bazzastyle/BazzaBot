@@ -26,6 +26,8 @@ final class WebhookHandler
      * @param FailureTracker|null $failureTracker Bounds Telegram's redeliveries of an update whose handler
      *        failed. Null keeps the legacy behaviour: every handler failure answers 500, so Telegram
      *        redelivers the same update until it succeeds or expires.
+     * @param UpdateDeduplicator|null $deduplicator Ignores an update_id that was already processed (or is being
+     *        processed). Null processes every delivery.
      */
     public function __construct(
         private readonly TelegramClient $client,
@@ -33,6 +35,7 @@ final class WebhookHandler
         private readonly WebhookValidator $validator,
         private readonly LoggerInterface $logger,
         private readonly ?FailureTracker $failureTracker = null,
+        private readonly ?UpdateDeduplicator $deduplicator = null,
     ) {
     }
 
@@ -42,7 +45,8 @@ final class WebhookHandler
      * Statuses: 200 handled, 401 failed validation, 400 invalid payload and 500 when a handler
      * threw. With a FailureTracker, a handler failure answers 500 only while the update is within
      * its retry budget; after that the update is logged as dropped and acknowledged with 200, so a
-     * poisoned update cannot be redelivered forever.
+     * poisoned update cannot be redelivered forever. With an UpdateDeduplicator, an update_id that was
+     * already processed (or is being processed right now) is acknowledged with 200 without running any handler.
      *
      * @param string|null $rawBody Raw body; defaults to reading php://input.
      * @param string|null $secretHeader Value of X-Telegram-Bot-Api-Secret-Token.
@@ -63,10 +67,18 @@ final class WebhookHandler
             }
 
             $update = Update::fromJson($body);
+
+            if ($this->deduplicator !== null && !$this->deduplicator->claim($update->updateId)) {
+                $this->logger->info('Duplicate update ignored', ['update_id' => $update->updateId]);
+
+                return $this->respond(200);
+            }
+
             $context = new Context($update, $this->client, $this->logger);
             $this->router->dispatch($context);
 
             $this->failureTracker?->clear($update->updateId);
+            $this->deduplicator?->complete($update->updateId);
 
             return $this->respond(200);
         } catch (WebhookValidationException $e) {
@@ -103,11 +115,15 @@ final class WebhookHandler
 
         if ($update === null || $this->failureTracker === null) {
             $this->logger->critical('Unhandled exception in webhook: {message}', $context);
+            if ($update !== null) {
+                $this->deduplicator?->release($update->updateId);
+            }
 
             return $this->respond(500);
         }
 
         if ($this->failureTracker->recordFailure($update->updateId)) {
+            $this->deduplicator?->release($update->updateId);
             $context['attempt'] = $this->failureTracker->failures($update->updateId);
             $context['max_retries'] = $this->failureTracker->getMaxRetries();
             $this->logger->critical('Unhandled exception in webhook, Telegram will retry: {message}', $context);
@@ -116,6 +132,7 @@ final class WebhookHandler
         }
 
         $this->logger->critical('Update dropped after failing its retry budget: {message}', $context);
+        $this->deduplicator?->complete($update->updateId);
 
         return $this->respond(200);
     }

@@ -13,7 +13,7 @@ use Bazzastyle\BazzaBot\Log\{FileLogger, MultiLogger, TelegramLogHandler};
 use Bazzastyle\BazzaBot\Polling\PollingRunner;
 use Bazzastyle\BazzaBot\RateLimit\{FileRateLimiter, RateLimiterInterface, TelegramRateLimiter};
 use Bazzastyle\BazzaBot\Routing\Router;
-use Bazzastyle\BazzaBot\Webhook\{FailureTracker, WebhookHandler, WebhookValidator};
+use Bazzastyle\BazzaBot\Webhook\{FailureTracker, UpdateDeduplicator, WebhookHandler, WebhookValidator};
 use Psr\Log\{LoggerInterface, LogLevel};
 
 /**
@@ -40,6 +40,8 @@ final class Bot
      * @param string $webhookFailureDirectory Directory holding the per-update failure counters of webhook mode.
      * @param int $webhookMaxRetries Redeliveries Telegram may attempt for an update whose handler failed;
      *        negative means unlimited (no tracking, every failure answers 500).
+     * @param string $webhookDedupDirectory Directory holding the per-update deduplication records.
+     * @param int $webhookDedupTtl Seconds a processed update is remembered; 0 disables deduplication.
      */
     private function __construct(
         public readonly Config $config,
@@ -51,6 +53,8 @@ final class Bot
         private readonly WebhookValidator $webhookValidator,
         private readonly string $webhookFailureDirectory = '',
         private readonly int $webhookMaxRetries = -1,
+        private readonly string $webhookDedupDirectory = '',
+        private readonly int $webhookDedupTtl = 0,
     ) {
     }
 
@@ -146,6 +150,8 @@ final class Bot
             $validator,
             $stateDir . '/webhook_failures_' . $botKey,
             $config->getInt('WEBHOOK_MAX_RETRIES', 3),
+            $stateDir . '/webhook_updates_' . $botKey,
+            $config->getInt('WEBHOOK_DEDUP_TTL', 21600),
         );
     }
 
@@ -155,7 +161,8 @@ final class Bot
      * Validates the secret token and (optionally) the source IP, parses the update
      * and dispatches it through the router. Never exposes internal error details.
      * When a handler throws, Telegram is asked to redeliver the update at most
-     * WEBHOOK_MAX_RETRIES times (default 3); after that it is logged and acknowledged.
+     * WEBHOOK_MAX_RETRIES times (default 3); after that it is logged and acknowledged. An update_id that
+     * was already processed is ignored (WEBHOOK_DEDUP_TTL, default 6 hours, 0 disables).
      *
      * @param string|null $rawBody Raw request body; defaults to reading php://input.
      * @param string|null $secretHeader Value of the X-Telegram-Bot-Api-Secret-Token header.
@@ -174,7 +181,16 @@ final class Bot
             }
         }
 
-        return (new WebhookHandler($this->client, $this->router, $this->webhookValidator, $this->logger, $tracker))
+        $deduplicator = null;
+        if ($this->webhookDedupTtl > 0 && $this->webhookDedupDirectory !== '') {
+            try {
+                $deduplicator = new UpdateDeduplicator($this->webhookDedupDirectory, $this->webhookDedupTtl);
+            } catch (ConfigException $e) {
+                $this->logger->warning('Webhook deduplication disabled: {message}', ['message' => $e->getMessage()]);
+            }
+        }
+
+        return (new WebhookHandler($this->client, $this->router, $this->webhookValidator, $this->logger, $tracker, $deduplicator))
             ->handle($rawBody, $secretHeader, $sourceIp);
     }
 

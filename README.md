@@ -484,6 +484,53 @@ Se una rottura è voluta, va rilasciata come versione major; dopo averla rivista
   scritto nella descrizione, così non si unisce per distrazione. Le PR aperte con `GITHUB_TOKEN` non avviano gli altri
   workflow: imposta il secret `REGEN_TOKEN` (un personal access token) per far girare `Tests` anche sulla PR.
 
+## Idempotenza del webhook
+
+Telegram può consegnare due volte lo stesso `update_id` (un tentativo dopo una risposta lenta, due consegne in parallelo).
+Con `WEBHOOK_DEDUP_TTL` (default 21600 secondi, `0` disattiva) un update già gestito, o in corso di gestione in un altro
+processo, viene confermato con 200 **senza eseguire alcun handler**. Lo stato è in piccoli file con `flock`
+(`webhook_updates_<bot>/`), condivisi tra i processi PHP-FPM.
+
+- Un update il cui handler lancia un'eccezione **non** viene marcato come gestito: la riconsegna che Telegram chiede (500) viene
+  eseguita. Lo diventa quando ha successo, oppure quando esaurisce il budget di `WEBHOOK_MAX_RETRIES` e viene scartato.
+- Se il processo muore a metà (errore fatale, timeout) il claim viene rilasciato dalla funzione di shutdown; se muore
+  senza poterlo fare (`kill -9`, memoria esaurita) il claim scade dopo 60 secondi.
+- Se lo stato non si può leggere o scrivere l'update passa comunque: meglio gestirlo due volte che perderlo.
+- Il polling non ne ha bisogno: l'offset di `getUpdates` evita già le ripetizioni.
+
+## Testare i propri handler senza rete
+
+`Bazzastyle\BazzaBot\Testing\FakeTelegram` è un `TelegramClient` vero collegato a un trasporto finto: gli handler girano
+invariati, ma nulla esce dal processo. Serve PHPUnit solo se lo usi nei tuoi test (le asserzioni sono quelle di PHPUnit;
+senza PHPUnit lanciano `AssertionError`).
+
+```php
+use Bazzastyle\BazzaBot\Testing\FakeTelegram;
+
+$telegram = FakeTelegram::create();
+$telegram->reply('sendMessage', ['message_id' => 5, 'date' => 1, 'chat' => ['id' => 7, 'type' => 'private']]);
+
+$router = (new Router())->command('start', function (Context $c): void {
+    $c->client->sendMessage(chat_id: $c->update->getChatId(), text: 'Benvenuto');
+});
+
+$telegram->dispatch($router, [
+    'update_id' => 1,
+    'message' => ['message_id' => 1, 'date' => 1, 'chat' => ['id' => 7, 'type' => 'private'], 'text' => '/start'],
+]);
+
+$telegram->assertSent('sendMessage', ['chat_id' => 7, 'text' => 'Benvenuto'], times: 1);
+```
+
+- `reply($method, $result)` e `fail($method, $codice, $descrizione, $parametri)` accodano le risposte (utente che ha
+  bloccato il bot, 429, `migrate_to_chat_id`...); `failNetwork($method)` simula un errore di rete. Senza risposte in coda
+  ogni chiamata riesce con `true`.
+- `assertSent()` confronta solo i parametri elencati, dopo un round trip JSON: un oggetto `Types\*` e il suo array
+  equivalente sono la stessa cosa. `requests()` restituisce tutte le chiamate registrate.
+- I retry sono disattivati di default (`create(maxRetries: 1)` per provarli), così i test non dormono.
+- Per costruire un client con impostazioni proprie, passa un `Testing\FakeTransport` (implementa `HttpTransport`) come
+  ultimo parametro di `TelegramClient`.
+
 ## Errori di Telegram: 5xx, gruppi migrati, utenti che bloccano il bot
 
 - **5xx**: `TelegramClient::call()` riprova (stesso budget `maxRetries` degli errori di rete, attesa 0,5 s × tentativo) anche
