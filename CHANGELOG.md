@@ -5,6 +5,13 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.6.1] - 2026-12-29
+
+### Interno
+- Rigenerazione automatica: `tools/discard-comment-only-changes.php` annulla i file la cui unica differenza sono commenti o
+  spazi (la specifica Telegram ritocca spesso le descrizioni), così il workflow non apre più PR fatte solo di rumore.
+- Corretto un test che dichiarava `callable $next` invece di `\Closure $next` nel middleware: falliva su PHP 8.2-8.4.
+
 ## [3.6.0] - 2026-12-29
 
 ### Aggiunto
@@ -124,7 +131,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...HEAD
+[3.6.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...3.6.1
 [3.6.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...3.6.0
 [3.5.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...3.5.0
 [3.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...3.4.0

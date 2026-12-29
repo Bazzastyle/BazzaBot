@@ -1,8 +1,8 @@
 name: Regenerate Bot API
 
 # Regenerates src/Http/GeneratedMethods.php, src/Http/TypeRegistry.php and src/Types/ from the Telegram spec,
-# checks that no existing caller would break, runs the test suite, and opens a pull
-# request with the result. A regeneration that breaks callers or fails tests still
+# checks that no existing caller would break, drops changes that only reword comments,
+# runs the test suite, and opens a pull request with the result. A regeneration that breaks callers or fails tests still
 # produces a PR, but as a draft with the problem written in its description, so the
 # change is never merged by accident.
 
@@ -38,6 +38,12 @@ jobs:
         id: regenerate
         continue-on-error: true
         run: php tools/generate-api.php 2>&1 | tee /tmp/regenerate.log; exit "${PIPESTATUS[0]}"
+
+      # The spec often rewords descriptions, which the generators copy into docblocks. A file whose
+      # only change is comments or whitespace is reverted, so such noise never becomes a pull request.
+      # With nothing left to commit, the last step opens no PR at all.
+      - name: Discard comment-only changes
+        run: php tools/discard-comment-only-changes.php
 
       - name: Run the test suite
         id: tests
