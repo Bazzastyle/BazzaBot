@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Bazzastyle\BazzaBot\Update;
 
-use Bazzastyle\BazzaBot\Exception\InvalidUpdateException;
+use Bazzastyle\BazzaBot\Exception\{HydrationException, InvalidUpdateException};
+use Bazzastyle\BazzaBot\Http\ObjectHydrator;
+use Bazzastyle\BazzaBot\Types\{Chat, Message, User};
 
 /**
  * Lightweight, typed wrapper around a raw Telegram Update. Covers the
@@ -14,6 +16,9 @@ use Bazzastyle\BazzaBot\Exception\InvalidUpdateException;
  */
 final class Update
 {
+    /** @var array<string, object|null> Typed objects already built, so repeated calls are free. */
+    private array $typed = [];
+
     /**
      * Private: use fromJson() or fromStdClass().
      *
@@ -141,6 +146,44 @@ final class Update
     }
 
     /**
+     * Returns the message of the update as a typed object.
+     *
+     * Covers message-like updates and the message a callback query is attached to.
+     * Fields without a concrete Types class are plain arrays (see ObjectHydrator).
+     *
+     * @return Message|null The message, or null when the update carries none.
+     * @throws HydrationException If the payload does not match the Message type.
+     */
+    public function getMessage(): ?Message
+    {
+        return $this->typed('message', Message::class, $this->message() ?? self::prop($this->callbackQuery(), 'message'));
+    }
+
+    /**
+     * Returns the user who triggered the update as a typed object.
+     *
+     * @return User|null The user, or null for updates without one.
+     * @throws HydrationException If the payload does not match the User type.
+     */
+    public function getFrom(): ?User
+    {
+        return $this->typed('from', User::class, $this->fromUser());
+    }
+
+    /**
+     * Returns the chat of the update's message as a typed object.
+     *
+     * @return Chat|null The chat, or null when the update has no message.
+     * @throws HydrationException If the payload does not match the Chat type.
+     */
+    public function getChat(): ?Chat
+    {
+        $message = $this->message() ?? self::prop($this->callbackQuery(), 'message');
+
+        return $this->typed('chat', Chat::class, self::prop($message, 'chat'));
+    }
+
+    /**
      * Tells whether the text starts with a "/command" (Telegram convention only, not the Router prefixes).
      *
      * @return bool True if the text starts with a "/command".
@@ -241,6 +284,33 @@ final class Update
     }
 
     /**
+     * Hydrates a raw object once and remembers the result.
+     *
+     * @template T of object
+     * @param string $key Cache key.
+     * @param class-string<T> $class Types class to build.
+     * @param \stdClass|null $raw Raw object, or null when the update does not have it.
+     * @return T|null The typed object, or null when $raw is null.
+     * @throws HydrationException If the payload does not match $class.
+     */
+    private function typed(string $key, string $class, ?\stdClass $raw): ?object
+    {
+        if ($raw === null) {
+            return null;
+        }
+
+        $cached = $this->typed[$key] ?? null;
+        if ($cached instanceof $class) {
+            return $cached;
+        }
+
+        $object = ObjectHydrator::hydrate($class, $raw);
+        $this->typed[$key] = $object;
+
+        return $object;
+    }
+
+    /**
      * Reads a property that may be absent, from an object that may be null, without raising warnings.
      *
      * @param \stdClass|null $object Object to read from, or null.
@@ -249,6 +319,6 @@ final class Update
      */
     private static function prop(?\stdClass $object, string $name): mixed
     {
-        return $object?->{$name} ?? null;
+        return $object->{$name} ?? null;
     }
 }

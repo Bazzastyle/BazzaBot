@@ -1,0 +1,80 @@
+# Changelog
+
+Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); le versioni seguono la politica
+descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è elencata sotto **Rotture**.
+
+## [Non rilasciato]
+
+## [3.3.0] - 2026-12-29
+
+Solo aggiunte e correzioni, nessuna rottura della firma pubblica.
+
+### Aggiunto
+- `FailureTracker` e budget di riconsegne del webhook: un update che fa lanciare un'eccezione viene riconsegnato da
+  Telegram al massimo `WEBHOOK_MAX_RETRIES` volte (default 3), poi è loggato come scartato e confermato con 200.
+- Risposte tipizzate: `TelegramResponse::resultAs()` / `resultListAs()`, `ObjectHydrator`, `HydrationException`,
+  `Update::getMessage()` / `getFrom()` / `getChat()`.
+- `FileRateLimiter` (`RATE_LIMIT_STORAGE=file`): rate limit condiviso tra processi PHP-FPM, con `flock`.
+- Gestione degli errori di Telegram: retry dei 5xx (`TELEGRAM_RETRY_SERVER_ERRORS`, default attivo),
+  `TelegramClient::onChatMigrated()` e `onRecipientUnreachable()`, e `TelegramResponse::isServerError()`,
+  `getMigrateToChatId()`, `isBotBlocked()`, `isChatUnavailable()`, `isRecipientUnreachable()`.
+- Controllo di compatibilità delle firme dei metodi generati (`tools/check-signatures.php`, baseline in
+  `tests/Fixtures/method-signatures.json`), eseguito anche da `tools/generate-api.php` e dai test.
+- Integrazione continua (`.github/workflows`): test su PHP 8.2–8.5, PHPStan livello 8, copertura minima, rigenerazione
+  settimanale delle API con pull request.
+- Test di `TelegramClient`, `CurlMultiPool`, `PollingRunner`, `TelegramLogHandler` contro un server Telegram finto.
+- Docblock completi (`@param`, `@return`, `@throws`) su tutte le funzioni scritte a mano e sui metodi generati.
+
+### Modificato
+- `Bot::handleWebhook()` e `WebhookHandler::handle()` restituiscono ora un `int` (codice HTTP da inviare) invece di
+  `void`: i chiamanti che ignorano il valore non cambiano. **Cambia il comportamento**: dentro il budget di riconsegne
+  un errore dell'handler risponde 500 (prima 200 o crash, a seconda del punto del fallimento); con
+  `WEBHOOK_MAX_RETRIES=-1` si mantiene il comportamento "ogni errore risponde 500".
+- `getUpdates` con `timeout`: il timeout cURL è ora almeno `timeout + 10` secondi.
+- Gli esempi e il README usano argomenti con nome per i metodi generati.
+
+### Corretto
+- `TelegramLogHandler` chiamava `sendMessage` in modo posizionale: dalla Bot API 10.5.0 il testo riceveva il chat id e
+  le notifiche di log non arrivavano.
+- Un long poll inattivo poteva scadere per il timeout cURL di 30 secondi.
+- `curl_close()` (deprecato in PHP 8.5) generava un `Deprecated` a ogni richiesta.
+- Tipi imprecisi trovati da PHPStan in `Context`, `Update`, `Config`, `AdminList`.
+
+## [3.2] - 2026-11-22
+
+### Rotture
+- Bot API 10.5.0: `chat_id` è diventato opzionale e `text` è il primo parametro di `sendMessage()`. Le chiamate
+  **posizionali** a molti metodi generati cambiano significato: usare sempre argomenti con nome.
+
+### Aggiunto
+- Metodi e tipi della Bot API 10.5.0.
+
+## [3.1] - 2026-11-10
+
+### Aggiunto
+- Supporto a widget, query condivise e funzionalità legate a TON.
+
+## [3.0] - 2026-10-10 (tag `1.0` sul ramo `v2`)
+
+Riscrittura del framework: sincrono con `curl_multi`, namespace `Bazzastyle\BazzaBot`, metodi e tipi generati dalle
+Bot API, rate limiter, router con middleware, polling e webhook, database PDO. Sostituisce la serie 2.x.
+Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie 3.
+
+## Serie 2.x (framework precedente, namespace `BazzaBot`, basato su amphp)
+
+| Versione | Data | Bot API |
+|---|---|---|
+| 2.7 | 2026-07-01 | 10.1 |
+| 2.6 | 2026-05-08 | 10.0 |
+| 2.5 | 2026-04-12 | 9.6 |
+| 2.4 | 2026-03-01 | 9.5 |
+| 2.3 | — | 9.4 |
+
+Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
+la 3.x.
+
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...HEAD
+[3.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.2...3.3.0
+[3.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.1...3.2
+[3.1]: https://github.com/Bazzastyle/BazzaBot/compare/1.0...3.1
+[3.0]: https://github.com/Bazzastyle/BazzaBot/tree/1.0

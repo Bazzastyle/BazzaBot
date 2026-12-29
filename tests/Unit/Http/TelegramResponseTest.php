@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Bazzastyle\BazzaBot\Tests\Unit\Http;
 
-use Bazzastyle\BazzaBot\Exception\TelegramApiException;
+use Bazzastyle\BazzaBot\Exception\{HydrationException, TelegramApiException};
 use Bazzastyle\BazzaBot\Http\TelegramResponse;
+use Bazzastyle\BazzaBot\Types\{Message, User};
 use PHPUnit\Framework\TestCase;
 
 final class TelegramResponseTest extends TestCase
@@ -50,5 +51,51 @@ final class TelegramResponseTest extends TestCase
         $response = TelegramResponse::fromJson('not json');
 
         self::assertFalse($response->ok);
+    }
+
+    public function testResultAsReturnsATypedObject(): void
+    {
+        $response = TelegramResponse::fromJson(
+            '{"ok":true,"result":{"message_id":9,"date":1,"chat":{"id":5,"type":"private"},"text":"hi"}}',
+        );
+
+        $message = $response->resultAs(Message::class);
+
+        self::assertSame(9, $message->message_id);
+        self::assertSame(5, $message->chat->id);
+        self::assertSame('hi', $message->text);
+    }
+
+    public function testResultListAsReturnsTypedObjects(): void
+    {
+        $response = TelegramResponse::fromJson(
+            '{"ok":true,"result":[{"id":1,"is_bot":false,"first_name":"A"},{"id":2,"is_bot":false,"first_name":"B"}]}',
+        );
+
+        $users = $response->resultListAs(User::class);
+
+        self::assertCount(2, $users);
+        self::assertSame('B', $users[1]->first_name);
+    }
+
+    public function testTypedResultOfAFailedResponseThrows(): void
+    {
+        $response = TelegramResponse::fromJson('{"ok":false,"error_code":400,"description":"Bad Request"}');
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('[400] Bad Request');
+        $response->resultAs(Message::class);
+    }
+
+    public function testTypedResultWithTheWrongShapeThrows(): void
+    {
+        $this->expectException(HydrationException::class);
+        TelegramResponse::fromJson('{"ok":true,"result":true}')->resultAs(Message::class);
+    }
+
+    public function testResultListAsRejectsANonList(): void
+    {
+        $this->expectException(HydrationException::class);
+        TelegramResponse::fromJson('{"ok":true,"result":{"id":1}}')->resultListAs(User::class);
     }
 }

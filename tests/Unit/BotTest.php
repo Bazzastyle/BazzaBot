@@ -7,10 +7,15 @@ namespace Bazzastyle\BazzaBot\Tests\Unit;
 use Bazzastyle\BazzaBot\Bot;
 use Bazzastyle\BazzaBot\Exception\ConfigException;
 use Bazzastyle\BazzaBot\Http\TelegramClient;
+use Bazzastyle\BazzaBot\RateLimit\{FileRateLimiter, RateLimiterInterface, TelegramRateLimiter};
+use Bazzastyle\BazzaBot\Routing\Context;
 use PHPUnit\Framework\TestCase;
 
 final class BotTest extends TestCase
 {
+    /** @var array<int, string> */
+    private array $workDirs = [];
+
     public function testMissingTokenWithoutOverrideThrows(): void
     {
         $envPath = $this->writeEnv(['TELEGRAM_BOT_TOKEN' => '']);
@@ -68,6 +73,129 @@ final class BotTest extends TestCase
         $bot = Bot::fromEnvFile($envPath);
 
         self::assertTrue($bot->admins->isEmpty());
+    }
+
+    public function testRateLimiterIsInMemoryByDefault(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log']));
+
+        self::assertInstanceOf(TelegramRateLimiter::class, $this->extractRateLimiter($bot->client));
+        self::assertSame([], glob($dir . '/rate_limit_*'));
+    }
+
+    public function testFileRateLimiterIsSelectedByConfiguration(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv([
+            'APP_LOG_PATH' => $dir . '/bot.log',
+            'RATE_LIMIT_STORAGE' => 'file',
+            'RATE_LIMIT_STORAGE_PATH' => $dir . '/custom/limits.json',
+        ]));
+
+        self::assertInstanceOf(FileRateLimiter::class, $this->extractRateLimiter($bot->client));
+        self::assertDirectoryExists($dir . '/custom');
+    }
+
+    public function testFileRateLimiterStateIsKeptPerBotToken(): void
+    {
+        $dir = $this->workDir();
+        $env = $this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'RATE_LIMIT_STORAGE' => 'file', 'TELEGRAM_BOT_TOKEN' => '']);
+
+        foreach (['token-a', 'token-b'] as $token) {
+            // Touch the limiter directly: a test must never reach the real Telegram API.
+            $this->extractRateLimiter(Bot::fromEnvFile($env, $token)->client)->acquire(null, false);
+        }
+
+        $files = glob($dir . '/rate_limit_*.json') ?: [];
+        self::assertCount(2, $files, 'two bots sharing one .env must not share their limits');
+        foreach ($files as $file) {
+            self::assertStringNotContainsString('token-', $file, 'the token itself must never appear in a path');
+        }
+    }
+
+    public function testUnknownRateLimitStorageThrows(): void
+    {
+        $this->expectException(ConfigException::class);
+        $this->expectExceptionMessage('RATE_LIMIT_STORAGE');
+
+        Bot::fromEnvFile($this->writeEnv(['RATE_LIMIT_STORAGE' => 'redis']));
+    }
+
+    public function testWebhookFailuresAreBoundedByWebhookMaxRetries(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'WEBHOOK_MAX_RETRIES' => '1']));
+        $bot->router->command('boom', static function (Context $c): void {
+            throw new \RuntimeException('boom');
+        });
+
+        self::assertSame(500, $bot->handleWebhook($this->updateBody(11)));
+        self::assertSame(200, $bot->handleWebhook($this->updateBody(11)), 'retry budget spent');
+        self::assertNotEmpty(glob($dir . '/webhook_failures_*/*.failures'));
+    }
+
+    public function testWebhookRetriesDefaultToThree(): void
+    {
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $this->workDir() . '/bot.log']));
+        $bot->router->command('boom', static function (Context $c): void {
+            throw new \RuntimeException('boom');
+        });
+
+        $statuses = array_map(fn (): int => $bot->handleWebhook($this->updateBody(12)), range(1, 5));
+
+        self::assertSame([500, 500, 500, 200, 200], $statuses);
+    }
+
+    public function testNegativeWebhookMaxRetriesKeepsTheLegacyBehaviour(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'WEBHOOK_MAX_RETRIES' => '-1']));
+        $bot->router->command('boom', static function (Context $c): void {
+            throw new \RuntimeException('boom');
+        });
+
+        self::assertSame(500, $bot->handleWebhook($this->updateBody(13)));
+        self::assertSame(500, $bot->handleWebhook($this->updateBody(13)));
+        self::assertSame([], glob($dir . '/webhook_failures_*'));
+    }
+
+    private function updateBody(int $updateId): string
+    {
+        return json_encode([
+            'update_id' => $updateId,
+            'message' => ['message_id' => 1, 'date' => 1, 'chat' => ['id' => 1, 'type' => 'private'], 'text' => '/boom'],
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /** Creates a throw-away directory that is removed when the test ends. */
+    private function workDir(): string
+    {
+        $dir = sys_get_temp_dir() . '/tgfw_botwork_' . uniqid('', true);
+        mkdir($dir, 0775, true);
+        $this->workDirs[] = $dir;
+
+        return $dir;
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->workDirs as $dir) {
+            $items = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST,
+            );
+            foreach ($items as $item) {
+                $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+            }
+            rmdir($dir);
+        }
+        $this->workDirs = [];
+    }
+
+    private function extractRateLimiter(TelegramClient $client): RateLimiterInterface
+    {
+        return (new \ReflectionProperty(TelegramClient::class, 'rateLimiter'))->getValue($client);
     }
 
     /** @param array<string, string> $overrides */

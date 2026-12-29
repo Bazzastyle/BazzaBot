@@ -44,7 +44,7 @@ final class AdminList
      */
     public static function fromConfig(Config $config, string $key = 'ADMINS'): self
     {
-        $raw = $config->getString($key, '') ?? '';
+        $raw = $config->getString($key, '');
         $ids = array_filter(
             array_map('trim', explode(',', $raw)),
             static fn (string $id): bool => $id !== '',

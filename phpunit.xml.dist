@@ -9,4 +9,15 @@
             <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
+    <!-- What coverage is measured on. Generated code is left out: it is guarded by the signature
+         check and the Types tests, and would drown the numbers of the hand-written code. -->
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+        <exclude>
+            <directory>src/Types</directory>
+            <file>src/Http/GeneratedMethods.php</file>
+        </exclude>
+    </source>
 </phpunit>

@@ -45,8 +45,8 @@ final class TelegramLogHandler extends AbstractLogger
 
         try {
             $this->client->sendMessage(
-                $this->chatId,
-                $this->formatHtml($level, (string) $message, $context),
+                chat_id: $this->chatId,
+                text: $this->formatHtml($level, (string) $message, $context),
                 parse_mode: 'HTML',
             );
         } catch (\Throwable) {

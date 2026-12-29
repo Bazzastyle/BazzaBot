@@ -22,12 +22,12 @@ use Bazzastyle\BazzaBot\Update\UpdateType;
 
 // /start — il primo messaggio che un utente vede aprendo il bot.
 $bot->router->command('start', function (Context $context): void {
-    $context->client->sendMessage($context->update->getChatId(), 'Ciao! Sono vivo.');
+    $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Ciao! Sono vivo.');
 });
 
 // /ping — verifica rapida che il bot risponda.
 $bot->router->command('ping', function (Context $context): void {
-    $context->client->sendMessage($context->update->getChatId(), 'pong');
+    $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'pong');
 });
 
 // /menu — invia una tastiera inline; i pulsanti sono gestiti in updates/callback.php
@@ -38,7 +38,7 @@ $bot->router->command('menu', function (Context $context): void {
         [new InlineKeyboardButton(text: 'Opzione B', callback_data: 'menu:b')],
     ]);
 
-    $context->client->sendMessage($context->update->getChatId(), 'Scegli un\'opzione:', reply_markup: $markup);
+    $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Scegli un\'opzione:', reply_markup: $markup);
 });
 
 // /ban <@username|testo libero> [motivo] — solo per gli admin configurati in
@@ -50,13 +50,13 @@ $bot->router->command('menu', function (Context $context): void {
 // esplicito (vedi nota sul README su questo gotcha).
 $bot->router->command('ban', function (Context $context, string $args) use ($bot): void {
     if (!$bot->admins->isAdmin($context->update->getFromId())) {
-        $context->client->sendMessage($context->update->getChatId(), 'Comando riservato agli amministratori.');
+        $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Comando riservato agli amministratori.');
 
         return;
     }
 
     if ($args === '') {
-        $context->client->sendMessage($context->update->getChatId(), 'Uso: /ban @username [motivo]');
+        $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Uso: /ban @username [motivo]');
 
         return;
     }
@@ -64,8 +64,8 @@ $bot->router->command('ban', function (Context $context, string $args) use ($bot
     [$target, $reason] = array_pad(explode(' ', $args, 2), 2, null);
 
     $context->client->sendMessage(
-        $context->update->getChatId(),
-        $reason !== null
+        chat_id: $context->update->getChatId(),
+        text: $reason !== null
             ? "Bannato {$target} (motivo: {$reason})"
             : "Bannato {$target}",
     );
@@ -80,15 +80,15 @@ $bot->router->command('ban', function (Context $context, string $args) use ($bot
 $bot->router->command('note', function (Context $context, string $args) use ($bot): void {
     if ($bot->database === null) {
         $context->client->sendMessage(
-            $context->update->getChatId(),
-            'Database non configurato: imposta DB_DRIVER (e DB_HOST/DB_NAME/...) nel .env.',
+            chat_id: $context->update->getChatId(),
+            text: 'Database non configurato: imposta DB_DRIVER (e DB_HOST/DB_NAME/...) nel .env.',
         );
 
         return;
     }
 
     if ($args === '') {
-        $context->client->sendMessage($context->update->getChatId(), 'Uso: /note <testo>');
+        $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Uso: /note <testo>');
 
         return;
     }
@@ -131,7 +131,7 @@ $bot->router->command('note', function (Context $context, string $args) use ($bo
 
     $list = implode("\n", array_map(static fn (array $row): string => "- {$row['text']}", $notes));
 
-    $context->client->sendMessage($context->update->getChatId(), "Nota salvata! Le tue ultime note:\n{$list}");
+    $context->client->sendMessage(chat_id: $context->update->getChatId(), text: "Nota salvata! Le tue ultime note:\n{$list}");
 });
 
 // Fallback: messaggio che non è un comando riconosciuto (testo libero, o
@@ -153,8 +153,8 @@ $bot->router->onUpdateType(UpdateType::Message, function (Context $context): voi
 
     if ($update->getText() !== null) {
         $context->client->sendMessage(
-            $update->getChatId(),
-            "Non ho capito \"{$update->getText()}\". Prova /start per l'elenco dei comandi.",
+            chat_id: $update->getChatId(),
+            text: "Non ho capito \"{$update->getText()}\". Prova /start per l'elenco dei comandi.",
         );
 
         return;

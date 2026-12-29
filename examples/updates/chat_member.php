@@ -30,7 +30,7 @@ $bot->router->onUpdateType(UpdateType::ChatMember, function (Context $context): 
 
     match (true) {
         $newStatus === 'member' && in_array($oldStatus, ['left', 'kicked'], true)
-            => $context->client->sendMessage($chatId, "Benvenuto/a {$userName}!"),
+            => $context->client->sendMessage(chat_id: $chatId, text: "Benvenuto/a {$userName}!"),
         in_array($newStatus, ['left', 'kicked'], true)
             => $context->logger->info('Utente uscito/rimosso dalla chat', ['chat_id' => $chatId, 'user' => $userName]),
         default => null,

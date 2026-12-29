@@ -59,7 +59,7 @@ final class PollingRunner
                 pcntl_signal_dispatch();
             }
 
-            $response = $this->client->getUpdates($offset, $this->limit, $this->timeout, $this->allowedUpdates);
+            $response = $this->client->getUpdates(offset: $offset, limit: $this->limit, timeout: $this->timeout, allowed_updates: $this->allowedUpdates);
 
             if (!$response->ok) {
                 $this->logger->error('getUpdates failed: {description}', ['description' => $response->description]);
@@ -79,7 +79,8 @@ final class PollingRunner
                     $context = new Context($update, $this->client, $this->logger);
                     $this->router->dispatch($context);
                 } catch (\Throwable $e) {
-                    $this->logger->error('Handler exception while processing update: {message}', [
+                    $this->logger->error('Handler exception while processing update {update_id}, it is skipped: {message}', [
+                        'update_id' => $rawUpdate->update_id,
                         'message' => $e->getMessage(),
                         'exception' => $e,
                     ]);

@@ -1,0 +1,85 @@
+name: Regenerate Bot API
+
+# Regenerates src/Http/GeneratedMethods.php and src/Types/ from the Telegram spec,
+# checks that no existing caller would break, runs the test suite, and opens a pull
+# request with the result. A regeneration that breaks callers or fails tests still
+# produces a PR, but as a draft with the problem written in its description, so the
+# change is never merged by accident.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # every Monday, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, mbstring, pdo, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # generate-api.php ends with tools/check-signatures.php, so a breaking
+      # signature change makes this step fail.
+      - name: Regenerate methods and types
+        id: regenerate
+        continue-on-error: true
+        run: php tools/generate-api.php 2>&1 | tee /tmp/regenerate.log; exit "${PIPESTATUS[0]}"
+
+      - name: Run the test suite
+        id: tests
+        continue-on-error: true
+        run: vendor/bin/phpunit --no-progress 2>&1 | tee /tmp/phpunit.log; exit "${PIPESTATUS[0]}"
+
+      - name: Describe the result
+        id: report
+        run: |
+          {
+            echo 'body<<EOF_BODY'
+            echo 'Automatic regeneration from the Telegram Bot API spec (`tools/generate-api.php`).'
+            echo
+            echo "- Regeneration and signature check: **${{ steps.regenerate.outcome }}**"
+            echo "- Test suite: **${{ steps.tests.outcome }}**"
+            echo
+            if [ "${{ steps.regenerate.outcome }}" != "success" ]; then
+              echo '### Regeneration / breaking changes'
+              echo '```'
+              tail -n 60 /tmp/regenerate.log
+              echo '```'
+              echo 'A breaking signature change must be released as a major version; after reviewing it, record the new baseline with `php tools/snapshot-signatures.php`.'
+              echo
+            fi
+            if [ "${{ steps.tests.outcome }}" != "success" ]; then
+              echo '### Failing tests'
+              echo '```'
+              tail -n 60 /tmp/phpunit.log
+              echo '```'
+            fi
+            echo 'EOF_BODY'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          # Pull requests opened with GITHUB_TOKEN do not trigger other workflows;
+          # set the REGEN_TOKEN secret (a personal access token) to run Tests on the PR as well.
+          token: ${{ secrets.REGEN_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: bot-api-regeneration
+          commit-message: 'Regenerate Bot API methods and types'
+          title: 'Regenerate Bot API methods and types'
+          body: ${{ steps.report.outputs.body }}
+          draft: ${{ steps.regenerate.outcome != 'success' || steps.tests.outcome != 'success' }}
+          delete-branch: true

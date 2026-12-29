@@ -7,12 +7,13 @@ namespace Bazzastyle\BazzaBot;
 use Bazzastyle\BazzaBot\Auth\AdminList;
 use Bazzastyle\BazzaBot\Config\Config;
 use Bazzastyle\BazzaBot\Database\Connection;
+use Bazzastyle\BazzaBot\Exception\ConfigException;
 use Bazzastyle\BazzaBot\Http\TelegramClient;
 use Bazzastyle\BazzaBot\Log\{FileLogger, MultiLogger, TelegramLogHandler};
 use Bazzastyle\BazzaBot\Polling\PollingRunner;
-use Bazzastyle\BazzaBot\RateLimit\TelegramRateLimiter;
+use Bazzastyle\BazzaBot\RateLimit\{FileRateLimiter, RateLimiterInterface, TelegramRateLimiter};
 use Bazzastyle\BazzaBot\Routing\Router;
-use Bazzastyle\BazzaBot\Webhook\{WebhookHandler, WebhookValidator};
+use Bazzastyle\BazzaBot\Webhook\{FailureTracker, WebhookHandler, WebhookValidator};
 use Psr\Log\{LoggerInterface, LogLevel};
 
 /**
@@ -36,6 +37,9 @@ final class Bot
      * @param Connection|null $database Database connection, or null when DB_DRIVER is not configured.
      * @param AdminList $admins Administrator allowlist read from ADMINS.
      * @param WebhookValidator $webhookValidator Secret token / IP allowlist validator used in webhook mode.
+     * @param string $webhookFailureDirectory Directory holding the per-update failure counters of webhook mode.
+     * @param int $webhookMaxRetries Redeliveries Telegram may attempt for an update whose handler failed;
+     *        negative means unlimited (no tracking, every failure answers 500).
      */
     private function __construct(
         public readonly Config $config,
@@ -45,6 +49,8 @@ final class Bot
         public readonly ?Connection $database,
         public readonly AdminList $admins,
         private readonly WebhookValidator $webhookValidator,
+        private readonly string $webhookFailureDirectory = '',
+        private readonly int $webhookMaxRetries = -1,
     ) {
     }
 
@@ -71,15 +77,16 @@ final class Bot
         $debug = $config->getBool('APP_DEBUG', false);
         $fileLogger = new FileLogger($logPath, 'bot', $debug ? LogLevel::DEBUG : LogLevel::INFO);
 
-        $rateLimiter = new TelegramRateLimiter(
-            (float) $config->getInt('RATE_LIMIT_GLOBAL_PER_SECOND', 30),
-            (float) $config->getInt('RATE_LIMIT_CHAT_PER_SECOND', 1),
-            (float) $config->getInt('RATE_LIMIT_GROUP_PER_MINUTE', 20),
-        );
-
         $token = $tokenOverride !== null && $tokenOverride !== ''
             ? $tokenOverride
             : (string) $config->require('TELEGRAM_BOT_TOKEN');
+
+        // Per-bot suffix for files shared between processes, so several bots using one .env
+        // never mix their state. It is a hash: the token itself must never end up in a path.
+        $botKey = substr(hash('sha256', $token), 0, 12);
+        $stateDir = dirname($logPath);
+
+        $rateLimiter = self::buildRateLimiter($config, $stateDir . '/rate_limit_' . $botKey . '.json');
         $apiEndpoint = $config->getString('TELEGRAM_API_ENDPOINT', 'https://api.telegram.org/bot');
 
         $loggers = [$fileLogger];
@@ -101,7 +108,13 @@ final class Bot
         }
 
         $logger = new MultiLogger($loggers);
-        $client = new TelegramClient($token, $rateLimiter, $logger, $apiEndpoint);
+        $client = new TelegramClient(
+            $token,
+            $rateLimiter,
+            $logger,
+            $apiEndpoint,
+            retryServerErrors: $config->getBool('TELEGRAM_RETRY_SERVER_ERRORS', true),
+        );
 
         $database = null;
         $driver = $config->getString('DB_DRIVER');
@@ -118,12 +131,22 @@ final class Bot
 
         $commandPrefixes = array_values(array_filter(array_map(
             'trim',
-            explode(',', $config->getString('COMMAND_PREFIXES', '/') ?? '/'),
+            explode(',', $config->getString('COMMAND_PREFIXES', '/')),
         )));
 
         $admins = AdminList::fromConfig($config);
 
-        return new self($config, $logger, $client, new Router($commandPrefixes), $database, $admins, $validator);
+        return new self(
+            $config,
+            $logger,
+            $client,
+            new Router($commandPrefixes),
+            $database,
+            $admins,
+            $validator,
+            $stateDir . '/webhook_failures_' . $botKey,
+            $config->getInt('WEBHOOK_MAX_RETRIES', 3),
+        );
     }
 
     /**
@@ -131,15 +154,60 @@ final class Bot
      *
      * Validates the secret token and (optionally) the source IP, parses the update
      * and dispatches it through the router. Never exposes internal error details.
+     * When a handler throws, Telegram is asked to redeliver the update at most
+     * WEBHOOK_MAX_RETRIES times (default 3); after that it is logged and acknowledged.
      *
      * @param string|null $rawBody Raw request body; defaults to reading php://input.
      * @param string|null $secretHeader Value of the X-Telegram-Bot-Api-Secret-Token header.
      * @param string|null $sourceIp Real source IP, used only when the IP allowlist is enabled.
+     * @return int The HTTP status code that was sent.
      */
-    public function handleWebhook(?string $rawBody = null, ?string $secretHeader = null, ?string $sourceIp = null): void
+    public function handleWebhook(?string $rawBody = null, ?string $secretHeader = null, ?string $sourceIp = null): int
     {
-        (new WebhookHandler($this->client, $this->router, $this->webhookValidator, $this->logger))
+        $tracker = null;
+        if ($this->webhookMaxRetries >= 0 && $this->webhookFailureDirectory !== '') {
+            try {
+                $tracker = new FailureTracker($this->webhookFailureDirectory, $this->webhookMaxRetries);
+            } catch (ConfigException $e) {
+                // Never take a working webhook down for this: fall back to the legacy behaviour.
+                $this->logger->warning('Webhook retry limit disabled: {message}', ['message' => $e->getMessage()]);
+            }
+        }
+
+        return (new WebhookHandler($this->client, $this->router, $this->webhookValidator, $this->logger, $tracker))
             ->handle($rawBody, $secretHeader, $sourceIp);
+    }
+
+    /**
+     * Chooses the rate limiter from RATE_LIMIT_STORAGE.
+     *
+     * "memory" (default) keeps the buckets in the current process: right for polling.
+     * "file" shares them between all processes through a state file: right for
+     * webhook + PHP-FPM, where every request is a new process.
+     *
+     * @param Config $config Configuration holding the RATE_LIMIT_* keys.
+     * @param string $defaultStatePath State file used when RATE_LIMIT_STORAGE_PATH is not set.
+     * @return RateLimiterInterface The configured limiter.
+     * @throws ConfigException If RATE_LIMIT_STORAGE is unknown or the state directory cannot be created.
+     */
+    private static function buildRateLimiter(Config $config, string $defaultStatePath): RateLimiterInterface
+    {
+        $global = (float) $config->getInt('RATE_LIMIT_GLOBAL_PER_SECOND', 30);
+        $chat = (float) $config->getInt('RATE_LIMIT_CHAT_PER_SECOND', 1);
+        $group = (float) $config->getInt('RATE_LIMIT_GROUP_PER_MINUTE', 20);
+
+        $storage = strtolower($config->getString('RATE_LIMIT_STORAGE', 'memory'));
+
+        return match ($storage) {
+            'memory', '' => new TelegramRateLimiter($global, $chat, $group),
+            'file' => new FileRateLimiter(
+                $config->getString('RATE_LIMIT_STORAGE_PATH') ?: $defaultStatePath,
+                $global,
+                $chat,
+                $group,
+            ),
+            default => throw new ConfigException(sprintf('Unknown RATE_LIMIT_STORAGE "%s" (expected "memory" or "file")', $storage)),
+        };
     }
 
     /**

@@ -23,26 +23,36 @@ final class WebhookHandler
      * @param Router $router Router that receives the update.
      * @param WebhookValidator $validator Request authenticity checks.
      * @param LoggerInterface $logger Logger for rejected and failed requests.
+     * @param FailureTracker|null $failureTracker Bounds Telegram's redeliveries of an update whose handler
+     *        failed. Null keeps the legacy behaviour: every handler failure answers 500, so Telegram
+     *        redelivers the same update until it succeeds or expires.
      */
     public function __construct(
         private readonly TelegramClient $client,
         private readonly Router $router,
         private readonly WebhookValidator $validator,
         private readonly LoggerInterface $logger,
+        private readonly ?FailureTracker $failureTracker = null,
     ) {
     }
 
     /**
      * Validates, parses and dispatches one webhook request, then sets the HTTP status.
      *
-     * Statuses: 200 handled, 401 failed validation, 400 invalid payload, 500 unhandled exception.
+     * Statuses: 200 handled, 401 failed validation, 400 invalid payload and 500 when a handler
+     * threw. With a FailureTracker, a handler failure answers 500 only while the update is within
+     * its retry budget; after that the update is logged as dropped and acknowledged with 200, so a
+     * poisoned update cannot be redelivered forever.
      *
      * @param string|null $rawBody Raw body; defaults to reading php://input.
      * @param string|null $secretHeader Value of X-Telegram-Bot-Api-Secret-Token.
      * @param string|null $sourceIp Real source IP, for the optional allowlist.
+     * @return int The HTTP status code that was sent.
      */
-    public function handle(?string $rawBody = null, ?string $secretHeader = null, ?string $sourceIp = null): void
+    public function handle(?string $rawBody = null, ?string $secretHeader = null, ?string $sourceIp = null): int
     {
+        $update = null;
+
         try {
             $this->validator->validateSecretToken($secretHeader);
             $this->validator->validateSourceIp($sourceIp);
@@ -56,31 +66,72 @@ final class WebhookHandler
             $context = new Context($update, $this->client, $this->logger);
             $this->router->dispatch($context);
 
-            $this->respond(200);
+            $this->failureTracker?->clear($update->updateId);
+
+            return $this->respond(200);
         } catch (WebhookValidationException $e) {
             $this->logger->warning('Webhook validation failed: {message}', ['message' => $e->getMessage()]);
-            $this->respond(401);
+
+            return $this->respond(401);
         } catch (InvalidUpdateException $e) {
-            $this->logger->warning('Invalid update payload: {message}', ['message' => $e->getMessage()]);
-            $this->respond(400);
+            if ($update === null) {
+                $this->logger->warning('Invalid update payload: {message}', ['message' => $e->getMessage()]);
+
+                return $this->respond(400);
+            }
+
+            return $this->handleFailure($update, $e);
         } catch (\Throwable $e) {
-            $this->logger->critical('Unhandled exception in webhook: {message}', [
-                'message' => $e->getMessage(),
-                'exception' => $e,
-            ]);
-            $this->respond(500);
+            return $this->handleFailure($update, $e);
         }
+    }
+
+    /**
+     * Logs a handler failure and decides between asking Telegram to retry (500) or dropping the update (200).
+     *
+     * @param Update|null $update The update being handled, or null if it could not be parsed.
+     * @param \Throwable $e What the handler threw.
+     * @return int The HTTP status code that was sent.
+     */
+    private function handleFailure(?Update $update, \Throwable $e): int
+    {
+        $context = [
+            'message' => $e->getMessage(),
+            'update_id' => $update?->updateId,
+            'exception' => $e,
+        ];
+
+        if ($update === null || $this->failureTracker === null) {
+            $this->logger->critical('Unhandled exception in webhook: {message}', $context);
+
+            return $this->respond(500);
+        }
+
+        if ($this->failureTracker->recordFailure($update->updateId)) {
+            $context['attempt'] = $this->failureTracker->failures($update->updateId);
+            $context['max_retries'] = $this->failureTracker->getMaxRetries();
+            $this->logger->critical('Unhandled exception in webhook, Telegram will retry: {message}', $context);
+
+            return $this->respond(500);
+        }
+
+        $this->logger->critical('Update dropped after failing its retry budget: {message}', $context);
+
+        return $this->respond(200);
     }
 
     /**
      * Sets the HTTP status code, unless headers were already sent.
      *
      * @param int $statusCode HTTP status code to send.
+     * @return int The same status code, so callers can return it directly.
      */
-    private function respond(int $statusCode): void
+    private function respond(int $statusCode): int
     {
         if (!headers_sent()) {
             http_response_code($statusCode);
         }
+
+        return $statusCode;
     }
 }

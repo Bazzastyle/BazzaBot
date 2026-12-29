@@ -19,6 +19,14 @@ Nessuna dipendenza runtime a parte le estensioni PHP native (`curl`, `json`, `mb
   (fallisce con un errore chiaro se l'estensione non è installata, invece di un errore PDO criptico).
 - **Rate limiting**: token bucket conforme ai [limiti Telegram](https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this)
   (30 msg/sec globali, 1 msg/sec per chat, 20 msg/min per gruppo), con gestione automatica dei 429.
+  In memoria per il polling, oppure su file con lock **condiviso tra tutti i processi** per webhook + PHP-FPM
+  (vedi "Rate limit condiviso tra processi").
+- **Risposte tipizzate**: `TelegramResponse::resultAs(Message::class)` e gli accessori `Update::getMessage()`,
+  `getFrom()`, `getChat()` restituiscono oggetti `Types\*` invece di `stdClass` (vedi "Risposte tipizzate").
+- **Update falliti nel webhook**: Telegram riconsegna un update che risponde con errore; il numero di
+  riconsegne è limitato (vedi "Update che falliscono nel webhook").
+- **Compatibilità garantita dai test**: uno snapshot delle firme dei metodi generati segnala ogni cambiamento che
+  romperebbe i chiamanti, a ogni rigenerazione e in CI (vedi "Aggiornare metodi e types").
 - **Concorrenza**: `CurlMultiPool` per operazioni bulk (broadcast a molte chat) senza dipendenze esterne.
 - **Routing**: comandi (con prefisso configurabile: `/`, `.`, `#`, ...), callback_data (esatto o
   pattern), un handler per tipo di update (poll, my_chat_member, inline_query, ...), fallback
@@ -27,6 +35,11 @@ Nessuna dipendenza runtime a parte le estensioni PHP native (`curl`, `json`, `mb
 - **Sicurezza**: `hash_equals()` per il secret token webhook, allowlist IP opzionale, prepared
   statement ovunque, segreti solo da `.env`.
 - **Logging**: compatibile PSR-3, handler su file e su chat Telegram (per gli errori critici).
+
+## Versioni
+
+Semantic Versioning, con una regola specifica per i metodi generati (usare **sempre argomenti con nome**): vedi
+[VERSIONING.md](VERSIONING.md). Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installazione
 
@@ -60,7 +73,7 @@ use Bazzastyle\BazzaBot\Routing\Context;
 $bot = Bot::fromEnvFile(__DIR__ . '/.env');
 
 $bot->router->command('start', function (Context $context): void {
-    $context->client->sendMessage($context->update->getChatId(), 'Ciao! Sono vivo.');
+    $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Ciao! Sono vivo.');
 });
 
 // Webhook: $bot->handleWebhook(secretHeader: ..., sourceIp: ...);
@@ -110,7 +123,7 @@ ADMINS=111111111,222222222
 ```php
 $bot->router->command('ban', function (Context $context, string $args) use ($bot): void {
     if (!$bot->admins->isAdmin($context->update->getFromId())) {
-        $context->client->sendMessage($context->update->getChatId(), 'Comando riservato agli amministratori.');
+        $context->client->sendMessage(chat_id: $context->update->getChatId(), text: 'Comando riservato agli amministratori.');
 
         return;
     }
@@ -270,7 +283,7 @@ Ogni metodo delle Bot API è disponibile come metodo PHP tipizzato, con i parame
 come argomenti posizionali e quelli opzionali come argomenti nominati (named arguments):
 
 ```php
-$bot->client->sendMessage($chatId, 'Ciao', parse_mode: 'HTML');
+$bot->client->sendMessage(chat_id: $chatId, text: 'Ciao', parse_mode: 'HTML');
 
 $bot->client->promoteChatMember(
     chat_id: $chatId,
@@ -308,7 +321,7 @@ $markup = new InlineKeyboardMarkup(inline_keyboard: [
     ],
 ]);
 
-$bot->client->sendMessage($chatId, 'Scegli:', reply_markup: $markup);
+$bot->client->sendMessage(chat_id: $chatId, text: 'Scegli:', reply_markup: $markup);
 ```
 
 Un array associativo grezzo resta comunque sempre accettato come alternativa (utile per campi
@@ -341,10 +354,77 @@ composer dump-autoload       # solo se sono stati aggiunti nuovi Types (nuove cl
 composer test
 ```
 
+Dopo la rigenerazione `generate-api.php` esegue da solo `tools/check-signatures.php` (vedi sotto) e termina con
+codice di uscita 1 se trova cambiamenti che romperebbero i chiamanti. `composer regenerate` fa tutto in sequenza:
+rigenera, controlla le firme ed esegue i test.
+
 I comandi riscrivono interamente i file generati (in `src/Types/` vengono cancellati solo i file
 che hanno l'header "AUTO-GENERATED", per non toccare eventuali file aggiunti a mano per errore):
 rivedi il diff (`git diff` se il pacchetto è versionato) prima di committare. Non modificare mai
 a mano i file generati — le modifiche andrebbero perse alla rigenerazione successiva.
+
+### Risposte tipizzate
+
+I Types descrivono ciò che invii, ma anche ciò che ricevi: `ObjectHydrator` trasforma lo `stdClass` di Telegram
+nello stesso oggetto che useresti per inviarlo.
+
+```php
+use Bazzastyle\BazzaBot\Types\Message;
+
+$message = $bot->client->sendMessage(chat_id: $chatId, text: 'Ciao')->resultAs(Message::class);
+$message->message_id;     // int
+$message->chat->type;     // Chat, non stdClass
+
+// Dentro un handler:
+$context->update->getMessage(); // ?Message (anche il messaggio a cui è legato un callback_query)
+$context->update->getFrom();    // ?User
+$context->update->getChat();    // ?Chat
+```
+
+- `resultAs($class)` per un oggetto, `resultListAs($class)` per una lista. Se la risposta non è `ok` o la forma non
+  corrisponde lancia `HydrationException` (lo `stdClass` grezzo resta sempre disponibile in `$response->result`).
+- I campi che puntano a un Type concreto sono idratati ricorsivamente (`$message->chat`, `$message->from`,
+  `$message->reply_to_message`, ...).
+- I campi **astratti** (`MessageOrigin`, `ChatMember`, ... : la variante concreta dipende da un campo discriminante)
+  e le **liste** (`$message->entities`, `$message->photo`) restano array associativi, che ogni Type accetta già come
+  alternativa. I campi che la tua versione dei Types non conosce vengono ignorati.
+
+### Update che falliscono nel webhook
+
+Se un handler lancia un'eccezione, `handleWebhook()` risponde 500 e Telegram **riconsegna lo stesso update**: utile per
+un guasto momentaneo (database giù per un secondo), ma un update che fa fallire sempre il codice si ripeterebbe
+all'infinito. `WEBHOOK_MAX_RETRIES` (default `3`) limita le riconsegne: finché il budget non è esaurito si risponde 500,
+poi l'update viene scritto nel log come scartato (livello `critical`) e confermato con 200.
+
+| `WEBHOOK_MAX_RETRIES` | Comportamento |
+|---|---|
+| `3` (default) | fino a 3 riconsegne, poi scarta |
+| `0` | nessuna riconsegna: scarta al primo errore |
+| `-1` | illimitate (comportamento precedente) |
+
+I contatori sono piccoli file in `<cartella di APP_LOG_PATH>/webhook_failures_<id-bot>/`, condivisi tra i processi e
+ripuliti dopo 24 ore; si azzerano appena l'update riesce. Se la cartella non è scrivibile il limite viene disattivato
+con un warning nel log invece di fermare il webhook. `handleWebhook()` restituisce lo status HTTP inviato. Fuori da
+`Bot` si usa passando un `Webhook\FailureTracker` al costruttore di `WebhookHandler`.
+
+In polling un update il cui handler fallisce viene scritto nel log (con il suo `update_id`) e saltato.
+
+### Rate limit condiviso tra processi
+
+Con webhook + PHP-FPM ogni richiesta è un processo nuovo: i bucket in memoria ripartirebbero sempre pieni e i limiti
+non varrebbero tra richieste concorrenti. Con `RATE_LIMIT_STORAGE=file` lo stato (bucket globale, per chat, per gruppo e
+le penalità dei 429) vive in un file JSON protetto da `flock`, comune a tutti i processi:
+
+```
+RATE_LIMIT_STORAGE=file
+# opzionale; default: <cartella di APP_LOG_PATH>/rate_limit_<id-bot>.json
+RATE_LIMIT_STORAGE_PATH=/var/www/bots/MioBot/var/rate_limit.json
+```
+
+Il file è per bot (i limiti sono per token): bot diversi che condividono lo stesso `.env` usano file diversi, nominati
+con un hash del token (mai il token). Contiene solo le chat attive di recente. Se il file non è leggibile o lockabile a
+runtime la richiesta passa senza attesa: la rete di sicurezza resta la gestione dei 429 di `TelegramClient`. Il default
+resta `memory` (corretto per il polling, nessuna modifica di comportamento per chi non imposta nulla).
 
 ### Broadcast concorrente
 
@@ -380,6 +460,58 @@ differiscono), poi `execute()` per `CREATE TABLE IF NOT EXISTS`/`INSERT` e `quer
 `SELECT`, sempre con parametri legati come tuple `[nome, valore, tipo]` (mai concatenazione di
 stringhe nell'SQL).
 
+### Compatibilità delle firme
+
+La spec Telegram può cambiare tra una versione e l'altra l'ordine dei campi o quali sono obbligatori (la Bot API 10.5.0
+ha reso `chat_id` opzionale: `sendMessage($chatId, 'testo')` posizionale avrebbe passato `$chatId` come testo).
+`tests/Fixtures/method-signatures.json` registra la firma di tutti i metodi generati, e
+`tools/check-signatures.php` (e `SignatureCompatibilityTest`, in CI) li confronta con quella attuale. Segnala come
+**rotture**: metodo rimosso, parametro rimosso o spostato, parametro che diventa obbligatorio o che accetta meno tipi,
+nuovo parametro obbligatorio, tipo di ritorno cambiato. Sono invece compatibili: nuovi metodi, nuovi parametri
+opzionali **in fondo**, un parametro che da obbligatorio diventa opzionale, un tipo che si allarga.
+
+Per i parametri conviene comunque usare sempre gli argomenti nominati (`chat_id: $id`), che non dipendono dall'ordine.
+
+Se una rottura è voluta, va rilasciata come versione major; dopo averla rivista si registra la nuova baseline con
+`php tools/snapshot-signatures.php` (o `composer snapshot-signatures`) e la si committa insieme alla rigenerazione.
+
+### Integrazione continua
+
+- `.github/workflows/tests.yml`: a ogni push e pull request esegue controllo firme e test su PHP 8.2–8.5, con
+  `pdo_sqlite` attivo (i test del database non vengono saltati) e fallendo su deprecazioni e warning.
+- `.github/workflows/regenerate-api.yml`: ogni lunedì (e a richiesta) rigenera metodi e Types dalla spec, controlla le
+  firme, esegue i test e apre una pull request. Se ci sono rotture o test falliti la PR è una **bozza** con il problema
+  scritto nella descrizione, così non si unisce per distrazione. Le PR aperte con `GITHUB_TOKEN` non avviano gli altri
+  workflow: imposta il secret `REGEN_TOKEN` (un personal access token) per far girare `Tests` anche sulla PR.
+
+## Errori di Telegram: 5xx, gruppi migrati, utenti che bloccano il bot
+
+- **5xx**: `TelegramClient::call()` riprova (stesso budget `maxRetries` degli errori di rete, attesa 0,5 s × tentativo) anche
+  le risposte 5xx, comprese quelle di un proxy con corpo HTML. Esaurito il budget restituisce la risposta fallita.
+  Disattivabile con `TELEGRAM_RETRY_SERVER_ERRORS=false`. Attenzione: un 502/504 può nascondere un messaggio già
+  consegnato, che in quel caso parte due volte.
+- **Gruppo diventato supergruppo**: Telegram risponde 400 con `parameters.migrate_to_chat_id`. Registra un ascoltatore e
+  `call()` ripete la richiesta (una volta) sul nuovo id:
+
+```php
+$bot->client->onChatMigrated(function (int|string $old, int $new): void {
+    // aggiorna il database: il vecchio id non vale più
+});
+```
+
+  Senza ascoltatore la risposta fallita è restituita invariata (`$response->getMigrateToChatId()`). `callMany()` e
+  `broadcast()` avvisano l'ascoltatore ma non rinviano il messaggio.
+- **Destinatario irraggiungibile** (utente che ha bloccato il bot, utente disattivato, bot rimosso dal gruppo, chat
+  inesistente): `onRecipientUnreachable()` viene chiamato da `call()`, `callMany()` e `broadcast()`, e sulla risposta
+  esistono `isBotBlocked()`, `isChatUnavailable()` e `isRecipientUnreachable()`. Un ascoltatore che lancia
+  un'eccezione viene loggato e ignorato.
+
+```php
+$bot->client->onRecipientUnreachable(function (int|string $chatId, TelegramResponse $r): void {
+    // segna la chat come inattiva ed escludila dai prossimi invii
+});
+```
+
 ## Test
 
 ```bash
@@ -391,10 +523,30 @@ I test che richiedono un driver PDO non disponibile vengono saltati automaticame
 (`markTestSkipped`); il test "driver non disponibile" viene invece saltato quando il driver è
 presente (verifica il path opposto).
 
+### Qualità: analisi statica e copertura
+
+```bash
+composer analyse          # PHPStan livello 8 su src/ (esclusi i file generati)
+composer test:coverage    # phpunit + build/clover.xml (serve xdebug in modalità coverage oppure pcov)
+composer check-coverage   # fallisce se la copertura delle righe è sotto la soglia
+```
+
+- Con xdebug: `XDEBUG_MODE=coverage composer test:coverage`. phpdbg **non** è più supportato da PHPUnit.
+- Copertura attuale ≈ 86% delle righe di `src/` (esclusi `src/Types` e `GeneratedMethods.php`); la soglia in CI
+  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) è 80 e va alzata man mano.
+- `TelegramClient`, `CurlMultiPool` e `PollingRunner` sono testati contro un **server Telegram finto**
+  (`tests/Support/FakeTelegramServer.php`, un processo PHP locale a eventi): nessun test tocca la rete reale.
+  Simula errori API, 429 con `retry_after`, risposte malformate, timeout e ritardi, e permette di misurare la
+  concorrenza di `callMany()`/`broadcast()`.
+- `NamedArgumentsHygieneTest` fallisce se in `src/`, `examples/`, `tools/` o negli esempi del README compare una
+  chiamata posizionale a un metodo generato (la firma segue lo schema Telegram e può cambiare ordine).
+
 ## Note di design
 
 - Nessun `exit()`/chiamata di rete dentro il layer database: gli errori risalgono sempre come
   `DatabaseException`.
+- Il rate limiter di default (`RATE_LIMIT_STORAGE=memory`) tiene i bucket in memoria del processo: è corretto per il
+  polling ma non per webhook + PHP-FPM, dove serve `RATE_LIMIT_STORAGE=file` (vedi "Rate limit condiviso tra processi").
 - L'allowlist IP del webhook è opzionale e disattivata di default: l'IP sorgente va passato
   esplicitamente da chi integra il framework, mai letto automaticamente da header spoofabili.
 - Il logger verso Telegram (`TelegramLogHandler`) usa un client dedicato collegato solo al logger

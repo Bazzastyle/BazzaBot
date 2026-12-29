@@ -76,7 +76,7 @@ final class CurlMultiPool
                     ];
 
                     curl_multi_remove_handle($multiHandle, $handle);
-                    curl_close($handle);
+                    // No curl_close(): deprecated since PHP 8.5 and a no-op since 8.0; unsetting frees the handle.
                     unset($active[$key]);
 
                     $this->fillWindow($multiHandle, $queue, $active);

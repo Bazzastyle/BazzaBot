@@ -28,9 +28,9 @@ $bot->router->onUpdateType(UpdateType::MyChatMember, function (Context $context)
     match (true) {
         in_array($newStatus, ['left', 'kicked'], true) => $context->logger->info('Bot rimosso/bannato dalla chat', ['chat_id' => $chatId]),
         $newStatus === 'member' && in_array($oldStatus, ['left', 'kicked'], true)
-            => $context->client->sendMessage($chatId, 'Ciao a tutti! Grazie per avermi aggiunto. Scrivi /start per iniziare.'),
+            => $context->client->sendMessage(chat_id: $chatId, text: 'Ciao a tutti! Grazie per avermi aggiunto. Scrivi /start per iniziare.'),
         $newStatus === 'administrator' && $oldStatus !== 'administrator'
-            => $context->client->sendMessage($chatId, 'Sono stato promosso ad amministratore, grazie!'),
+            => $context->client->sendMessage(chat_id: $chatId, text: 'Sono stato promosso ad amministratore, grazie!'),
         $newStatus === 'member' && $oldStatus === 'administrator'
             => $context->logger->info('Bot degradato da amministratore', ['chat_id' => $chatId]),
         $newStatus === 'restricted' => $context->logger->warning('Permessi del bot limitati', ['chat_id' => $chatId]),

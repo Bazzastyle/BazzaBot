@@ -26,6 +26,9 @@ final class TelegramClient
 {
     use GeneratedMethods;
 
+    /** Extra seconds a long-poll request may last beyond the poll timeout asked of Telegram. */
+    private const LONG_POLL_MARGIN_SECONDS = 10;
+
     /**
      * @param string $token Bot token (never logged).
      * @param RateLimiterInterface $rateLimiter Limiter applied to every outgoing request.
@@ -33,8 +36,9 @@ final class TelegramClient
      * @param string $apiEndpoint Base URL, ending with "/bot".
      * @param int $timeoutSeconds Total timeout of a single request.
      * @param int $connectTimeoutSeconds Connection timeout of a single request.
-     * @param int $maxRetries Retries after a network error or a 429 before giving up.
+     * @param int $maxRetries Retries after a network error, a 5xx or a 429 before giving up.
      * @param CurlMultiPool $pool Concurrency engine used by callMany()/broadcast().
+     * @param bool $retryServerErrors Whether 5xx answers are retried like network errors (see call()).
      */
     public function __construct(
         private readonly string $token,
@@ -45,7 +49,41 @@ final class TelegramClient
         private readonly int $connectTimeoutSeconds = 10,
         private readonly int $maxRetries = 2,
         private readonly CurlMultiPool $pool = new CurlMultiPool(),
+        private readonly bool $retryServerErrors = true,
     ) {
+    }
+
+    /** @var (\Closure(int|string, int): void)|null */
+    private ?\Closure $chatMigratedListener = null;
+
+    /** @var (\Closure(int|string, TelegramResponse): void)|null */
+    private ?\Closure $recipientUnreachableListener = null;
+
+    /**
+     * Registers a callback for groups upgraded to supergroups, and makes call() follow the migration.
+     *
+     * When Telegram answers with migrate_to_chat_id, the callback receives (old id, new id) so the caller
+     * can update its storage, and call() repeats the request once with the new chat_id. Without a callback
+     * the failed response is returned untouched. callMany()/broadcast() only notify: they do not resend.
+     *
+     * @param \Closure|null $listener Called as fn(int|string $oldChatId, int $newChatId); null disables it.
+     */
+    public function onChatMigrated(?\Closure $listener): void
+    {
+        $this->chatMigratedListener = $listener;
+    }
+
+    /**
+     * Registers a callback for recipients that can no longer be reached (bot blocked, chat gone).
+     *
+     * Called from call(), callMany() and broadcast() with the chat id and the failed response; use it
+     * to mark the chat inactive. A listener that throws is logged and ignored.
+     *
+     * @param \Closure|null $listener Called as fn(int|string $chatId, TelegramResponse $response); null disables it.
+     */
+    public function onRecipientUnreachable(?\Closure $listener): void
+    {
+        $this->recipientUnreachableListener = $listener;
     }
 
     /**
@@ -63,8 +101,15 @@ final class TelegramClient
     /**
      * Calls any Bot API method by name.
      *
-     * Waits on the rate limiter, retries on network errors and on 429 (honouring
+     * Waits on the rate limiter, retries on network errors, on 5xx answers and on 429 (honouring
      * retry_after), and logs API errors. A non-ok answer is returned, not thrown.
+     *
+     * A 5xx normally means the request was not processed, but a gateway timeout (502/504) can in rare
+     * cases hide a message that was in fact delivered: with retries enabled it may then be sent twice.
+     * Pass retryServerErrors: false to the constructor to avoid that trade-off.
+     *
+     * When onChatMigrated() is set and Telegram reports migrate_to_chat_id, the call is repeated once
+     * against the new chat; onRecipientUnreachable() is notified about blocked or vanished chats.
      *
      * @param string $method Bot API method name, e.g. "sendMessage".
      * @param array<string, mixed> $params Method parameters; Types objects, arrays and InputFile are accepted.
@@ -82,7 +127,7 @@ final class TelegramClient
             $attempt++;
             $this->rateLimiter->acquire($chatId, $isGroup);
 
-            [$body, , $curlError] = $this->executeRequest($method, $params);
+            [$body, $httpStatus, $curlError] = $this->executeRequest($method, $params);
 
             if ($curlError !== null) {
                 $this->logger()->error('Telegram HTTP request failed', [
@@ -101,6 +146,24 @@ final class TelegramClient
 
             $response = TelegramResponse::fromJson($body);
             $this->rateLimiter->onResponse($chatId, $response);
+
+            // A proxy or gateway may answer 502/504 with an HTML body: no error_code, but still a server error.
+            $serverError = $response->isServerError() || ($httpStatus >= 500 && !$response->ok);
+            if ($this->retryServerErrors && $serverError) {
+                $this->logger()->warning('Telegram server error', [
+                    'method' => $method,
+                    'http_status' => $httpStatus,
+                    'error_code' => $response->errorCode,
+                    'attempt' => $attempt,
+                ]);
+
+                if ($attempt <= $this->maxRetries) {
+                    usleep(500_000 * $attempt);
+                    continue;
+                }
+
+                return $response;
+            }
 
             if ($response->isRateLimited()) {
                 if ($attempt > $this->maxRetries) {
@@ -127,9 +190,50 @@ final class TelegramClient
                     'error_code' => $response->errorCode,
                     'description' => $response->description,
                 ]);
+
+                $newChatId = $response->getMigrateToChatId();
+                $migrated = $this->chatMigratedListener;
+                if ($newChatId !== null && $chatId !== null && $migrated !== null) {
+                    $this->notify(fn () => $migrated($chatId, $newChatId), 'chat migrated');
+
+                    return $this->call($method, ['chat_id' => $newChatId] + $params);
+                }
+
+                $this->notifyUnreachable($chatId, $response);
             }
 
             return $response;
+        }
+    }
+
+    /**
+     * Tells the unreachable-recipient listener about a permanently failed chat, if one is registered.
+     *
+     * @param int|string|null $chatId Chat the request was addressed to; null means nothing to report.
+     * @param TelegramResponse $response The failed response.
+     */
+    private function notifyUnreachable(int|string|null $chatId, TelegramResponse $response): void
+    {
+        $listener = $this->recipientUnreachableListener;
+        if ($chatId === null || $listener === null || !$response->isRecipientUnreachable()) {
+            return;
+        }
+
+        $this->notify(fn () => $listener($chatId, $response), 'recipient unreachable');
+    }
+
+    /**
+     * Runs a user callback, logging instead of propagating anything it throws.
+     *
+     * @param \Closure(): void $callback The listener invocation.
+     * @param string $what Short name of the event, for the log message.
+     */
+    private function notify(\Closure $callback, string $what): void
+    {
+        try {
+            $callback();
+        } catch (\Throwable $e) {
+            $this->logger()->error('Listener failed: ' . $what, ['exception' => $e]);
         }
     }
 
@@ -210,6 +314,14 @@ final class TelegramClient
                     'error_code' => $response->errorCode,
                     'description' => $response->description,
                 ]);
+
+                $newChatId = $response->getMigrateToChatId();
+                $migrated = $this->chatMigratedListener;
+                if ($newChatId !== null && $chatId !== null && $migrated !== null) {
+                    $this->notify(fn () => $migrated($chatId, $newChatId), 'chat migrated');
+                }
+
+                $this->notifyUnreachable($chatId, $response);
             }
 
             $responses[$id] = $response;
@@ -258,9 +370,10 @@ final class TelegramClient
         $body = curl_exec($handle);
         $error = curl_error($handle) ?: null;
         $httpCode = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        curl_close($handle);
+        // No curl_close(): it has had no effect since PHP 8.0 (the handle is freed when it goes out of
+        // scope) and it is deprecated since PHP 8.5.
 
-        return [$body !== false ? $body : '', $httpCode, $error];
+        return [is_string($body) ? $body : '', $httpCode, $error];
     }
 
     /**
@@ -280,17 +393,37 @@ final class TelegramClient
             CURLOPT_POSTFIELDS => $this->normalizeParams($params),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeoutSeconds,
-            CURLOPT_TIMEOUT => $this->timeoutSeconds,
+            CURLOPT_TIMEOUT => $this->timeoutFor($method, $params),
         ]);
 
         return $handle;
     }
 
     /**
+     * Returns the total timeout of one request.
+     *
+     * A long poll (getUpdates with a timeout) is held open by Telegram for up to that
+     * many seconds, so it needs more time than the poll itself. Without the margin, an
+     * idle bot would hit a spurious cURL timeout at the very moment Telegram answers.
+     *
+     * @param string $method Bot API method name.
+     * @param array<string, mixed> $params Method parameters.
+     * @return int Timeout in seconds.
+     */
+    private function timeoutFor(string $method, array $params): int
+    {
+        if ($method !== 'getUpdates' || !isset($params['timeout'])) {
+            return $this->timeoutSeconds;
+        }
+
+        return max($this->timeoutSeconds, (int) $params['timeout'] + self::LONG_POLL_MARGIN_SECONDS);
+    }
+
+    /**
      * Builds the request URL. It contains the token and must never be logged.
      *
      * @param string $method Bot API method name.
-     * @return string The full method URL, including the token.
+     * @return non-empty-string The full method URL, including the token.
      */
     private function buildUrl(string $method): string
     {

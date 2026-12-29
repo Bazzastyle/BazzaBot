@@ -15,6 +15,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Context
 {
+    /** @var array<string, mixed> Data passed between middleware and handlers. */
     private array $attributes = [];
     private bool $propagationStopped = false;
 

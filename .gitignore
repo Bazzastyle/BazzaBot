@@ -3,3 +3,5 @@
 *.log
 var/
 composer.lock
+/build/
+/.phpunit.cache/

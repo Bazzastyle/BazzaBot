@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bazzastyle\BazzaBot\Tests\Unit\Update;
 
 use Bazzastyle\BazzaBot\Exception\InvalidUpdateException;
+use Bazzastyle\BazzaBot\Types\{Chat, Message, User};
 use Bazzastyle\BazzaBot\Update\{Update, UpdateType};
 use PHPUnit\Framework\TestCase;
 
@@ -87,6 +88,38 @@ final class UpdateTest extends TestCase
     {
         $this->expectException(InvalidUpdateException::class);
         Update::fromJson('not json at all');
+    }
+
+    public function testTypedAccessorsReturnTypesObjects(): void
+    {
+        $update = Update::fromJson($this->fixture('update-message.json'));
+
+        self::assertInstanceOf(Message::class, $update->getMessage());
+        self::assertSame(42, $update->getMessage()->message_id);
+        self::assertInstanceOf(User::class, $update->getFrom());
+        self::assertSame('Mario', $update->getFrom()->first_name);
+        self::assertInstanceOf(Chat::class, $update->getChat());
+        self::assertSame('private', $update->getChat()->type);
+        // Built once, then reused.
+        self::assertSame($update->getMessage(), $update->getMessage());
+    }
+
+    public function testTypedAccessorsUseTheMessageAttachedToACallbackQuery(): void
+    {
+        $update = Update::fromJson($this->fixture('update-callback.json'));
+
+        self::assertSame(55, $update->getMessage()->message_id);
+        self::assertSame(222, $update->getChat()->id);
+        self::assertSame(222, $update->getFrom()->id);
+    }
+
+    public function testTypedAccessorsReturnNullWhenTheUpdateHasNothingToType(): void
+    {
+        $update = Update::fromJson('{"update_id":1,"poll":{"id":"x"}}');
+
+        self::assertNull($update->getMessage());
+        self::assertNull($update->getFrom());
+        self::assertNull($update->getChat());
     }
 
     private function fixture(string $name): string

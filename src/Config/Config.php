@@ -68,7 +68,7 @@ final class Config
      *
      * @param string $key Configuration key.
      * @param string|null $default Value used when the key is not defined.
-     * @return string|null Null only when both the value and the default are null.
+     * @return ($default is string ? string : string|null) The value as a string; null only when both the value and the default are null.
      */
     public function getString(string $key, ?string $default = null): ?string
     {
@@ -82,7 +82,7 @@ final class Config
      *
      * @param string $key Configuration key.
      * @param int|null $default Value used when the key is missing or empty.
-     * @return int|null $default when the key is missing, null or an empty string.
+     * @return ($default is int ? int : int|null) The value as an int, or $default when the key is missing, null or an empty string.
      */
     public function getInt(string $key, ?int $default = null): ?int
     {

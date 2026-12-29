@@ -20,7 +20,7 @@ use Bazzastyle\BazzaBot\Update\UpdateType;
 // Pulsanti del menu inviato da /menu (vedi updates/message.php), callback_data
 // "menu:a" / "menu:b".
 $bot->router->callbackPattern('menu:*', function (Context $context): void {
-    $context->client->answerCallbackQuery($context->update->getCallbackQueryId(), text: 'Hai premuto un pulsante del menu.');
+    $context->client->answerCallbackQuery(callback_query_id: $context->update->getCallbackQueryId(), text: 'Hai premuto un pulsante del menu.');
 });
 
 // Fallback: callback_data che non ha trovato corrispondenza in nessuna
@@ -34,7 +34,7 @@ $bot->router->onUpdateType(UpdateType::CallbackQuery, function (Context $context
     ]);
 
     $context->client->answerCallbackQuery(
-        $context->update->getCallbackQueryId(),
+        callback_query_id: $context->update->getCallbackQueryId(),
         text: 'Questo pulsante non è più disponibile.',
         show_alert: true,
     );
