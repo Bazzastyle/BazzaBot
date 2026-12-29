@@ -5,6 +5,8 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.4.0] - 2026-12-29
+
 ### Aggiunto
 - Idempotenza del webhook: `UpdateDeduplicator` ignora un `update_id` già gestito o in corso (`WEBHOOK_DEDUP_TTL`,
   default 21600 s, 0 disattiva).
@@ -85,7 +87,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...HEAD
+[3.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.3.0...3.4.0
 [3.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.2...3.3.0
 [3.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.1...3.2
 [3.1]: https://github.com/Bazzastyle/BazzaBot/compare/1.0...3.1
