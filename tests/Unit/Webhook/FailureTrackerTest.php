@@ -79,6 +79,79 @@ final class FailureTrackerTest extends TestCase
         self::assertFileDoesNotExist($old);
     }
 
+    public function testTheDefaultBudgetIsThreeRedeliveries(): void
+    {
+        $tracker = new FailureTracker($this->directory);
+
+        self::assertTrue($tracker->recordFailure(1));
+        self::assertTrue($tracker->recordFailure(1));
+        self::assertTrue($tracker->recordFailure(1));
+        self::assertFalse($tracker->recordFailure(1));
+    }
+
+    public function testTheCounterFileHoldsExactlyTheCount(): void
+    {
+        $tracker = new FailureTracker($this->directory, 5);
+        $tracker->recordFailure(1);
+        $tracker->recordFailure(1);
+
+        self::assertSame('2', file_get_contents($this->directory . '/1.failures'));
+    }
+
+    public function testACounterWithLeftoverBytesIsRewrittenCompletely(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/2.failures', '5 leftover');
+
+        (new FailureTracker($this->directory, 9))->recordFailure(2);
+
+        self::assertSame('6', file_get_contents($this->directory . '/2.failures'));
+    }
+
+    public function testTheDirectoryIsCreatedWithGroupWritablePermissions(): void
+    {
+        $previous = umask(0);
+        try {
+            new FailureTracker($this->directory);
+        } finally {
+            umask($previous);
+        }
+
+        self::assertSame(0775, fileperms($this->directory) & 0777);
+    }
+
+    public function testPruningRunsAtMostOncePerMinute(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/1.failures', '2');
+        touch($this->directory . '/1.failures', time() - 7200);
+        touch($this->directory . '/.pruned');
+
+        (new FailureTracker($this->directory, 3, 3600))->recordFailure(2);
+
+        self::assertFileExists($this->directory . '/1.failures', 'the marker says it was just pruned');
+    }
+
+    public function testPruningRunsAgainOnceTheMarkerIsOlderThanAMinute(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/1.failures', '2');
+        touch($this->directory . '/1.failures', time() - 7200);
+        touch($this->directory . '/.pruned', time() - 120);
+
+        (new FailureTracker($this->directory, 3, 3600))->recordFailure(2);
+
+        self::assertFileDoesNotExist($this->directory . '/1.failures');
+        self::assertGreaterThan(time() - 30, filemtime($this->directory . '/.pruned'), 'the marker is refreshed');
+    }
+
+    public function testThePruneMarkerLivesInTheStateDirectory(): void
+    {
+        (new FailureTracker($this->directory))->recordFailure(1);
+
+        self::assertFileExists($this->directory . '/.pruned');
+    }
+
     public function testDirectoryThatCannotBeCreatedThrows(): void
     {
         $file = tempnam(sys_get_temp_dir(), 'tgfw_notadir_');

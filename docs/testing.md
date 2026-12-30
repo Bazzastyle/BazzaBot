@@ -87,11 +87,12 @@ indica codice eseguito ma non verificato davvero.
 XDEBUG_MODE=coverage infection --threads=4        # ≈ 20 minuti; configurazione in infection.json5
 ```
 
-- Primo punteggio misurato: **MSI ≈ 85%** su 1869 mutanti (src/, esclusi i file generati). I sopravvissuti sono
-  concentrati in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` e `Webhook/FailureTracker`; in parte sono
-  innocui (limiti di tempo, messaggi di errore).
+- Punteggio: **MSI ≈ 88%** su 1869 mutanti (src/, esclusi i file generati); era ≈ 85% alla prima misura. I
+  sopravvissuti restano soprattutto in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` e
+  `Webhook/FailureTracker`, ma sono in gran parte equivalenti (confini di tempo di un secondo, permessi, `flock`/`fflush`
+  che `fclose` rende superflui) o verificabili solo da un altro processo, che Infection non muta.
 - Non gira sulle pull request (troppo lento): il workflow `mutation.yml` parte ogni lunedì e a richiesta, rifiuta
-  punteggi sotto la soglia di `infection.json5` (80%) e pubblica il punteggio sulla dashboard di Stryker, che
+  punteggi sotto la soglia di `infection.json5` (85%) e pubblica il punteggio sulla dashboard di Stryker, che
   alimenta il badge del README. Serve il secret `STRYKER_DASHBOARD_API_KEY`.
 
 ## Fixture e snapshot della forma dei risultati

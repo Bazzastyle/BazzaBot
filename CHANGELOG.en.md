@@ -7,6 +7,16 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.3.5] - 2026-12-30
+
+### Added
+- Tests aimed at the surviving mutants in `UpdateDeduplicator`, `FileRateLimiter` and `FailureTracker` (persistence of
+  "done", content of the state files, bucket refill rate, 429 penalty without `retry_after`, the one-minute prune
+  window, directory permissions): MSI ≈ 85% → ≈ 88%.
+
+### Changed
+- Infection's minimum threshold raised from 80% to 85% (`infection.json5`).
+
 ## [4.3.4] - 2026-12-30
 
 ### Changed
@@ -263,7 +273,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.5...HEAD
+[4.3.5]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...4.3.5
 [4.3.4]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...4.3.4
 [4.3.3]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...4.3.3
 [4.3.2]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...4.3.2

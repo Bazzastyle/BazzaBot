@@ -87,11 +87,12 @@ run but not really verified.
 XDEBUG_MODE=coverage infection --threads=4        # ≈ 20 minutes; configuration in infection.json5
 ```
 
-- First measured score: **MSI ≈ 85%** over 1869 mutants (src/, generated files excluded). The survivors are
-  concentrated in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` and `Webhook/FailureTracker`; some are
-  harmless (time limits, error messages).
+- Score: **MSI ≈ 88%** over 1869 mutants (src/, generated files excluded); it was ≈ 85% at the first measurement. The
+  survivors are still mostly in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` and
+  `Webhook/FailureTracker`, but are largely equivalent (one-second time boundaries, permissions, `flock`/`fflush` that
+  `fclose` makes redundant) or only observable from another process, which Infection does not mutate.
 - It does not run on pull requests (too slow): the `mutation.yml` workflow runs every Monday and on demand, fails
-  below the threshold in `infection.json5` (80%) and publishes the score to the Stryker dashboard, which feeds the
+  below the threshold in `infection.json5` (85%) and publishes the score to the Stryker dashboard, which feeds the
   README badge. It needs the `STRYKER_DASHBOARD_API_KEY` secret.
 
 ## Fixtures and snapshots of the result shape

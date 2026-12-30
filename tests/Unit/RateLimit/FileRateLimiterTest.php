@@ -140,6 +140,93 @@ final class FileRateLimiterTest extends TestCase
         self::assertSame(['99'], array_map('strval', array_keys($state['chats'])));
     }
 
+    public function testTheGroupBucketRefillsTwoPerMinuteAsConfigured(): void
+    {
+        $limiter = new FileRateLimiter($this->stateFile, globalPerSecond: 100, chatPerSecond: 100, groupPerMinute: 2);
+
+        $limiter->reserve(-5, true);
+        $limiter->reserve(-5, true);
+        $wait = $limiter->reserve(-5, true);
+
+        self::assertGreaterThan(29.0, $wait);
+        self::assertLessThanOrEqual(30.0, $wait, '2 per minute = one token every 30 s');
+        self::assertArrayHasKey('-5', $this->state()['groups'], 'the half-empty group bucket is kept in the file');
+    }
+
+    public function testA429WithoutRetryAfterPenalisesTheChatForAboutASecond(): void
+    {
+        $limiter = new FileRateLimiter($this->stateFile);
+        $limiter->onResponse(9, TelegramResponse::fromJson('{"ok":false,"error_code":429,"description":"Too Many Requests"}'));
+
+        $wait = $limiter->reserve(9, false);
+
+        self::assertGreaterThan(0.5, $wait);
+        self::assertLessThanOrEqual(1.0, $wait);
+    }
+
+    public function testBucketsRefillWithTimeAtTheConfiguredRate(): void
+    {
+        file_put_contents($this->stateFile, json_encode([
+            'chats' => ['1' => ['tokens' => 0.0, 'ts' => microtime(true) - 0.6]],
+        ]));
+        $limiter = new FileRateLimiter($this->stateFile, globalPerSecond: 100, chatPerSecond: 2);
+
+        self::assertSame(0.0, $limiter->reserve(1, false), '0.6 s at 2 per second gives 1.2 tokens');
+    }
+
+    public function testABucketThatIsStillEmptyReportsTheWaitUntilTheNextToken(): void
+    {
+        file_put_contents($this->stateFile, json_encode([
+            'chats' => ['1' => ['tokens' => 0.0, 'ts' => microtime(true)]],
+        ]));
+        $limiter = new FileRateLimiter($this->stateFile, globalPerSecond: 100, chatPerSecond: 2);
+
+        $wait = $limiter->reserve(1, false);
+
+        self::assertGreaterThan(0.4, $wait);
+        self::assertLessThanOrEqual(0.5, $wait);
+    }
+
+    public function testALimitOfZeroMeansNoWaitingInsteadOfAnError(): void
+    {
+        $limiter = new FileRateLimiter($this->stateFile, globalPerSecond: 100, chatPerSecond: 0.0);
+
+        self::assertSame(0.0, $limiter->reserve(1, false));
+    }
+
+    public function testExpiredPenaltiesAreDroppedFromTheFile(): void
+    {
+        file_put_contents($this->stateFile, json_encode(['penalty' => ['1' => microtime(true) - 10, '2' => microtime(true) + 100]]));
+        $limiter = new FileRateLimiter($this->stateFile);
+
+        $limiter->reserve(3, false);
+
+        self::assertSame(['2'], array_map('strval', array_keys($this->state()['penalty'])));
+    }
+
+    public function testTheDirectoryIsCreatedWithGroupWritablePermissions(): void
+    {
+        $dir = sys_get_temp_dir() . '/tgfw_rlperm_' . uniqid('', true);
+        $previous = umask(0);
+        try {
+            new FileRateLimiter($dir . '/state.json');
+        } finally {
+            umask($previous);
+        }
+
+        try {
+            self::assertSame(0775, fileperms($dir) & 0777);
+        } finally {
+            rmdir($dir);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function state(): array
+    {
+        return json_decode((string) file_get_contents($this->stateFile), true);
+    }
+
     public function testAcquireTakesATokenWithoutWaitingWhenTheBucketIsFull(): void
     {
         $limiter = new FileRateLimiter($this->stateFile);

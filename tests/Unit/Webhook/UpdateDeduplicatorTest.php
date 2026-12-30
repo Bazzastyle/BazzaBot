@@ -167,6 +167,102 @@ final class UpdateDeduplicatorTest extends TestCase
         self::assertTrue((new UpdateDeduplicator($this->directory))->claim(77), 'the redelivery is processed');
     }
 
+    public function testACompletedUpdateIsStoredAsDoneNotJustLeftClaimed(): void
+    {
+        // With a negative timeout every claim expires at once: only a stored "done" can block a duplicate.
+        $d = new UpdateDeduplicator($this->directory, 21600, -1);
+
+        self::assertTrue($d->claim(1));
+        self::assertTrue($d->claim(1), 'control: a bare claim expires immediately with this timeout');
+
+        $d->complete(1);
+
+        self::assertFalse($d->claim(1));
+    }
+
+    public function testCompleteReplacesTheClaimInTheStateFile(): void
+    {
+        $d = new UpdateDeduplicator($this->directory);
+        $d->claim(3);
+
+        $d->complete(3);
+
+        self::assertMatchesRegularExpression('/^done \d{10}$/', (string) file_get_contents($this->directory . '/3.update'));
+    }
+
+    public function testATakenOverClaimRewritesTheWholeStateFile(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/4.update', 'claimed ' . (time() - 3600) . '  leftover');
+
+        (new UpdateDeduplicator($this->directory))->claim(4);
+
+        self::assertMatchesRegularExpression('/^claimed \d{10}$/', (string) file_get_contents($this->directory . '/4.update'));
+    }
+
+    public function testAStateWithTrailingWhitespaceIsStillRecognised(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/6.update', "done\n");
+
+        self::assertFalse((new UpdateDeduplicator($this->directory))->claim(6));
+    }
+
+    public function testTheDirectoryIsCreatedWithGroupWritablePermissions(): void
+    {
+        $previous = umask(0);
+        try {
+            new UpdateDeduplicator($this->directory);
+        } finally {
+            umask($previous);
+        }
+
+        self::assertSame(0775, fileperms($this->directory) & 0777);
+    }
+
+    public function testPruningRunsAtMostOncePerMinute(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/1.update', 'done 1');
+        touch($this->directory . '/1.update', time() - 7200);
+        touch($this->directory . '/.pruned'); // pruned a moment ago
+
+        (new UpdateDeduplicator($this->directory, 3600))->claim(2);
+
+        self::assertFileExists($this->directory . '/1.update', 'the marker says it was just pruned');
+    }
+
+    public function testPruningRunsAgainOnceTheMarkerIsOlderThanAMinute(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/1.update', 'done 1');
+        touch($this->directory . '/1.update', time() - 7200);
+        touch($this->directory . '/.pruned', time() - 120);
+
+        (new UpdateDeduplicator($this->directory, 3600))->claim(2);
+
+        self::assertFileDoesNotExist($this->directory . '/1.update');
+        self::assertGreaterThan(time() - 30, filemtime($this->directory . '/.pruned'), 'the marker is refreshed');
+    }
+
+    public function testThePruneMarkerLivesInTheStateDirectory(): void
+    {
+        (new UpdateDeduplicator($this->directory))->claim(1);
+
+        self::assertFileExists($this->directory . '/.pruned');
+    }
+
+    public function testTheDefaultClaimTimeoutIsAboutAMinute(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory . '/1.update', 'claimed ' . (time() - 30));
+        file_put_contents($this->directory . '/2.update', 'claimed ' . (time() - 90));
+        $d = new UpdateDeduplicator($this->directory);
+
+        self::assertFalse($d->claim(1), 'claimed 30 s ago: still being processed');
+        self::assertTrue($d->claim(2), 'claimed 90 s ago: the worker is gone');
+    }
+
     // -- Through the WebhookHandler -------------------------------------------
 
     public function testHandlerRunsAnUpdateOnlyOnce(): void
