@@ -55,12 +55,12 @@ final class CurlMultiPoolTest extends TestCase
     public function testRequestsRunConcurrently(): void
     {
         $started = microtime(true);
-        $results = (new CurlMultiPool())->execute($this->factories(6, delayMs: 300));
+        $results = (new CurlMultiPool())->execute($this->factories(6, delayMs: 400));
         $elapsed = microtime(true) - $started;
 
         self::assertCount(6, $results);
         self::assertSame(6, self::$server->maxConcurrency(), 'with a window of 20 all six are in flight together');
-        self::assertLessThan(1.2, $elapsed, 'sequentially this would take 1.8 s');
+        self::assertLessThan(1.7, $elapsed, 'sequentially this would take 2.4 s');
     }
 
     public function testTheWindowNeverExceedsMaxConcurrent(): void

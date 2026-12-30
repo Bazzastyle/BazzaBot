@@ -58,9 +58,11 @@ LOG_RETENTION_DAYS=7   # 0 = no rotation: a single var/bot.log file, as before
   5xx responses, including those from a proxy with an HTML body. Once the budget is exhausted it returns the failed response.
   Can be disabled with `TELEGRAM_RETRY_SERVER_ERRORS=false`. Careful: a 502/504 can hide a message already
   delivered, which in that case is sent twice.
-  The same applies to `callMany()` and `broadcast()`: on each round **only** the requests that got a
-  5xx are resent (never those that succeeded or failed with a 4xx), with the same budget and the same wait. Network errors and 429s in bulk
-  are not resent: the failed response is returned for that request.
+  The same applies to `callMany()` and `broadcast()`: on each round **only** the failed requests are resent (never those
+  that succeeded or got a definitive 4xx error), with the same `maxRetries` budget: network errors (0.2 s × attempt wait),
+  5xx (0.5 s × attempt, can be disabled as above) and 429 (the client waits for `retry_after`: for requests with a chat the
+  rate limiter takes care of it, for the others the client does). A request still failing after the last round is returned as a
+  failed response, never thrown as an exception. Here too a timeout can hide a request that was in fact executed.
 - **Group turned into a supergroup**: Telegram responds 400 with `parameters.migrate_to_chat_id`. Register a listener and
   `call()` repeats the request (once) on the new id:
 

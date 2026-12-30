@@ -7,6 +7,16 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-30
+
+### Changed
+- `callMany()` and `broadcast()` now also resend network errors and 429s (besides 5xx), with the same `maxRetries` budget:
+  only the failed requests, never those that succeeded or got a 4xx. For 429s the client waits for `retry_after` (the rate
+  limiter for requests with a chat, the client for the others). A request still failing after the last round is returned
+  as a failed response. As with `call()`, a timeout hiding a request that was in fact executed can cause a double send;
+  to not resend network errors in bulk set `maxRetries` to 0. The retry log message is now
+  `Telegram request failed (bulk), retrying`.
+
 ## [4.1.0] - 2026-12-30
 
 ### Added
@@ -205,7 +215,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...HEAD
+[4.2.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...4.2.0
 [4.1.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...4.0.0
 [3.8.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...3.8.0

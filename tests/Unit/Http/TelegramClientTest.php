@@ -345,7 +345,7 @@ final class TelegramClientTest extends TestCase
         self::assertCount(2, self::$server->requests('gateway'));
         self::assertCount(1, self::$server->requests('good'), 'a successful request is never repeated');
         self::assertCount(1, self::$server->requests('bad'), 'a 4xx is not retried');
-        self::assertContains('Telegram server error (bulk), retrying', $this->logger->messages('warning'));
+        self::assertContains('Telegram request failed (bulk), retrying', $this->logger->messages('warning'));
     }
 
     public function testCallManyGivesUpAfterTheRetryBudgetAndReturnsTheFailure(): void

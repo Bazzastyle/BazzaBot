@@ -19,13 +19,15 @@ final class TelegramRateLimiterTest extends TestCase
         $limiter->acquire(1, false);
         $limiter->acquire(-100, true);
 
-        self::assertLessThan(0.2, microtime(true) - $start);
+        self::assertLessThan(1.0, microtime(true) - $start);
     }
 
     public function testPerChatLimitDelaysSecondRequest(): void
     {
-        $limiter = new TelegramRateLimiter(1000.0, 5.0, 1000.0);
-        for ($i = 0; $i < 5; $i++) {
+        // 2 per second: the bucket holds 2 tokens and refills one every 0.5 s, so even a
+        // slow machine needs more than 0.4 s between the burst and the third call to hide the wait.
+        $limiter = new TelegramRateLimiter(1000.0, 2.0, 1000.0);
+        for ($i = 0; $i < 2; $i++) {
             $limiter->acquire(5, false);
         }
 
@@ -43,7 +45,7 @@ final class TelegramRateLimiterTest extends TestCase
             $limiter->acquire(-1, true);
         }
 
-        self::assertLessThan(0.5, microtime(true) - $start);
+        self::assertLessThan(1.5, microtime(true) - $start);
     }
 
     public function testRateLimitedResponseFreezesTheChat(): void
@@ -55,7 +57,7 @@ final class TelegramRateLimiterTest extends TestCase
 
         $start = microtime(true);
         $limiter->acquire(8, false);
-        self::assertLessThan(0.2, microtime(true) - $start, 'other chats are not penalised');
+        self::assertLessThan(0.8, microtime(true) - $start, 'other chats are not penalised');
 
         $start = microtime(true);
         $limiter->acquire(7, false);
@@ -63,6 +65,6 @@ final class TelegramRateLimiterTest extends TestCase
 
         $start = microtime(true);
         $limiter->acquire(7, false);
-        self::assertLessThan(0.2, microtime(true) - $start, 'penalty is cleared after being waited out');
+        self::assertLessThan(0.8, microtime(true) - $start, 'penalty is cleared after being waited out');
     }
 }

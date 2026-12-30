@@ -289,9 +289,12 @@ final class TelegramClient
      * Each request is paced by the rate limiter before being queued. Failures are
      * returned as failed responses, never thrown.
      *
-     * Requests answered with a 5xx are sent again, only those, up to maxRetries more rounds
-     * (unless retryServerErrors is false), with the same caveat as call(): a gateway timeout can
-     * hide a request that was in fact processed. Network errors and 429 are not retried here.
+     * Like call(), only the requests that failed are sent again, up to maxRetries more rounds, never the ones
+     * that succeeded or got a definitive API error (a 4xx): network errors (200 ms x attempt), 5xx answers
+     * (500 ms x attempt, unless retryServerErrors is false) and 429 (retry_after; the rate limiter holds the
+     * chat back, requests without a chat wait here). The same caveat as call() applies: a timeout or a gateway
+     * error can hide a request that was in fact processed, which is then sent twice. A request still failing
+     * after the last round is returned as a failed response, not thrown.
      *
      * @param array<string, array{method: string, params?: array<string, mixed>}> $requests Keyed by a logical id.
      * @return array<string, TelegramResponse> Responses keyed by the same ids.
@@ -305,21 +308,36 @@ final class TelegramClient
         while ($pending !== []) {
             $attempt++;
             $retry = [];
+            $waitMicros = 0;
             foreach ($this->sendBatch($pending) as $id => $entry) {
                 $raw[$id] = $entry;
-
-                if ($this->retryServerErrors && $attempt <= $this->maxRetries && $this->isServerErrorEntry($entry, $pending[$id]['method'])) {
-                    $this->logger()->warning('Telegram server error (bulk), retrying', [
-                        'method' => $pending[$id]['method'],
-                        'http_status' => $entry['httpCode'],
-                        'attempt' => $attempt,
-                    ]);
-                    $retry[$id] = $pending[$id];
+                if ($attempt > $this->maxRetries) {
+                    continue;
                 }
+
+                $request = $pending[$id];
+                $kind = $this->retryKind($entry, $request['method']);
+                if ($kind === null) {
+                    continue;
+                }
+
+                $retry[$id] = $request;
+                $this->logger()->warning('Telegram request failed (bulk), retrying', [
+                    'method' => $request['method'],
+                    'reason' => $kind,
+                    'http_status' => $entry['httpCode'],
+                    'attempt' => $attempt,
+                ]);
+
+                $waitMicros = max($waitMicros, match ($kind) {
+                    'network' => 200_000 * $attempt,
+                    'server' => 500_000 * $attempt,
+                    default => $this->rateLimitDelayMicros($entry, $request),
+                });
             }
 
             if ($retry !== []) {
-                usleep(500_000 * $attempt);
+                usleep($waitMicros);
             }
             $pending = $retry;
         }
@@ -411,19 +429,43 @@ final class TelegramClient
     }
 
     /**
-     * Tells whether a bulk transport result is a 5xx answer.
+     * Says why a bulk transport result is worth sending again, if it is.
      *
      * @param array{response: string|null, error: string|null, httpCode: int} $entry Transport result.
      * @param string $method Bot API method that was sent.
-     * @return bool True for a server error (not for network failures, which carry no answer).
+     * @return 'network'|'server'|'rate'|null The reason, or null for a success or a definitive API error.
      */
-    private function isServerErrorEntry(array $entry, string $method): bool
+    private function retryKind(array $entry, string $method): ?string
     {
         if ($entry['error'] !== null || $entry['response'] === null) {
-            return false;
+            return 'network';
         }
 
-        return $this->isServerError(TelegramResponse::fromJson($entry['response'], $method), $entry['httpCode']);
+        $response = TelegramResponse::fromJson($entry['response'], $method);
+        if ($response->isRateLimited()) {
+            return 'rate';
+        }
+
+        return $this->retryServerErrors && $this->isServerError($response, $entry['httpCode']) ? 'server' : null;
+    }
+
+    /**
+     * Tells the rate limiter about a 429 and returns how long to wait before the next round.
+     *
+     * A request tied to a chat is paced by the limiter itself (it holds the chat back for retry_after when the
+     * next round acquires it); one without a chat has nobody to do that, so the wait is explicit.
+     *
+     * @param array{response: string|null, error: string|null, httpCode: int} $entry Transport result of a 429.
+     * @param array{method: string, params?: array<string, mixed>} $request The request that was rate limited.
+     * @return int Microseconds to wait now.
+     */
+    private function rateLimitDelayMicros(array $entry, array $request): int
+    {
+        $response = TelegramResponse::fromJson((string) $entry['response'], $request['method']);
+        $chatId = $this->extractChatId($request['params'] ?? []);
+        $this->rateLimiter->onResponse($chatId, $response);
+
+        return $chatId === null ? ($response->getRetryAfter() ?? 1) * 1_000_000 : 0;
     }
 
     /**
