@@ -1,0 +1,58 @@
+name: Release
+
+# When a version tag is pushed, publish the matching GitHub Release, with the notes taken from the
+# CHANGELOG (English and Italian). A tag without a Release cannot be made immutable, and "Immutable
+# releases" only protects Releases published after it was switched on, so every version needs one.
+#
+# The Release is created in one step with its final notes and no assets, because an immutable Release
+# cannot be edited afterwards. The workflow fails, publishing nothing, if the CHANGELOG has no section
+# for the tag: write it before tagging.
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the release notes from the CHANGELOG
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          section() {
+            # Lines between "## [TAG]" and the next "## [" heading.
+            awk -v tag="$TAG" '
+              /^## \[/ { printing = (index($0, "## [" tag "]") == 1); next }
+              printing { print }
+            ' "$1" | sed -e '/./,$!d'
+          }
+          en="$(section CHANGELOG.en.md)"
+          it="$(section CHANGELOG.md)"
+          if [ -z "$en" ] || [ -z "$it" ]; then
+            echo "::error::CHANGELOG.md / CHANGELOG.en.md have no section for $TAG"
+            exit 1
+          fi
+          {
+            echo "## English"
+            echo
+            echo "$en"
+            echo
+            echo "## Italiano"
+            echo
+            echo "$it"
+          } > release-notes.md
+
+      - name: Publish the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md

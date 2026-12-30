@@ -7,6 +7,11 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.8] - 2026-12-30
+
+### Aggiunto
+- Workflow `release.yml`: a ogni tag `X.Y.Z` pubblica la Release GitHub con le note prese da `CHANGELOG.md` e `CHANGELOG.en.md` (fallisce senza pubblicare nulla se manca la sezione della versione). Serve alle "Immutable releases", che proteggono solo le Release e non i tag semplici.
+
 ## [4.3.7] - 2026-12-30
 
 ### Aggiunto
