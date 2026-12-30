@@ -36,10 +36,17 @@ final class NamedArgumentsHygieneTest extends TestCase
             }
         }
 
-        foreach (['README.md', 'README.en.md'] as $readme) {
-            preg_match_all('/```php\n(.*?)```/s', (string) file_get_contents($root . '/' . $readme), $blocks);
+        $docs = array_merge(['README.md', 'README.en.md'], array_map(
+            static fn (string $path): string => substr($path, strlen($root) + 1),
+            glob($root . '/docs/*.md') ?: [],
+        ), array_map(
+            static fn (string $path): string => substr($path, strlen($root) + 1),
+            glob($root . '/docs/en/*.md') ?: [],
+        ));
+        foreach ($docs as $doc) {
+            preg_match_all('/```php\n(.*?)```/s', (string) file_get_contents($root . '/' . $doc), $blocks);
             foreach ($blocks[1] as $i => $block) {
-                $sources[$readme . ' (php block ' . ($i + 1) . ')'] = $block;
+                $sources[$doc . ' (php block ' . ($i + 1) . ')'] = $block;
             }
         }
 

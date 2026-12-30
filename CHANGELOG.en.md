@@ -7,6 +7,20 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-30
+
+### Added
+- README (Italian and English): table of contents at the top; a test checks that the links match the headings.
+- `docs/` (Italian) and `docs/en/` (English): the detailed documentation, one file per topic (routing, webhook, API and
+  types, reliability, database, testing, design notes). The text is that of the old README, moved and not rewritten.
+- A test checks that every relative link in the Markdown files points to a file and a heading that exist.
+
+### Changed
+- The README is now a short page (about 120 lines: features, installation, quick start, documentation table); the
+  detailed sections are in `docs/`. Links to the old README headings no longer land on the right page.
+- README: fixed the claim that generated methods are called with positional arguments (they must always be called with
+  named arguments, as `VERSIONING.en.md` says) and removed references to the project's internal bots.
+
 ## [3.7.2] - 2026-12-30
 
 ### Changed
@@ -167,7 +181,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...HEAD
+[3.8.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...3.8.0
 [3.7.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...3.7.2
 [3.7.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...3.7.1
 [3.7.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...3.7.0

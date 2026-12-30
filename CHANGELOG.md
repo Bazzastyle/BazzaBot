@@ -7,6 +7,21 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.8.0] - 2026-12-30
+
+### Aggiunto
+- README (italiano e inglese): indice in cima; un test controlla che i collegamenti corrispondano ai titoli.
+- `docs/` (italiano) e `docs/en/` (inglese): la documentazione dettagliata, un file per tema (routing, webhook, API e tipi,
+  affidabilità, database, test, note di design). Il testo è quello del vecchio README, spostato e non riscritto.
+- Un test controlla che ogni collegamento relativo nei file Markdown punti a un file e a un titolo che esistono.
+
+### Modificato
+- Il README è ora una pagina breve (circa 120 righe: caratteristiche, installazione, guida rapida, tabella della
+  documentazione); le sezioni dettagliate sono in `docs/`. I collegamenti ai vecchi titoli del README non puntano più
+  alla pagina giusta.
+- README: corretta l'affermazione che i metodi generati si chiamino con argomenti posizionali (vanno chiamati sempre con
+  argomenti con nome, come dice `VERSIONING.md`) e tolti i riferimenti a bot interni del progetto.
+
 ## [3.7.2] - 2026-12-30
 
 ### Modificato
@@ -167,7 +182,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...HEAD
+[3.8.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...3.8.0
 [3.7.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...3.7.2
 [3.7.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...3.7.1
 [3.7.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...3.7.0

@@ -1,0 +1,74 @@
+[← README](../../README.en.md) · [🇮🇹 Italiano](../testing.md) · 🇬🇧 English
+
+# Testing and quality
+
+## Continuous integration
+
+- `.github/workflows/tests.yml`: on every push and pull request it runs the signature check and tests on PHP 8.2–8.5, with
+  `pdo_sqlite` enabled (database tests are not skipped) and failing on deprecations and warnings.
+- `.github/workflows/regenerate-api.yml`: every Monday (and on demand) it regenerates methods and Types from the spec, checks the
+  signatures, runs the tests and opens a pull request. If there are breaks or failed tests the PR is a **draft** with the problem
+  written in the description, so it is not merged by distraction. PRs opened with `GITHUB_TOKEN` do not trigger the other
+  workflows: set the `REGEN_TOKEN` secret (a personal access token) to have `Tests` run on the PR as well.
+
+## Testing your handlers without a network
+
+`Bazzastyle\BazzaBot\Testing\FakeTelegram` is a real `TelegramClient` connected to a fake transport: the handlers run
+unchanged, but nothing leaves the process. PHPUnit is needed only if you use it in your tests (the assertions are PHPUnit's;
+without PHPUnit they throw `AssertionError`).
+
+```php
+use Bazzastyle\BazzaBot\Testing\FakeTelegram;
+
+$telegram = FakeTelegram::create();
+$telegram->reply('sendMessage', ['message_id' => 5, 'date' => 1, 'chat' => ['id' => 7, 'type' => 'private']]);
+
+$router = (new Router())->command('start', function (Context $c): void {
+    $c->client->sendMessage(chat_id: $c->update->getChatId(), text: 'Welcome');
+});
+
+$telegram->dispatch($router, [
+    'update_id' => 1,
+    'message' => ['message_id' => 1, 'date' => 1, 'chat' => ['id' => 7, 'type' => 'private'], 'text' => '/start'],
+]);
+
+$telegram->assertSent('sendMessage', ['chat_id' => 7, 'text' => 'Welcome'], times: 1);
+```
+
+- `reply($method, $result)` and `fail($method, $code, $description, $parameters)` queue responses (user who
+  blocked the bot, 429, `migrate_to_chat_id`...); `failNetwork($method)` simulates a network error. With no responses queued
+  every call succeeds with `true`.
+- `assertSent()` compares only the listed parameters, after a JSON round trip: a `Types\*` object and its equivalent
+  array are the same thing. `requests()` returns all the recorded calls.
+- Retries are disabled by default (`create(maxRetries: 1)` to try them), so the tests do not sleep.
+- To build a client with your own settings, pass a `Testing\FakeTransport` (implements `HttpTransport`) as the
+  last parameter of `TelegramClient`.
+
+## Tests
+
+```bash
+composer install
+composer test
+```
+
+Tests that require an unavailable PDO driver are skipped automatically
+(`markTestSkipped`); the "driver not available" test is instead skipped when the driver is
+present (it verifies the opposite path).
+
+## Quality: static analysis and coverage
+
+```bash
+composer analyse          # PHPStan livello 8 su src/ (esclusi i file generati)
+composer test:coverage    # phpunit + build/clover.xml (needs xdebug in coverage mode or pcov)
+composer check-coverage   # fails if line coverage is below the threshold
+```
+
+- With xdebug: `XDEBUG_MODE=coverage composer test:coverage`. phpdbg is **no longer** supported by PHPUnit.
+- Current coverage ≈ 95% of the lines of `src/` (excluding `src/Types` and `GeneratedMethods.php`); the CI threshold
+  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) is 90 and should be raised over time.
+- `TelegramClient`, `CurlMultiPool` and `PollingRunner` are tested against a **fake Telegram server**
+  (`tests/Support/FakeTelegramServer.php`, a local event-driven PHP process): no test touches the real network.
+  It simulates API errors, 429s with `retry_after`, malformed responses, timeouts and delays, and makes it possible to measure the
+  concurrency of `callMany()`/`broadcast()`.
+- `NamedArgumentsHygieneTest` fails if a positional call to a generated method appears in `src/`, `examples/`, `tools/` or in the README examples
+  (the signature follows the Telegram schema and its order can change).
