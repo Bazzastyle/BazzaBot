@@ -54,8 +54,27 @@ final class ChangelogTest extends TestCase
         self::assertStringContainsString('CHANGELOG.md', $readme);
 
         $english = (string) file_get_contents(self::ROOT . '/README.en.md');
-        self::assertStringContainsString('VERSIONING.md', $english);
-        self::assertStringContainsString('CHANGELOG.md', $english);
+        self::assertFileExists(self::ROOT . '/VERSIONING.en.md');
+        self::assertStringContainsString('VERSIONING.en.md', $english);
+        self::assertStringContainsString('CHANGELOG.en.md', $english);
+    }
+
+    public function testTheEnglishChangelogListsTheSameReleasesAndLinks(): void
+    {
+        $versions = static function (string $file): array {
+            preg_match_all('/^## \[(\d+(?:\.\d+)*)\] - (\d{4}-\d{2}-\d{2})/m', (string) file_get_contents(self::ROOT . '/' . $file), $m, PREG_SET_ORDER);
+
+            return array_map(static fn (array $row): string => $row[1] . ' ' . $row[2], $m);
+        };
+        $links = static function (string $file): array {
+            preg_match_all('/^\[(\d[^\]]*)\]: (\S+)/m', (string) file_get_contents(self::ROOT . '/' . $file), $m, PREG_SET_ORDER);
+
+            return array_map(static fn (array $row): string => $row[1] . ' ' . $row[2], $m);
+        };
+
+        self::assertSame($versions('CHANGELOG.md'), $versions('CHANGELOG.en.md'), 'CHANGELOG.en.md is out of sync');
+        self::assertSame($links('CHANGELOG.md'), $links('CHANGELOG.en.md'));
+        self::assertStringContainsString('## [Unreleased]', (string) file_get_contents(self::ROOT . '/CHANGELOG.en.md'));
     }
 
     public function testComposerJsonDoesNotHardcodeAVersion(): void

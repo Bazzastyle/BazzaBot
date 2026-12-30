@@ -53,7 +53,7 @@ No runtime dependencies other than the native PHP extensions (`curl`, `json`, `m
 ## Versions
 
 Semantic Versioning, with a specific rule for the generated methods (**always use named arguments**): see
-[VERSIONING.md](VERSIONING.md) (in Italian). The changes in each version are in [CHANGELOG.md](CHANGELOG.md) (in Italian).
+[VERSIONING.en.md](VERSIONING.en.md). The changes in each version are in [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Installation
 

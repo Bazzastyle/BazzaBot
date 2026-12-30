@@ -1,3 +1,5 @@
+🇮🇹 Italiano · [🇬🇧 English](VERSIONING.en.md)
+
 # Politica di versionamento
 
 Il pacchetto segue il [Semantic Versioning](https://semver.org/lang/it/): `MAGGIORE.MINORE.PATCH`.
@@ -39,6 +41,13 @@ I metodi di `GeneratedMethods` riflettono la specifica ufficiale, e Telegram pu�
 - **rimuovere** un metodo, un parametro o un tipo di una Bot API è invece una rottura: se Telegram lo annuncia prima,
   il framework lo marca `@deprecated` in una release minore e lo toglie nella maggiore successiva; se Telegram lo
   toglie senza preavviso, la rimozione esce in una release minore ma è in evidenza nel CHANGELOG.
+
+## Cosa il controllo delle firme non vede
+
+Il controllo delle firme guarda i parametri e i tipi dichiarati, non ciò che un metodo restituisce a runtime. Anche un
+cambio di **forma dei valori restituiti** (per esempio da array a oggetti tipizzati, come è successo a `ObjectHydrator`
+nella 3.6.0) è una rottura per chi li legge, e richiede la versione maggiore. Prima di rilasciare ci si chiede sempre:
+«un codice scritto per la versione precedente continua a funzionare senza modifiche?».
 
 ## Come è controllato
 

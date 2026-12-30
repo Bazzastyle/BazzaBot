@@ -1,9 +1,21 @@
+🇮🇹 Italiano · [🇬🇧 English](CHANGELOG.en.md)
+
 # Changelog
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); le versioni seguono la politica
 descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è elencata sotto **Rotture**.
 
 ## [Non rilasciato]
+
+## [3.7.1] - 2026-12-30
+
+### Aggiunto
+- `CHANGELOG.en.md` e `VERSIONING.en.md`: traduzioni inglesi; `README.en.md` ora punta a quelle. Vanno aggiornate insieme
+  agli originali (un test controlla che le versioni elencate coincidano).
+
+### Modificato
+- Documentazione: la voce della 3.6.0 su `ObjectHydrator` ora è sotto **Rotture**, con la nota su come restare sulla 3.5.x;
+  `VERSIONING.md` precisa che un cambio dei tipi restituiti a runtime è una rottura anche se le firme non cambiano.
 
 ## [3.7.0] - 2026-12-30
 
@@ -43,11 +55,14 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 - `TelegramClient::__call()` accetta argomenti con nome (`$client->nuovoMetodo(chat_id: $id)`): PHP li inoltra al
   `__call()` con le chiavi, a differenza di quanto scritto finora nella documentazione.
 
-### Modificato
+### Rotture
 - **`ObjectHydrator` (e quindi `resultAs()`, `Update::getMessage()`/`getFrom()`/`getChat()`) ora tipizza anche liste e tipi
   astratti**: `$message->entities` è una lista di `MessageEntity` e non più di array, `$message->forward_origin` un
   `MessageOriginUser`/... e non più un array. Il codice che li leggeva come array (`$m->entities[0]['type']`) va
   aggiornato (`$m->entities[0]->type`). Valori astratti sconosciuti o senza discriminante restano array.
+  *Nota aggiunta con la 3.7.1:* questa è una rottura e per la politica di [VERSIONING.md](VERSIONING.md) avrebbe richiesto
+  la versione 4.0.0; è uscita per errore come minore. Chi non può adeguare il codice resta sulla serie precedente con
+  `"bazzastyle/bazzabot": "~3.5.0"` (accetta 3.5.x, non la 3.6). Chi legge gli update da `$update->raw` non è toccato.
 
 ### Interno
 - Copertura dei test salita al 95% delle righe di `src/` (soglia CI 90); nuovi test per `WebhookValidator`, `Connection`,
@@ -146,7 +161,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...HEAD
+[3.7.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...3.7.1
 [3.7.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...3.7.0
 [3.6.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...3.6.1
 [3.6.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...3.6.0
