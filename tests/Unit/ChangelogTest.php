@@ -52,6 +52,10 @@ final class ChangelogTest extends TestCase
         self::assertFileExists(self::ROOT . '/VERSIONING.md');
         self::assertStringContainsString('VERSIONING.md', $readme);
         self::assertStringContainsString('CHANGELOG.md', $readme);
+
+        $english = (string) file_get_contents(self::ROOT . '/README.en.md');
+        self::assertStringContainsString('VERSIONING.md', $english);
+        self::assertStringContainsString('CHANGELOG.md', $english);
     }
 
     public function testComposerJsonDoesNotHardcodeAVersion(): void

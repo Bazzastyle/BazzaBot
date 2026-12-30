@@ -70,7 +70,8 @@ final class TelegramClient
      *
      * When Telegram answers with migrate_to_chat_id, the callback receives (old id, new id) so the caller
      * can update its storage, and call() repeats the request once with the new chat_id. Without a callback
-     * the failed response is returned untouched. callMany()/broadcast() only notify: they do not resend.
+     * the failed response is returned untouched. callMany()/broadcast() only notify: they do not
+     * resend after a migration.
      *
      * @param \Closure|null $listener Called as fn(int|string $oldChatId, int $newChatId); null disables it.
      */
@@ -153,9 +154,7 @@ final class TelegramClient
             $response = TelegramResponse::fromJson($body, $method);
             $this->rateLimiter->onResponse($chatId, $response);
 
-            // A proxy or gateway may answer 502/504 with an HTML body: no error_code, but still a server error.
-            $serverError = $response->isServerError() || ($httpStatus >= 500 && !$response->ok);
-            if ($this->retryServerErrors && $serverError) {
+            if ($this->retryServerErrors && $this->isServerError($response, $httpStatus)) {
                 $this->logger()->warning('Telegram server error', [
                     'method' => $method,
                     'http_status' => $httpStatus,
@@ -290,25 +289,40 @@ final class TelegramClient
      * Each request is paced by the rate limiter before being queued. Failures are
      * returned as failed responses, never thrown.
      *
+     * Requests answered with a 5xx are sent again, only those, up to maxRetries more rounds
+     * (unless retryServerErrors is false), with the same caveat as call(): a gateway timeout can
+     * hide a request that was in fact processed. Network errors and 429 are not retried here.
+     *
      * @param array<string, array{method: string, params?: array<string, mixed>}> $requests Keyed by a logical id.
      * @return array<string, TelegramResponse> Responses keyed by the same ids.
      * @throws \JsonException If a parameter cannot be JSON-encoded.
      */
     public function callMany(array $requests): array
     {
-        $factories = (function () use ($requests) {
-            foreach ($requests as $id => $request) {
-                $method = $request['method'];
-                $params = $request['params'] ?? [];
-                $chatId = $this->extractChatId($params);
-                $isGroup = $this->isGroupChat($chatId);
-                $this->rateLimiter->acquire($chatId, $isGroup);
+        $raw = [];
+        $pending = $requests;
+        $attempt = 0;
+        while ($pending !== []) {
+            $attempt++;
+            $retry = [];
+            foreach ($this->sendBatch($pending) as $id => $entry) {
+                $raw[$id] = $entry;
 
-                yield (string) $id => fn (): array => $this->describe($method, $params);
+                if ($this->retryServerErrors && $attempt <= $this->maxRetries && $this->isServerErrorEntry($entry, $pending[$id]['method'])) {
+                    $this->logger()->warning('Telegram server error (bulk), retrying', [
+                        'method' => $pending[$id]['method'],
+                        'http_status' => $entry['httpCode'],
+                        'attempt' => $attempt,
+                    ]);
+                    $retry[$id] = $pending[$id];
+                }
             }
-        })();
 
-        $raw = $this->transport->sendMany($factories, $this->connectTimeoutSeconds);
+            if ($retry !== []) {
+                usleep(500_000 * $attempt);
+            }
+            $pending = $retry;
+        }
 
         $responses = [];
         foreach ($requests as $id => $request) {
@@ -371,6 +385,60 @@ final class TelegramClient
     }
 
     // -- Internals -------------------------------------------------------------
+
+    /**
+     * Paces and sends one round of bulk requests.
+     *
+     * @param array<string, array{method: string, params?: array<string, mixed>}> $requests Keyed by a logical id.
+     * @return array<string, array{response: string|null, error: string|null, httpCode: int}> Keyed by the same ids.
+     * @throws \JsonException If a parameter cannot be JSON-encoded.
+     */
+    private function sendBatch(array $requests): array
+    {
+        $factories = (function () use ($requests) {
+            foreach ($requests as $id => $request) {
+                $method = $request['method'];
+                $params = $request['params'] ?? [];
+                $chatId = $this->extractChatId($params);
+                $isGroup = $this->isGroupChat($chatId);
+                $this->rateLimiter->acquire($chatId, $isGroup);
+
+                yield (string) $id => fn (): array => $this->describe($method, $params);
+            }
+        })();
+
+        return $this->transport->sendMany($factories, $this->connectTimeoutSeconds);
+    }
+
+    /**
+     * Tells whether a bulk transport result is a 5xx answer.
+     *
+     * @param array{response: string|null, error: string|null, httpCode: int} $entry Transport result.
+     * @param string $method Bot API method that was sent.
+     * @return bool True for a server error (not for network failures, which carry no answer).
+     */
+    private function isServerErrorEntry(array $entry, string $method): bool
+    {
+        if ($entry['error'] !== null || $entry['response'] === null) {
+            return false;
+        }
+
+        return $this->isServerError(TelegramResponse::fromJson($entry['response'], $method), $entry['httpCode']);
+    }
+
+    /**
+     * Tells whether an answer is a server error.
+     *
+     * A proxy or gateway may answer 502/504 with an HTML body: no error_code, but still a server error.
+     *
+     * @param TelegramResponse $response Parsed answer.
+     * @param int $httpStatus HTTP status of the answer.
+     * @return bool True for a 5xx.
+     */
+    private function isServerError(TelegramResponse $response, int $httpStatus): bool
+    {
+        return $response->isServerError() || ($httpStatus >= 500 && !$response->ok);
+    }
 
     /**
      * Performs one blocking request through the transport.

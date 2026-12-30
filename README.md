@@ -1,5 +1,19 @@
 # bazzastyle/bazzabot
 
+[![Tests](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml)
+[![Ultima versione](https://img.shields.io/packagist/v/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot)
+[![Scaricamenti](https://img.shields.io/packagist/dt/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot/stats)
+[![PHP](https://img.shields.io/packagist/dependency-v/bazzastyle/bazzabot/php)](composer.json)
+[![Copertura](https://codecov.io/gh/Bazzastyle/BazzaBot/graph/badge.svg)](https://codecov.io/gh/Bazzastyle/BazzaBot)
+[![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen)](phpstan.neon)
+[![Licenza](https://img.shields.io/github/license/Bazzastyle/BazzaBot)](LICENSE)
+[![Rigenerazione API](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml)
+[![Ultimo commit](https://img.shields.io/github/last-commit/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/commits/master)
+[![Issue aperte](https://img.shields.io/github/issues/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/issues)
+[![Stelle](https://img.shields.io/github/stars/Bazzastyle/BazzaBot?style=flat)](https://github.com/Bazzastyle/BazzaBot/stargazers)
+
+🇮🇹 Italiano · [🇬🇧 English](README.en.md)
+
 Framework PHP OOP puro per costruire bot Telegram con le [Bot API](https://core.telegram.org/bots/api).
 Nessuna dipendenza runtime a parte le estensioni PHP native (`curl`, `json`, `mbstring`, `PDO`) e
 `psr/log` (sole interfacce). Concorrenza tramite `curl_multi` nativo, nessun event loop esterno.
@@ -610,6 +624,9 @@ $telegram->assertSent('sendMessage', ['chat_id' => 7, 'text' => 'Benvenuto'], ti
   le risposte 5xx, comprese quelle di un proxy con corpo HTML. Esaurito il budget restituisce la risposta fallita.
   Disattivabile con `TELEGRAM_RETRY_SERVER_ERRORS=false`. Attenzione: un 502/504 può nascondere un messaggio già
   consegnato, che in quel caso parte due volte.
+  Lo stesso vale per `callMany()` e `broadcast()`: a ogni giro vengono rinviate **solo** le richieste che hanno avuto un
+  5xx (mai quelle riuscite o fallite con un 4xx), con lo stesso budget e la stessa attesa. Errori di rete e 429 in bulk
+  non vengono rinviati: la risposta fallita è restituita per quella richiesta.
 - **Gruppo diventato supergruppo**: Telegram risponde 400 con `parameters.migrate_to_chat_id`. Registra un ascoltatore e
   `call()` ripete la richiesta (una volta) sul nuovo id:
 

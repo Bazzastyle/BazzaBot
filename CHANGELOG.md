@@ -5,6 +5,21 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [3.7.0] - 2026-12-30
+
+### Aggiunto
+- `README.en.md`: traduzione inglese completa del README (con selettore di lingua in cima a entrambi) e badge di stato in
+  testa (CI, Packagist, scaricamenti, PHP, copertura Codecov, PHPStan, licenza, rigenerazione API, ultimo commit, issue,
+  stelle). CHANGELOG e VERSIONING restano solo in italiano.
+- `LICENSE`: il testo della licenza MIT già dichiarata in `composer.json` (mancava il file, quindi GitHub mostrava
+  "licenza non specificata").
+- CI: il job Coverage carica il report su Codecov (segreto `CODECOV_TOKEN`; un upload fallito non rompe la build).
+
+### Modificato
+- `callMany()` e `broadcast()` rinviano le sole richieste che hanno ricevuto un 5xx (stesso budget `maxRetries`, attesa
+  0,5 s × tentativo, disattivabile con `TELEGRAM_RETRY_SERVER_ERRORS=false`), come già faceva `call()`. Errori di rete e 429
+  in bulk restano non rinviati. Con un 502/504 che nasconde un messaggio già consegnato, questo può causare un doppio invio.
+
 ## [3.6.1] - 2026-12-29
 
 ### Interno
@@ -131,7 +146,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...HEAD
+[3.7.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...3.7.0
 [3.6.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...3.6.1
 [3.6.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.5.0...3.6.0
 [3.5.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.4.0...3.5.0

@@ -321,6 +321,67 @@ final class TelegramClientTest extends TestCase
         self::assertNotNull($responses['x']->description);
     }
 
+    public function testCallManyRetriesOnlyTheRequestsThatGotAServerError(): void
+    {
+        self::$server->enqueueError('flaky', 500, 'Internal Server Error');
+        self::$server->enqueueOk('flaky', 'second-time');
+        self::$server->enqueue('gateway', '<html>502 Bad Gateway</html>', 502);
+        self::$server->enqueueOk('gateway', 'after-502');
+        self::$server->enqueueOk('good', 'fine');
+        self::$server->enqueueError('bad', 400, 'Bad Request');
+
+        $responses = $this->client()->callMany([
+            'a' => ['method' => 'flaky'],
+            'b' => ['method' => 'good'],
+            'c' => ['method' => 'gateway'],
+            'd' => ['method' => 'bad'],
+        ]);
+
+        self::assertSame('second-time', $responses['a']->result);
+        self::assertSame('fine', $responses['b']->result);
+        self::assertSame('after-502', $responses['c']->result);
+        self::assertFalse($responses['d']->ok);
+        self::assertCount(2, self::$server->requests('flaky'));
+        self::assertCount(2, self::$server->requests('gateway'));
+        self::assertCount(1, self::$server->requests('good'), 'a successful request is never repeated');
+        self::assertCount(1, self::$server->requests('bad'), 'a 4xx is not retried');
+        self::assertContains('Telegram server error (bulk), retrying', $this->logger->messages('warning'));
+    }
+
+    public function testCallManyGivesUpAfterTheRetryBudgetAndReturnsTheFailure(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            self::$server->enqueueError('down', 503, 'Service Unavailable');
+        }
+
+        $responses = $this->client(maxRetries: 2)->callMany(['x' => ['method' => 'down']]);
+
+        self::assertFalse($responses['x']->ok);
+        self::assertSame(503, $responses['x']->errorCode);
+        self::assertCount(3, self::$server->requests('down'), 'one attempt plus two retries');
+    }
+
+    public function testCallManyDoesNotRetryServerErrorsWhenDisabled(): void
+    {
+        self::$server->enqueueError('flaky', 500, 'Internal Server Error');
+        self::$server->enqueueOk('flaky');
+
+        $responses = $this->client(retryServerErrors: false)->callMany(['x' => ['method' => 'flaky']]);
+
+        self::assertFalse($responses['x']->ok);
+        self::assertCount(1, self::$server->requests('flaky'));
+    }
+
+    public function testBroadcastRetriesServerErrorsToo(): void
+    {
+        self::$server->enqueueError('sendMessage', 500, 'Internal Server Error');
+
+        $results = iterator_to_array($this->client()->broadcast('sendMessage', [11], ['text' => 'news']));
+
+        self::assertTrue($results[11]->ok);
+        self::assertCount(2, self::$server->requests('sendMessage'));
+    }
+
     public function testBroadcastSendsTheSameMessageToEveryChat(): void
     {
         $results = iterator_to_array($this->client()->broadcast('sendMessage', [11, 22, 33], ['text' => 'news']));
@@ -340,6 +401,7 @@ final class TelegramClientTest extends TestCase
         ?string $endpoint = null,
         int $timeoutSeconds = 5,
         int $maxRetries = 2,
+        bool $retryServerErrors = true,
     ): TelegramClient {
         return new TelegramClient(
             self::TOKEN,
@@ -349,6 +411,7 @@ final class TelegramClientTest extends TestCase
             $timeoutSeconds,
             2,
             $maxRetries,
+            retryServerErrors: $retryServerErrors,
         );
     }
 

@@ -81,6 +81,15 @@ jobs:
       - name: Check the coverage threshold
         run: php tools/check-coverage.php build/clover.xml "$COVERAGE_MIN"
 
+      # The upload token is the repository secret CODECOV_TOKEN (Settings > Secrets and variables > Actions);
+      # it is never written in this file. A failed upload (Codecov down, no token) does not fail the build.
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: build/clover.xml
+          fail_ci_if_error: false
+
       - name: Keep the report
         if: always()
         uses: actions/upload-artifact@v4
