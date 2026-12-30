@@ -15,10 +15,11 @@
     "logs": {
         "text": "build/infection.log",
         "summary": "build/infection-summary.log",
-        // Reports the score to the Stryker dashboard (badge in the README). It needs the
+        // Sends the full HTML report to the Stryker dashboard, which also computes the score for the README
+        // badge. "badge" would send the score alone, and Infection accepts only one of the two. It needs the
         // STRYKER_DASHBOARD_API_KEY environment variable, and only reports for this branch.
         "stryker": {
-            "badge": "master"
+            "report": "master"
         }
     },
     "mutators": {

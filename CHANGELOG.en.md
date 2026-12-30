@@ -7,6 +7,12 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.3.6] - 2026-12-30
+
+### Changed
+- Infection sends the full HTML report to the Stryker dashboard (`logs.stryker.report`) instead of the score alone
+  (`badge`): the report page was empty. The two options are mutually exclusive.
+
 ## [4.3.5] - 2026-12-30
 
 ### Added
@@ -273,7 +279,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.5...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...HEAD
+[4.3.6]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.5...4.3.6
 [4.3.5]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...4.3.5
 [4.3.4]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...4.3.4
 [4.3.3]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...4.3.3
