@@ -15,10 +15,10 @@ jobs:
         php: ['8.2', '8.3', '8.4', '8.5']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           # pdo_sqlite makes the SQLite database tests run instead of being skipped.
@@ -39,10 +39,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
           extensions: curl, json, mbstring, pdo, pdo_sqlite
@@ -63,10 +63,10 @@ jobs:
       COVERAGE_MIN: '95'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
           extensions: curl, json, mbstring, pdo, pdo_sqlite
@@ -84,15 +84,26 @@ jobs:
       # The upload token is the repository secret CODECOV_TOKEN (Settings > Secrets and variables > Actions);
       # it is never written in this file. A failed upload (Codecov down, no token) does not fail the build.
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: build/clover.xml
           fail_ci_if_error: false
 
+      # Same report, second destination. The token is the repository secret QLTY_COVERAGE_TOKEN (the workspace
+      # token from qlty.sh > Workspace Settings > Code Coverage); never write it here. skip-errors (the default)
+      # keeps a missing token or a Qlty outage from failing the build. The format is explicit because a PHP
+      # Clover report can be mistaken for Cobertura.
+      - name: Upload coverage to Qlty
+        uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2
+        with:
+          token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
+          files: build/clover.xml
+          format: clover
+
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage-clover
           path: build/clover.xml

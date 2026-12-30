@@ -1,0 +1,57 @@
+name: Mutation testing
+
+# Infection changes the code in small ways and checks that the tests notice (see infection.json5).
+# It re-runs the suite hundreds of times, so it is not part of the pull request checks: it runs every
+# week and on demand, and reports the score to the Stryker dashboard (badge in the README).
+#
+# Secret (Settings > Secrets and variables > Actions):
+#   STRYKER_DASHBOARD_API_KEY  key of the project on dashboard.stryker-mutator.io
+#                              (without it the run still works, it just does not publish the score)
+#
+# Infection needs PHP 8.3+, so it is installed as a tool and not as a Composer dependency (the
+# framework supports PHP 8.2).
+
+on:
+  schedule:
+    - cron: '0 4 * * 1' # every Monday, 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Infection
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, mbstring, pdo, pdo_sqlite
+          coverage: pcov
+          tools: infection
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run Infection
+        env:
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
+        run: infection --threads=max --no-progress --show-mutations=0
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: infection
+          path: build/infection*.log
+          if-no-files-found: ignore

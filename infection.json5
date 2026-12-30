@@ -1,0 +1,31 @@
+{
+    // Mutation testing: Infection changes the code in small ways (flips a condition, drops a call...)
+    // and checks that at least one test fails. A mutant that survives points at code the tests run
+    // but do not really verify. Run it with `composer mutation`; see docs/testing.md.
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"],
+        // Generated code is guarded by the signature check and the hydration snapshots.
+        "excludes": ["Types", "Http/GeneratedMethods.php", "Http/TypeRegistry.php"]
+    },
+    "phpUnit": {
+        "configDir": "."
+    },
+    "testFrameworkOptions": "--testsuite=Unit",
+    "logs": {
+        "text": "build/infection.log",
+        "summary": "build/infection-summary.log",
+        // Reports the score to the Stryker dashboard (badge in the README). It needs the
+        // STRYKER_DASHBOARD_API_KEY environment variable, and only reports for this branch.
+        "stryker": {
+            "badge": "master"
+        }
+    },
+    "mutators": {
+        "@default": true
+    },
+    // Floor, below the first measurement (85%): CI fails if the score drops under it. Raise it as survivors are killed.
+    "minMsi": 80,
+    "minCoveredMsi": 80,
+    "timeout": 20
+}

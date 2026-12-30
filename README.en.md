@@ -1,16 +1,27 @@
-# bazzastyle/bazzabot
+# BazzaBot
 
+[![API](https://img.shields.io/badge/Telegram%20Bot%20API-10.5%09--%20November%2022,%202026-28a8ea.svg?logo=telegram)](https://core.telegram.org/bots/api)
+
+[![Licenza](https://img.shields.io/github/license/Bazzastyle/BazzaBot)](LICENSE)
 [![Tests](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml)
-[![Latest release](https://img.shields.io/packagist/v/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot)
-[![Downloads](https://img.shields.io/packagist/dt/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot/stats)
-[![PHP](https://img.shields.io/packagist/dependency-v/bazzastyle/bazzabot/php)](composer.json)
-[![Coverage](https://codecov.io/gh/Bazzastyle/BazzaBot/graph/badge.svg)](https://codecov.io/gh/Bazzastyle/BazzaBot)
+[![Rigenerazione API](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml)
+[![Ultimo commit](https://img.shields.io/github/last-commit/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/commits/master)
+[![Issue aperte](https://img.shields.io/github/issues/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/issues)
+[![Stelle](https://img.shields.io/github/stars/Bazzastyle/BazzaBot?style=flat)](https://github.com/Bazzastyle/BazzaBot/stargazers)
+[![GitHub Pull Requests](https://img.shields.io/github/issues-pr/bazzastyle/bazzabot)](https://github.com/bazzastyle/bazzabot/pulls)
+
+[![Packagist Downloads](https://img.shields.io/packagist/dm/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot)
+[![Scaricamenti](https://img.shields.io/packagist/dt/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot/stats)
+[![Ultima versione](https://img.shields.io/packagist/v/bazzastyle/bazzabot)](https://packagist.org/packages/bazzastyle/bazzabot)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/bazzastyle/bazzabot.svg?label=composer&logo=composer)](https://packagist.org/packages/bazzastyle/bazzabot)
+[![PHP](https://img.shields.io/packagist/dependency-v/bazzastyle/bazzabot/php?logo=php)](composer.json)
+
+[![Copertura](https://codecov.io/gh/Bazzastyle/BazzaBot/graph/badge.svg)](https://codecov.io/gh/Bazzastyle/BazzaBot)
+[![Maintainability](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot/maintainability.svg)](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot)
+[![Code Coverage](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot/coverage.svg)](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen)](phpstan.neon)
-[![License](https://img.shields.io/github/license/Bazzastyle/BazzaBot)](LICENSE)
-[![API regeneration](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml)
-[![Last commit](https://img.shields.io/github/last-commit/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/commits/master)
-[![Open issues](https://img.shields.io/github/issues/Bazzastyle/BazzaBot)](https://github.com/Bazzastyle/BazzaBot/issues)
-[![Stars](https://img.shields.io/github/stars/Bazzastyle/BazzaBot?style=flat)](https://github.com/Bazzastyle/BazzaBot/stargazers)
+[![Plumb score](https://plumbphp.dev/badges/bazzastyle/bazzabot/composite.svg)](https://plumbphp.dev/bazzastyle/bazzabot)
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FBazzastyle%2FBazzaBot%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/Bazzastyle/BazzaBot/master)
 
 [🇮🇹 Italiano](README.md) · 🇬🇧 English
 

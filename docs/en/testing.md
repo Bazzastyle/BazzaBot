@@ -76,6 +76,24 @@ composer check-coverage   # fails if line coverage is below the threshold
 - `NamedArgumentsHygieneTest` fails if a positional call to a generated method appears in `src/`, `examples/`, `tools/` or in the README examples
   (the signature follows the Telegram schema and its order can change).
 
+## Mutation testing (Infection)
+
+Coverage says which lines the tests execute, not whether they verify them. Infection changes the code in small ways
+(flips a condition, drops a call) and checks that at least one test fails: a surviving mutant points at code that is
+run but not really verified.
+
+```bash
+# Infection needs PHP 8.3+ (the framework supports 8.2): use it as a tool, not as a Composer dependency
+XDEBUG_MODE=coverage infection --threads=4        # ≈ 20 minutes; configuration in infection.json5
+```
+
+- First measured score: **MSI ≈ 85%** over 1869 mutants (src/, generated files excluded). The survivors are
+  concentrated in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` and `Webhook/FailureTracker`; some are
+  harmless (time limits, error messages).
+- It does not run on pull requests (too slow): the `mutation.yml` workflow runs every Monday and on demand, fails
+  below the threshold in `infection.json5` (80%) and publishes the score to the Stryker dashboard, which feeds the
+  README badge. It needs the `STRYKER_DASHBOARD_API_KEY` secret.
+
 ## Fixtures and snapshots of the result shape
 
 `tests/Fixtures/telegram/` holds Telegram responses and updates in their real shape (`updates/<name>.json` for updates,

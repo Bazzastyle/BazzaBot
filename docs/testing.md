@@ -76,6 +76,24 @@ composer check-coverage   # fallisce se la copertura delle righe è sotto la sog
 - `NamedArgumentsHygieneTest` fallisce se in `src/`, `examples/`, `tools/` o negli esempi del README compare una
   chiamata posizionale a un metodo generato (la firma segue lo schema Telegram e può cambiare ordine).
 
+## Mutation testing (Infection)
+
+La copertura dice quali righe i test eseguono, non se le verificano. Infection modifica il codice in piccoli modi
+(inverte una condizione, toglie una chiamata) e controlla che almeno un test fallisca: un mutante che sopravvive
+indica codice eseguito ma non verificato davvero.
+
+```bash
+# Infection richiede PHP 8.3+ (il framework supporta 8.2): si usa come tool, non come dipendenza Composer
+XDEBUG_MODE=coverage infection --threads=4        # ≈ 20 minuti; configurazione in infection.json5
+```
+
+- Primo punteggio misurato: **MSI ≈ 85%** su 1869 mutanti (src/, esclusi i file generati). I sopravvissuti sono
+  concentrati in `Webhook/UpdateDeduplicator`, `RateLimit/FileRateLimiter` e `Webhook/FailureTracker`; in parte sono
+  innocui (limiti di tempo, messaggi di errore).
+- Non gira sulle pull request (troppo lento): il workflow `mutation.yml` parte ogni lunedì e a richiesta, rifiuta
+  punteggi sotto la soglia di `infection.json5` (80%) e pubblica il punteggio sulla dashboard di Stryker, che
+  alimenta il badge del README. Serve il secret `STRYKER_DASHBOARD_API_KEY`.
+
 ## Fixture e snapshot della forma dei risultati
 
 `tests/Fixtures/telegram/` contiene risposte e update di Telegram nella forma reale (`updates/<nome>.json` per gli

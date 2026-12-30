@@ -7,6 +7,21 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.3] - 2026-12-30
+
+### Modificato
+- Le azioni GitHub dei workflow sono bloccate su un commit SHA (con il tag in commento) invece che su un tag mobile.
+  `.github/dependabot.yml` le tiene aggiornate insieme ai vincoli Composer, con 7 giorni di attesa su ogni nuova release.
+- L'archivio di distribuzione (`composer require`) non contiene più test, strumenti e configurazione CI (`.gitattributes`).
+
+### Aggiunto
+- `SECURITY.md`: versioni supportate, come segnalare una vulnerabilità in privato e ambito (italiano e inglese).
+- Mutation testing con Infection (`infection.json5`, workflow `mutation.yml` settimanale e a richiesta): primo punteggio
+  MSI ≈ 85%, soglia minima 80%, punteggio pubblicato sulla dashboard di Stryker (secret `STRYKER_DASHBOARD_API_KEY`).
+  Infection richiede PHP 8.3+, quindi è usato come tool e non come dipendenza Composer.
+- Il job Coverage carica lo stesso report Clover anche su Qlty (`qltysh/qlty-action/coverage`, secret
+  `QLTY_COVERAGE_TOKEN`), oltre che su Codecov. Un token mancante o un'interruzione di Qlty non fanno fallire la build.
+
 ## [4.3.2] - 2026-12-30
 
 ### Aggiunto
@@ -242,7 +257,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...HEAD
+[4.3.3]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...4.3.3
 [4.3.2]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...4.3.2
 [4.3.1]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...4.3.1
 [4.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...4.3.0
