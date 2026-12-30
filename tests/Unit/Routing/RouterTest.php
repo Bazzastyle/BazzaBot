@@ -176,6 +176,55 @@ final class RouterTest extends TestCase
         self::assertSame(['first', 'second', 'handler:mario'], $order);
     }
 
+
+    public function testACommandIsRegisteredCaseInsensitivelyAndWithoutItsPrefix(): void
+    {
+        $router = new Router();
+        $calls = 0;
+        $router->command('/BAN', function () use (&$calls): void {
+            $calls++;
+        });
+
+        $router->dispatch($this->makeContext($this->textUpdate('/ban x')));
+        $router->dispatch($this->makeContext($this->textUpdate('/Ban x')));
+
+        self::assertSame(2, $calls);
+    }
+
+    public function testAnExactCallbackHandlerStopsTheSearchBeforeThePatterns(): void
+    {
+        $router = new Router();
+        $ran = [];
+        $router->callback('menu:main', function () use (&$ran): void {
+            $ran[] = 'exact';
+        });
+        $router->callbackPattern('menu:*', function () use (&$ran): void {
+            $ran[] = 'pattern';
+        });
+        $router->fallback(function () use (&$ran): void {
+            $ran[] = 'fallback';
+        });
+
+        $router->dispatch($this->makeContext($this->callbackUpdate()));
+
+        self::assertSame(['exact'], $ran);
+    }
+
+    public function testAMatchingPatternStopsTheSearchBeforeTheFallback(): void
+    {
+        $router = new Router();
+        $ran = [];
+        $router->callbackPattern('menu:*', function () use (&$ran): void {
+            $ran[] = 'pattern';
+        });
+        $router->fallback(function () use (&$ran): void {
+            $ran[] = 'fallback';
+        });
+
+        $router->dispatch($this->makeContext($this->callbackUpdate()));
+
+        self::assertSame(['pattern'], $ran);
+    }
     private function messageUpdate(): Update
     {
         return Update::fromJson((string) file_get_contents(__DIR__ . '/../../Fixtures/update-message.json'));

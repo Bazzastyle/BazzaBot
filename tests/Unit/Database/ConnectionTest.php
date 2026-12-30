@@ -122,6 +122,37 @@ final class ConnectionTest extends TestCase
         new Connection('sqlite', ['path' => '/nonexistent-dir/x/db.sqlite']);
     }
 
+    public function testEachBindingTypeReachesTheDriverWithItsOwnType(): void
+    {
+        $c = new Connection('sqlite', ['path' => ':memory:']);
+
+        $row = $c->query(
+            'SELECT typeof(:s) AS s, typeof(:i) AS i, typeof(:b) AS b, typeof(:n) AS n, typeof(:o) AS o',
+            [['s', 'x', 'str'], ['i', 7, 'int'], ['b', true, 'bool'], ['n', null, 'null'], ['o', 5, 'unknown']],
+        )[0];
+
+        self::assertSame(['s' => 'text', 'i' => 'integer', 'b' => 'integer', 'n' => 'null', 'o' => 'text'], $row, 'unknown types are bound as strings');
+    }
+
+    public function testAnUnknownDriverIsReportedAsUnavailableBeforeAnyConnectionAttempt(): void
+    {
+        $this->expectException(ConfigException::class);
+        $this->expectExceptionMessage('PDO driver "oracle" is not available');
+
+        new Connection('oracle', []);
+    }
+
+    public function testAConnectionFailureHasNoErrorCodeOfItsOwn(): void
+    {
+        try {
+            new Connection('sqlite', ['path' => '/nonexistent-dir/x/db.sqlite']);
+            self::fail('DatabaseException expected');
+        } catch (DatabaseException $e) {
+            self::assertSame(0, $e->getCode());
+            self::assertInstanceOf(\PDOException::class, $e->getPrevious());
+        }
+    }
+
     /**
      * @param array<string, mixed> $params
      */

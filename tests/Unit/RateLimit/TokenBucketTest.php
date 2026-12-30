@@ -46,6 +46,27 @@ final class TokenBucketTest extends TestCase
         self::assertGreaterThan(0.0, $bucket->waitTime());
     }
 
+    public function testWaitTimeCountsTheTokensStillMissing(): void
+    {
+        $bucket = new TokenBucket(4.0, 1.0);
+        $bucket->tryConsume(3.5); // 0.5 left
+
+        $wait = $bucket->waitTime(1.0);
+
+        self::assertGreaterThan(0.4, $wait);
+        self::assertLessThanOrEqual(0.5, $wait, 'half a token is missing at one token per second');
+    }
+
+    public function testWaitTimeCountsWhatRefilledInTheMeantime(): void
+    {
+        $bucket = new TokenBucket(1.0, 20.0);
+        $bucket->tryConsume();
+
+        usleep(150_000); // 3 tokens' worth at 20 per second, capped at the capacity of 1
+
+        self::assertSame(0.0, $bucket->waitTime());
+    }
+
     public function testWaitAndConsumeBlocksUntilRefilled(): void
     {
         $bucket = new TokenBucket(1.0, 50.0);

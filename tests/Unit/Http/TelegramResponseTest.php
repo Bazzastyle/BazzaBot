@@ -98,4 +98,32 @@ final class TelegramResponseTest extends TestCase
         $this->expectException(HydrationException::class);
         TelegramResponse::fromJson('{"ok":true,"result":{"id":1}}')->resultListAs(User::class);
     }
+
+    public function testAFailureWithoutCodeOrDescriptionIsReportedAsZeroAndUnknown(): void
+    {
+        $response = TelegramResponse::fromJson('{"ok":false}');
+
+        try {
+            $response->throwIfError('sendMessage');
+            self::fail('TelegramApiException expected');
+        } catch (TelegramApiException $e) {
+            self::assertSame('Telegram API error on "sendMessage": [0] unknown error', $e->getMessage());
+            self::assertSame(0, $e->getCode());
+        }
+
+        try {
+            $response->resultAs(Message::class);
+            self::fail('HydrationException expected');
+        } catch (HydrationException $e) {
+            self::assertSame('Cannot read the result of a failed response: [0] unknown error', $e->getMessage());
+        }
+    }
+
+    public function testTheMethodNameIsOptionalWhenThrowing(): void
+    {
+        $this->expectException(TelegramApiException::class);
+        $this->expectExceptionMessage('Telegram API error on "": [400] Bad Request');
+
+        TelegramResponse::fromJson('{"ok":false,"error_code":400,"description":"Bad Request"}')->throwIfError();
+    }
 }

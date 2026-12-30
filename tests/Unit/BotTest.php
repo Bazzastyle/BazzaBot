@@ -170,6 +170,17 @@ final class BotTest extends TestCase
         self::assertSame([500, 500, 500, 200, 200], $statuses);
     }
 
+    public function testZeroWebhookMaxRetriesAcknowledgesTheFirstFailure(): void
+    {
+        $dir = $this->workDir();
+        $bot = Bot::fromEnvFile($this->writeEnv(['APP_LOG_PATH' => $dir . '/bot.log', 'WEBHOOK_MAX_RETRIES' => '0']));
+        $bot->router->command('boom', static function (Context $c): void {
+            throw new \RuntimeException('boom');
+        });
+
+        self::assertSame(200, $bot->handleWebhook($this->updateBody(14)), 'zero is "never ask for a retry", not "disabled"');
+    }
+
     public function testNegativeWebhookMaxRetriesKeepsTheLegacyBehaviour(): void
     {
         $dir = $this->workDir();

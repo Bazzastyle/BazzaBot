@@ -7,6 +7,17 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.7] - 2026-12-30
+
+### Aggiunto
+- 42 test mirati ai mutanti sopravvissuti nel resto del codice: log e contesto del `WebhookHandler` (nuovo
+  `WebhookHandlerLoggingTest`), `FakeTransport` (nuovo `FakeTransportTest`) e messaggi di `FakeTelegram`, tipi di
+  binding e codici di errore di `Connection`, `ObjectHydrator`, `FileLogger`, `TokenBucket`, `TelegramRateLimiter`,
+  `Env`, `AdminList`, `Router`, `Update`, `TelegramResponse` e `Bot`: MSI ≈ 88% → ≈ 92%.
+
+### Modificato
+- Soglia minima di Infection alzata da 85% a 90% (`infection.json5`).
+
 ## [4.3.6] - 2026-12-30
 
 ### Modificato
@@ -280,7 +291,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.7...HEAD
+[4.3.7]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...4.3.7
 [4.3.6]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.5...4.3.6
 [4.3.5]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...4.3.5
 [4.3.4]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...4.3.4

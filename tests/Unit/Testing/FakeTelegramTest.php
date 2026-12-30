@@ -191,4 +191,77 @@ final class FakeTelegramTest extends TestCase
             'message' => ['message_id' => 1, 'date' => 1, 'chat' => ['id' => 7, 'type' => 'private'], 'text' => $text],
         ];
     }
+
+    public function testAFailedAssertionSaysWhatWasExpectedAndWhatWasSent(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->client->sendMessage(chat_id: 1, text: 'hello');
+
+        try {
+            $telegram->assertSent('sendMessage', ['text' => 'hello'], times: 2);
+            self::fail('should have thrown');
+        } catch (ExpectationFailedException $e) {
+            self::assertStringContainsString('Expected sendMessage() to be sent 2 time(s) with {"text":"hello"}, but it was sent 1 time(s).', $e->getMessage());
+            self::assertStringContainsString('Sent: sendMessage(', $e->getMessage());
+        }
+
+        try {
+            $telegram->assertSent('sendMessage', ['text' => 'bye']);
+            self::fail('should have thrown');
+        } catch (ExpectationFailedException $e) {
+            self::assertStringContainsString('to be sent with {"text":"bye"}, but it was not sent.', $e->getMessage());
+        }
+
+        try {
+            FakeTelegram::create()->assertSent('getMe');
+            self::fail('should have thrown');
+        } catch (ExpectationFailedException $e) {
+            self::assertStringContainsString('Sent: nothing', $e->getMessage());
+        }
+    }
+
+    public function testAssertNothingSentListsWhatWasSent(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->client->getMe();
+
+        try {
+            $telegram->assertNothingSent();
+            self::fail('should have thrown');
+        } catch (ExpectationFailedException $e) {
+            self::assertStringContainsString('Expected nothing to be sent, but: getMe(', $e->getMessage());
+        }
+    }
+
+    public function testRepliesDefaultToTrueAndFailuresKeepTheirCodeAndDescription(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->reply('deleteMessage');
+        $telegram->fail('sendMessage', 403, 'Forbidden: bot was blocked by the user');
+
+        self::assertTrue($telegram->client->deleteMessage(chat_id: 1, message_id: 2)->result);
+
+        $failed = $telegram->client->sendMessage(chat_id: 1, text: 'x');
+        self::assertSame(403, $failed->errorCode);
+        self::assertSame('Forbidden: bot was blocked by the user', $failed->description);
+    }
+
+    public function testByDefaultAFailingCallIsNotRetried(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->failNetwork('getMe');
+
+        self::assertFalse($telegram->client->getMe()->ok);
+        self::assertCount(1, $telegram->requests('getMe'));
+    }
+
+    public function testTheLoggerGivenToContextReachesTheHandler(): void
+    {
+        $logger = new \Bazzastyle\BazzaBot\Tests\Support\RecordingLogger();
+
+        $context = FakeTelegram::create()->context(['update_id' => 1], $logger);
+        $context->logger->info('from the handler');
+
+        self::assertSame(['from the handler'], $logger->messages('info'));
+    }
 }

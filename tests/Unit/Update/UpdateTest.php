@@ -140,6 +140,29 @@ final class UpdateTest extends TestCase
         self::assertNull($update->getChat());
     }
 
+    public function testACommandMustStartTheText(): void
+    {
+        self::assertNull($this->textUpdate('please run /start now')->getCommand());
+        self::assertNull($this->textUpdate('please run /start now')->getCommandArgs());
+        self::assertSame('start', $this->textUpdate('/start now')->getCommand());
+        self::assertSame('start', $this->textUpdate('/start@MyBot now')->getCommand());
+    }
+
+    public function testCommandArgumentsSkipEveryLeadingSpaceButKeepTheRest(): void
+    {
+        self::assertSame('two  words', $this->textUpdate('/ban    two  words')->getCommandArgs());
+        self::assertNull($this->textUpdate('/ban')->getCommandArgs());
+        self::assertNull($this->textUpdate('two words but no command')->getCommandArgs());
+    }
+
+    private function textUpdate(string $text): Update
+    {
+        return Update::fromJson((string) json_encode([
+            'update_id' => 1,
+            'message' => ['message_id' => 1, 'date' => 1, 'chat' => ['id' => 1, 'type' => 'private'], 'text' => $text],
+        ]));
+    }
+
     private function fixture(string $name): string
     {
         return (string) file_get_contents(__DIR__ . '/../../Fixtures/' . $name);

@@ -43,6 +43,17 @@ final class FileLoggerRotationTest extends TestCase
         self::assertSame($this->directory . '/bot-2026-12-29.log', $logger->currentFilePath());
     }
 
+    public function testPlaceholdersAreReplacedWithTheContextValues(): void
+    {
+        $logger = $this->logger(7);
+
+        $logger->info('Hello {name}, update #{id} is {ok}', ['name' => 'Mario', 'id' => 42, 'ok' => true]);
+
+        $line = (string) file_get_contents($this->directory . '/bot-2026-12-29.log');
+        self::assertStringContainsString('bot.INFO: Hello Mario, update #42 is 1', $line);
+        self::assertStringNotContainsString('{name}', $line);
+    }
+
     public function testTheNextDayStartsANewFile(): void
     {
         $logger = $this->logger(7);

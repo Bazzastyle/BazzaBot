@@ -72,4 +72,14 @@ final class AdminListTest extends TestCase
 
         unlink($path);
     }
+
+    public function testAnIdOfZeroIsNeverMatchedByNonNumericInput(): void
+    {
+        $admins = new AdminList([0, 5]);
+
+        self::assertFalse($admins->isAdmin('abc'), '"abc" must not be read as user 0');
+        self::assertFalse($admins->isAdmin(null));
+        self::assertFalse($admins->isAdmin(''));
+        self::assertTrue($admins->isAdmin('5'));
+    }
 }

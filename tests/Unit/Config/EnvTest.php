@@ -76,4 +76,44 @@ final class EnvTest extends TestCase
 
         return $path;
     }
+
+    public function testMissingFileIsReportedWithItsPath(): void
+    {
+        $this->expectException(\Bazzastyle\BazzaBot\Exception\ConfigException::class);
+        $this->expectExceptionMessage('Env file not found or not readable: /nonexistent/path/.env');
+
+        Env::load('/nonexistent/path/.env');
+    }
+
+    public function testACommentThatContainsAnAssignmentIsNotAVariable(): void
+    {
+        $path = $this->writeTempEnv("# OLD_KEY=old\n  # INDENTED=x\nNEW_KEY=new\n");
+
+        self::assertSame(['NEW_KEY' => 'new'], Env::load($path));
+        unlink($path);
+    }
+
+    public function testTheSpacesBeforeAnInlineCommentAreNotPartOfTheValue(): void
+    {
+        $path = $this->writeTempEnv("KEY=value     # why\n");
+
+        self::assertSame(['KEY' => 'value'], Env::load($path));
+        unlink($path);
+    }
+
+    public function testAVariableAlreadyInTheEnvArrayIsLeftAloneAndTheNextOnesAreStillExported(): void
+    {
+        $existing = 'BZB_ENV_ARR_' . bin2hex(random_bytes(3));
+        $fresh = 'BZB_ENV_NEW_' . bin2hex(random_bytes(3));
+        $_ENV[$existing] = 'kept'; // defined only in $_ENV, not through getenv()
+
+        Env::putIntoEnvironment([$existing => 'replaced', $fresh => 'added']);
+
+        self::assertSame('kept', $_ENV[$existing]);
+        self::assertSame('added', $_ENV[$fresh]);
+        self::assertSame('added', getenv($fresh));
+
+        putenv($fresh);
+        unset($_ENV[$existing], $_ENV[$fresh]);
+    }
 }

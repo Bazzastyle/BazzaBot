@@ -142,6 +142,26 @@ final class ObjectHydratorTest extends TestCase
         ObjectHydrator::hydrate(User::class, (object) ['id' => 'not-a-number', 'is_bot' => false, 'first_name' => 'X']);
     }
 
+    public function testAWrongFieldTypeIsReportedWithTheShortClassNameAndNoCode(): void
+    {
+        try {
+            ObjectHydrator::hydrate(User::class, (object) ['id' => 'not-a-number', 'is_bot' => false, 'first_name' => 'X']);
+            self::fail('HydrationException expected');
+        } catch (HydrationException $e) {
+            self::assertStringStartsWith('User: ', $e->getMessage());
+            self::assertSame(0, $e->getCode());
+            self::assertInstanceOf(\TypeError::class, $e->getPrevious());
+        }
+    }
+
+    public function testALooseListIsReindexedWhenItIsHydrated(): void
+    {
+        $users = ObjectHydrator::hydrateAs(['Array<User>'], ['a' => $this->decode('{"id":1,"is_bot":false,"first_name":"A"}'), 'b' => $this->decode('{"id":2,"is_bot":false,"first_name":"B"}')]);
+
+        self::assertIsArray($users);
+        self::assertSame([0, 1], array_keys($users));
+    }
+
     public function testAcceptsAnAssociativeArray(): void
     {
         $chat = ObjectHydrator::hydrate(Chat::class, ['id' => 3, 'type' => 'private']);

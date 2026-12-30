@@ -67,4 +67,15 @@ final class TelegramRateLimiterTest extends TestCase
         $limiter->acquire(7, false);
         self::assertLessThan(0.8, microtime(true) - $start, 'penalty is cleared after being waited out');
     }
+
+    public function testA429WithoutRetryAfterPenalisesTheChatForAboutASecond(): void
+    {
+        $limiter = new TelegramRateLimiter();
+        $limiter->onResponse(5, TelegramResponse::fromJson('{"ok":false,"error_code":429,"description":"Too Many Requests"}'));
+
+        $until = (new \ReflectionProperty($limiter, 'penaltyUntil'))->getValue($limiter)[5];
+
+        self::assertGreaterThan(microtime(true) + 0.5, $until);
+        self::assertLessThanOrEqual(microtime(true) + 1.0, $until);
+    }
 }
