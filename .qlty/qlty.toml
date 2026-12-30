@@ -1,0 +1,18 @@
+config_version = "0"
+
+# Code generated from the Telegram schema (tools/generate-api.php): 425 near-identical type classes,
+# the generated methods and the type registry. They are guarded by the signature check and the hydration
+# snapshots, and would drown the duplication and complexity numbers of the hand-written code.
+exclude_patterns = [
+  "src/Types/**",
+  "src/Http/GeneratedMethods.php",
+  "src/Http/TypeRegistry.php",
+  "tests/Fixtures/**",
+  "docs/**",
+  "vendor/**",
+]
+
+# Test code is analysed as tests (looser rules), not as production code.
+test_patterns = [
+  "tests/**",
+]

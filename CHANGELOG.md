@@ -7,6 +7,13 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.4] - 2026-12-30
+
+### Modificato
+- `.qlty/qlty.toml`: Qlty non analizza più il codice generato (`src/Types`, `GeneratedMethods.php`, `TypeRegistry.php`),
+  le fixture e la documentazione, e tratta `tests/` come codice di test; il voto di manutenibilità riguarda così
+  solo il codice scritto a mano. Il file è escluso dall'archivio di distribuzione.
+
 ## [4.3.3] - 2026-12-30
 
 ### Modificato
@@ -257,7 +264,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...HEAD
+[4.3.4]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.3...4.3.4
 [4.3.3]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...4.3.3
 [4.3.2]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...4.3.2
 [4.3.1]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...4.3.1

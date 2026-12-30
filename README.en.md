@@ -20,8 +20,13 @@
 [![Maintainability](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot/maintainability.svg)](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot)
 [![Code Coverage](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot/coverage.svg)](https://qlty.sh/gh/Bazzastyle/projects/BazzaBot)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%208-brightgreen)](phpstan.neon)
-[![Plumb score](https://plumbphp.dev/badges/bazzastyle/bazzabot/composite.svg)](https://plumbphp.dev/bazzastyle/bazzabot)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FBazzastyle%2FBazzaBot%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/Bazzastyle/BazzaBot/master)
+
+[![Plumb score](https://plumbphp.dev/badges/bazzastyle/bazzabot/composite.svg)](https://plumbphp.dev/packages/bazzastyle/bazzabot)
+[![Plumb security score](https://plumbphp.dev/badges/bazzastyle/bazzabot/security.svg)](https://plumbphp.dev/packages/bazzastyle/bazzabot)
+[![Plumb maintenance score](https://plumbphp.dev/badges/bazzastyle/bazzabot/maintenance.svg)](https://plumbphp.dev/packages/bazzastyle/bazzabot)
+[![Plumb ecosystem score](https://plumbphp.dev/badges/bazzastyle/bazzabot/ecosystem.svg)](https://plumbphp.dev/packages/bazzastyle/bazzabot)
+[![Scanned by Plumb](https://plumbphp.dev/badges/bazzastyle/bazzabot/scanned.svg)](https://plumbphp.dev/packages/bazzastyle/bazzabot)
 
 [🇮🇹 Italiano](README.md) · 🇬🇧 English
 
