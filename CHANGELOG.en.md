@@ -7,6 +7,12 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [3.7.2] - 2026-12-30
+
+### Changed
+- `.env.example` moved from the root to `examples/.env.example`, with fuller comments. The variables are the same:
+  no change in behaviour. README and VERSIONING point to the new path.
+
 ## [3.7.1] - 2026-12-30
 
 ### Added
@@ -161,7 +167,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...HEAD
+[3.7.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...3.7.2
 [3.7.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...3.7.1
 [3.7.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.1...3.7.0
 [3.6.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.6.0...3.6.1

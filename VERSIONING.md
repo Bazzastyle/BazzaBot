@@ -11,7 +11,7 @@ Coperta dalla politica:
 
 - le classi e i metodi pubblici di `Bot`, `TelegramClient`, `TelegramResponse`, `Router`, `Context`, `Update`,
   `UpdateType`, `Config`, il database, i rate limiter, i logger, le eccezioni e `InputFile`;
-- le variabili d'ambiente documentate in `.env.example`;
+- le variabili d'ambiente documentate in `examples/.env.example`;
 - le classi in `src/Types/` e i metodi generati, **chiamati con argomenti con nome** (vedi sotto).
 
 Non coperta: tutto ciò che è `private`, i file in `tools/` e `tests/`, il formato dei file di stato

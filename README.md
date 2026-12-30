@@ -94,7 +94,7 @@ $bot->router->command('start', function (Context $context): void {
 // Long polling: $bot->runPolling();
 ```
 
-Vedi `examples/` per un bot completo (bootstrap, entrypoint webhook e polling) e `.env.example`
+Vedi `examples/` per un bot completo (bootstrap, entrypoint webhook e polling) e `examples/.env.example`
 per tutte le variabili di configurazione supportate.
 
 ### Comandi e prefissi personalizzati

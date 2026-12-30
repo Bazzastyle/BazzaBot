@@ -11,7 +11,7 @@ Covered by the policy:
 
 - the public classes and methods of `Bot`, `TelegramClient`, `TelegramResponse`, `Router`, `Context`, `Update`,
   `UpdateType`, `Config`, the database, the rate limiters, the loggers, the exceptions and `InputFile`;
-- the environment variables documented in `.env.example`;
+- the environment variables documented in `examples/.env.example`;
 - the classes in `src/Types/` and the generated methods, **called with named arguments** (see below).
 
 Not covered: everything that is `private`, the files in `tools/` and `tests/`, the format of the state files
