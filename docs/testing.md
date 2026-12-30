@@ -51,6 +51,9 @@ composer install
 composer test
 ```
 
+`DocsParityTest` tiene allineate la documentazione italiana e quella inglese: se aggiungi una sezione, una tabella, una
+voce di elenco, un blocco di codice o un link in una lingua sola, fallisce. Non giudica la traduzione, controlla la struttura.
+
 I test che richiedono un driver PDO non disponibile vengono saltati automaticamente
 (`markTestSkipped`); il test "driver non disponibile" viene invece saltato quando il driver è
 presente (verifica il path opposto).

@@ -7,6 +7,13 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.1] - 2026-12-30
+
+### Aggiunto
+- `DocsParityTest`: confronta la documentazione italiana e inglese (README, CHANGELOG, VERSIONING e `docs/`) e fallisce se
+  una sezione, una tabella, una voce di elenco, un blocco di codice o un link esiste in una sola lingua; per il codice
+  ignora commenti e stringhe. Nessun cambio al codice del framework.
+
 ## [4.3.0] - 2026-12-30
 
 ### Aggiunto
@@ -224,7 +231,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...HEAD
+[4.3.1]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...4.3.1
 [4.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...4.3.0
 [4.2.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...4.2.0
 [4.1.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...4.1.0
