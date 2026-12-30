@@ -1,0 +1,17 @@
+{
+    "@": "Update",
+    "update_id": 100000056,
+    "chosen_inline_result": {
+        "@": "ChosenInlineResult",
+        "result_id": "capture-1",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "query": "qualcosa"
+    }
+}

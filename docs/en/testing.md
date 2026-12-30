@@ -89,8 +89,28 @@ the version, write the CHANGELOG entry, then regenerate with:
 php tools/snapshot-hydration.php
 ```
 
-To add a case, put the JSON in `updates/` or `responses/` and run the same command. If you start from a real payload,
-first replace ids, names, usernames and texts with invented values: the repository must never hold real people's data.
+To add a case, put the JSON in `updates/` or `responses/` and run the same command. The repository must never
+hold real people's data.
+
+### Real updates (`real_*.json`)
+
+The `updates/real_*.json` files are updates recorded from a **test** bot and anonymised; they hold what Telegram really
+sends, deprecated fields included. `RealPayloadsTest` fails when Telegram sends a field the types do not model and that
+is not one of the known deprecated ones (replaced by a modern field, for example `forward_from` by `forward_origin`).
+To add more:
+
+```bash
+# 1. messages a person can act on (reply, button, poll) in the test chat
+TELEGRAM_TEST_TOKEN=... TELEGRAM_TEST_CHAT_ID=... php tools/capture-updates.php prepare
+# 2. record updates for 5 minutes while you act in the chat; the folder must be OUTSIDE the repository
+TELEGRAM_TEST_TOKEN=... php tools/capture-updates.php record /tmp/raw 300
+# 3. replaces ids, names, usernames, file ids and links; fails if an original value is left
+php tools/capture-updates.php sanitize /tmp/raw /tmp/clean
+```
+
+Read the files in `/tmp/clean`, copy the ones you need to `tests/Fixtures/telegram/updates/real_<type>_<variant>.json`
+and run `php tools/snapshot-hydration.php`. The text of forwarded messages is masked, because it belongs to somebody
+else; what was written in the test chat stays. Use a throw-away bot with no webhook only, never a production token.
 
 ## Tests against the real API (Live suite)
 

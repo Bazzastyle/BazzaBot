@@ -1,0 +1,30 @@
+{
+    "@": "Update",
+    "update_id": 100000022,
+    "message": {
+        "@": "Message",
+        "message_id": 34,
+        "date": 1798636792,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "forward_origin": {
+            "@": "MessageOriginHiddenUser",
+            "type": "hidden_user",
+            "date": 1798591920,
+            "sender_user_name": "Ｄ❹ʳ𝐊𝒹є𝔳"
+        },
+        "text": "xx xx"
+    }
+}

@@ -7,6 +7,14 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.0] - 2026-12-30
+
+### Aggiunto
+- 38 update reali (`tests/Fixtures/telegram/updates/real_*.json`) registrati da un bot di test e anonimizzati, con i
+  relativi snapshot, e `RealPayloadsTest`, che fallisce se Telegram manda un campo non modellato dai tipi (salvo i
+  deprecati già noti). Strumento `tools/capture-updates.php` (`prepare`, `record`, `sanitize`) e `UpdateSanitizer`, che
+  rimappa identità e identificatori e maschera il testo inoltrato. Nessun cambio al codice del framework.
+
 ## [4.2.0] - 2026-12-30
 
 ### Modificato
@@ -216,7 +224,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...HEAD
+[4.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...4.3.0
 [4.2.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...4.2.0
 [4.1.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...4.0.0

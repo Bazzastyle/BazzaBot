@@ -1,0 +1,39 @@
+{
+    "@": "Update",
+    "update_id": 100000035,
+    "chat_join_request": {
+        "@": "ChatJoinRequest",
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000007,
+            "is_bot": false,
+            "first_name": "First_name5",
+            "username": "user_3",
+            "language_code": "it"
+        },
+        "user_chat_id": 1000000007,
+        "date": 1798636980,
+        "invite_link": {
+            "@": "ChatInviteLink",
+            "invite_link": "https://t.me/+308424756da712bc",
+            "creator": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "First_name1",
+                "username": "user_1",
+                "language_code": "it"
+            },
+            "creates_join_request": true,
+            "is_primary": false,
+            "is_revoked": false,
+            "pending_join_request_count": 1
+        }
+    }
+}

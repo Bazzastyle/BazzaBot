@@ -1,0 +1,26 @@
+{
+    "update_id": 100000016,
+    "message": {
+        "message_id": 28,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636641,
+        "document": {
+            "file_name": "OP Capitolo 1201.pdf",
+            "mime_type": "application/pdf",
+            "file_id": "File_id8",
+            "file_unique_id": "File_unique_id8",
+            "file_size": 16468853
+        }
+    }
+}

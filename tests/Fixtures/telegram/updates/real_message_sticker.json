@@ -1,0 +1,45 @@
+{
+    "update_id": 100000017,
+    "message": {
+        "message_id": 29,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636647,
+        "sticker": {
+            "width": 512,
+            "height": 512,
+            "emoji": "🤔",
+            "set_name": "NewDomics",
+            "is_animated": false,
+            "is_video": false,
+            "type": "regular",
+            "thumbnail": {
+                "file_id": "File_id9",
+                "file_unique_id": "File_unique_id9",
+                "file_size": 3090,
+                "width": 128,
+                "height": 128
+            },
+            "thumb": {
+                "file_id": "File_id9",
+                "file_unique_id": "File_unique_id9",
+                "file_size": 3090,
+                "width": 128,
+                "height": 128
+            },
+            "file_id": "File_id10",
+            "file_unique_id": "File_unique_id10",
+            "file_size": 16270
+        }
+    }
+}

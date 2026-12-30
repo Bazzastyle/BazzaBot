@@ -1,0 +1,50 @@
+{
+    "update_id": 100000013,
+    "message": {
+        "message_id": 25,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636593,
+        "photo": [
+            {
+                "file_id": "File_id1",
+                "file_unique_id": "File_unique_id1",
+                "file_size": 1088,
+                "width": 42,
+                "height": 90
+            },
+            {
+                "file_id": "File_id2",
+                "file_unique_id": "File_unique_id2",
+                "file_size": 11786,
+                "width": 148,
+                "height": 320
+            },
+            {
+                "file_id": "File_id3",
+                "file_unique_id": "File_unique_id3",
+                "file_size": 47322,
+                "width": 369,
+                "height": 800
+            },
+            {
+                "file_id": "File_id4",
+                "file_unique_id": "File_unique_id4",
+                "file_size": 85407,
+                "width": 591,
+                "height": 1280
+            }
+        ],
+        "caption": "Ciao"
+    }
+}

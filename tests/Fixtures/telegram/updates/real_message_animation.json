@@ -1,0 +1,36 @@
+{
+    "update_id": 100000018,
+    "message": {
+        "message_id": 30,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636660,
+        "animation": {
+            "file_name": "mp4.mp4",
+            "mime_type": "video/mp4",
+            "duration": 5,
+            "width": 232,
+            "height": 148,
+            "file_id": "File_id11",
+            "file_unique_id": "File_unique_id11",
+            "file_size": 104845
+        },
+        "document": {
+            "file_name": "mp4.mp4",
+            "mime_type": "video/mp4",
+            "file_id": "File_id11",
+            "file_unique_id": "File_unique_id11",
+            "file_size": 104845
+        }
+    }
+}

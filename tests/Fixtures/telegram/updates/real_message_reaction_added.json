@@ -1,0 +1,26 @@
+{
+    "update_id": 100000002,
+    "message_reaction": {
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "message_id": 19,
+        "user": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "date": 1798636397,
+        "old_reaction": [],
+        "new_reaction": [
+            {
+                "type": "emoji",
+                "emoji": "❤"
+            }
+        ]
+    }
+}

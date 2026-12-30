@@ -1,0 +1,54 @@
+{
+    "@": "Update",
+    "update_id": 100000008,
+    "message": {
+        "@": "Message",
+        "message_id": 23,
+        "date": 1798636548,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "text": "Grassetto https://google.it @xxxxxxxxxxxx #xxxx",
+        "entities": [
+            {
+                "@": "MessageEntity",
+                "type": "bold",
+                "offset": 0,
+                "length": 9
+            },
+            {
+                "@": "MessageEntity",
+                "type": "url",
+                "offset": 10,
+                "length": 17
+            },
+            {
+                "@": "MessageEntity",
+                "type": "mention",
+                "offset": 28,
+                "length": 13
+            },
+            {
+                "@": "MessageEntity",
+                "type": "hashtag",
+                "offset": 42,
+                "length": 5
+            }
+        ],
+        "link_preview_options": {
+            "@": "LinkPreviewOptions",
+            "url": "https://google.it/"
+        }
+    }
+}

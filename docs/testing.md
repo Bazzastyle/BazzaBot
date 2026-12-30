@@ -89,8 +89,28 @@ versione, si scrive la voce di CHANGELOG, poi si rigenera con:
 php tools/snapshot-hydration.php
 ```
 
-Per aggiungere un caso, metti il JSON in `updates/` o `responses/` e lancia lo stesso comando. Se parti da un payload
-reale, sostituisci prima id, nomi, username e testi con valori inventati: nel repository non vanno mai dati di persone vere.
+Per aggiungere un caso, metti il JSON in `updates/` o `responses/` e lancia lo stesso comando. Nel repository non vanno
+mai dati di persone vere.
+
+### Update reali (`real_*.json`)
+
+I file `updates/real_*.json` sono update registrati da un bot di **test** e anonimizzati; contengono quello che Telegram
+manda davvero, compresi i campi deprecati. `RealPayloadsTest` fallisce se Telegram manda un campo che i tipi non
+modellano e che non è tra i deprecati già noti (sostituiti da un campo moderno, ad esempio `forward_from` da
+`forward_origin`). Per aggiungerne altri:
+
+```bash
+# 1. messaggi da cui una persona può agire (risposta, bottone, sondaggio) nel gruppo di test
+TELEGRAM_TEST_TOKEN=... TELEGRAM_TEST_CHAT_ID=... php tools/capture-updates.php prepare
+# 2. registra gli update per 5 minuti mentre agisci nel gruppo; la cartella deve stare FUORI dal repository
+TELEGRAM_TEST_TOKEN=... php tools/capture-updates.php record /tmp/raw 300
+# 3. sostituisce id, nomi, username, file id e link; fallisce se resta un valore originale
+php tools/capture-updates.php sanitize /tmp/raw /tmp/clean
+```
+
+Rileggi i file in `/tmp/clean`, copia quelli che servono in `tests/Fixtures/telegram/updates/real_<tipo>_<variante>.json`
+e lancia `php tools/snapshot-hydration.php`. Il testo dei messaggi inoltrati viene mascherato, perché è di terzi; quello
+scritto nel gruppo di test resta. Usa solo un bot usa-e-getta, senza webhook, mai un token di produzione.
 
 ## Test contro le API reali (suite Live)
 

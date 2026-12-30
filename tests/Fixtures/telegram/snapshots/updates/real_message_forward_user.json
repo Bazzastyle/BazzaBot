@@ -1,0 +1,36 @@
+{
+    "@": "Update",
+    "update_id": 100000021,
+    "message": {
+        "@": "Message",
+        "message_id": 33,
+        "date": 1798636766,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "forward_origin": {
+            "@": "MessageOriginUser",
+            "type": "user",
+            "date": 1798636134,
+            "sender_user": {
+                "@": "User",
+                "id": 1000000004,
+                "is_bot": false,
+                "first_name": "First_name3",
+                "last_name": "Last_name1"
+            }
+        },
+        "text": "xxxxxx xxxxx xxx ❤️🥰"
+    }
+}

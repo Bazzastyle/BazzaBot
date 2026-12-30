@@ -1,0 +1,26 @@
+{
+    "update_id": 100000015,
+    "message": {
+        "message_id": 27,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636626,
+        "voice": {
+            "duration": 1,
+            "mime_type": "audio/ogg",
+            "file_id": "File_id7",
+            "file_unique_id": "File_unique_id7",
+            "file_size": 7660
+        }
+    }
+}

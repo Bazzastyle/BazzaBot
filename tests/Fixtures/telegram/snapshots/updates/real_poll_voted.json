@@ -1,0 +1,30 @@
+{
+    "@": "Update",
+    "update_id": 100000006,
+    "poll": {
+        "@": "Poll",
+        "id": "Id3",
+        "question": "Capture 3/3: vote, then retract",
+        "options": [
+            {
+                "@": "PollOption",
+                "persistent_id": "0",
+                "text": "One",
+                "voter_count": 1
+            },
+            {
+                "@": "PollOption",
+                "persistent_id": "1",
+                "text": "Two",
+                "voter_count": 0
+            }
+        ],
+        "total_voter_count": 1,
+        "is_closed": false,
+        "is_anonymous": false,
+        "type": "regular",
+        "allows_multiple_answers": true,
+        "allows_revoting": true,
+        "members_only": false
+    }
+}

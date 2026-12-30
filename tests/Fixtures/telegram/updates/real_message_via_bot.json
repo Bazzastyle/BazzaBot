@@ -1,0 +1,26 @@
+{
+    "update_id": 100000042,
+    "message": {
+        "message_id": 38,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798637496,
+        "text": "Capture: inline result chosen",
+        "via_bot": {
+            "id": 1000000002,
+            "is_bot": true,
+            "first_name": "First_name2",
+            "username": "user_2"
+        }
+    }
+}

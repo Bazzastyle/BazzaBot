@@ -1,0 +1,111 @@
+{
+    "update_id": 100000023,
+    "message": {
+        "message_id": 35,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636809,
+        "forward_origin": {
+            "type": "channel",
+            "chat": {
+                "id": -1009000000005,
+                "title": "Chat2",
+                "type": "channel"
+            },
+            "message_id": 155343,
+            "date": 1798635076
+        },
+        "forward_from_chat": {
+            "id": -1009000000005,
+            "title": "Chat2",
+            "type": "channel"
+        },
+        "forward_from_message_id": 155343,
+        "forward_date": 1798635076,
+        "text": "🚷 #xxx\n• xx: _[̲̅x̲̅][̲̅x̲̅][̲̅x̲̅][̲̅x̲̅][̲̅x̲̅] :: @xxxxxxxxxx [000000000]\n• x: xxxx  [0000000000]\n• xxxx: 🇮🇹 xxxx xxxxxx xxxxxxxxx 🇮🇹 xxx [-0000000000000]\n• xxxxxx: xxxxxxx 🚷\n#xx0000000000",
+        "entities": [
+            {
+                "offset": 3,
+                "length": 4,
+                "type": "hashtag"
+            },
+            {
+                "offset": 8,
+                "length": 5,
+                "type": "bold"
+            },
+            {
+                "offset": 14,
+                "length": 36,
+                "type": "text_mention",
+                "user": {
+                    "id": 1000000001,
+                    "is_bot": false,
+                    "first_name": "First_name1",
+                    "username": "user_1",
+                    "language_code": "it"
+                }
+            },
+            {
+                "offset": 54,
+                "length": 11,
+                "type": "mention"
+            },
+            {
+                "offset": 67,
+                "length": 9,
+                "type": "code"
+            },
+            {
+                "offset": 78,
+                "length": 4,
+                "type": "bold"
+            },
+            {
+                "offset": 83,
+                "length": 4,
+                "type": "text_mention",
+                "user": {
+                    "id": 1000000006,
+                    "is_bot": false,
+                    "first_name": "First_name4"
+                }
+            },
+            {
+                "offset": 90,
+                "length": 10,
+                "type": "code"
+            },
+            {
+                "offset": 102,
+                "length": 7,
+                "type": "bold"
+            },
+            {
+                "offset": 147,
+                "length": 14,
+                "type": "code"
+            },
+            {
+                "offset": 163,
+                "length": 9,
+                "type": "bold"
+            },
+            {
+                "offset": 184,
+                "length": 13,
+                "type": "hashtag"
+            }
+        ]
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "@": "Update",
+    "update_id": 100000034,
+    "chat_member": {
+        "@": "ChatMemberUpdated",
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "date": 1798636956,
+        "old_chat_member": {
+            "@": "ChatMemberBanned",
+            "status": "kicked",
+            "user": {
+                "@": "User",
+                "id": 1000000007,
+                "is_bot": false,
+                "first_name": "First_name5",
+                "username": "user_3",
+                "language_code": "it"
+            },
+            "until_date": 0
+        },
+        "new_chat_member": {
+            "@": "ChatMemberLeft",
+            "status": "left",
+            "user": {
+                "@": "User",
+                "id": 1000000007,
+                "is_bot": false,
+                "first_name": "First_name5",
+                "username": "user_3",
+                "language_code": "it"
+            }
+        }
+    }
+}

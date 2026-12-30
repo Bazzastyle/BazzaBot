@@ -1,0 +1,27 @@
+{
+    "update_id": 100000022,
+    "message": {
+        "message_id": 34,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636792,
+        "forward_origin": {
+            "type": "hidden_user",
+            "sender_user_name": "Ｄ❹ʳ𝐊𝒹є𝔳",
+            "date": 1798591920
+        },
+        "forward_sender_name": "Ｄ❹ʳ𝐊𝒹є𝔳",
+        "forward_date": 1798591920,
+        "text": "xx xx"
+    }
+}

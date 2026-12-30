@@ -1,0 +1,32 @@
+{
+    "@": "Update",
+    "update_id": 100000009,
+    "message": {
+        "@": "Message",
+        "message_id": 24,
+        "date": 1798636555,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "text": "/ciao",
+        "entities": [
+            {
+                "@": "MessageEntity",
+                "type": "bot_command",
+                "offset": 0,
+                "length": 5
+            }
+        ]
+    }
+}

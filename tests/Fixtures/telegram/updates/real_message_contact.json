@@ -1,0 +1,24 @@
+{
+    "update_id": 100000019,
+    "message": {
+        "message_id": 31,
+        "from": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat": {
+            "id": -1009000000003,
+            "title": "Chat1",
+            "type": "supergroup"
+        },
+        "date": 1798636718,
+        "contact": {
+            "phone_number": "Phone_number1",
+            "first_name": "First_name1",
+            "vcard": "Vcard1"
+        }
+    }
+}

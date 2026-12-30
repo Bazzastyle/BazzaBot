@@ -1,0 +1,24 @@
+{
+    "@": "Update",
+    "update_id": 100000024,
+    "inline_query": {
+        "@": "InlineQuery",
+        "id": "Id4",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "query": "",
+        "offset": "",
+        "chat_type": "supergroup",
+        "location": {
+            "@": "Location",
+            "latitude": 37.5,
+            "longitude": 15.08
+        }
+    }
+}

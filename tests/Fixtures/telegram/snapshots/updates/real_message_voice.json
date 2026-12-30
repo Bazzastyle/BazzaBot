@@ -1,0 +1,31 @@
+{
+    "@": "Update",
+    "update_id": 100000015,
+    "message": {
+        "@": "Message",
+        "message_id": 27,
+        "date": 1798636626,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "voice": {
+            "@": "Voice",
+            "file_id": "File_id7",
+            "file_unique_id": "File_unique_id7",
+            "duration": 1,
+            "mime_type": "audio/ogg",
+            "file_size": 7660
+        }
+    }
+}

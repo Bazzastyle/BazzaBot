@@ -1,0 +1,33 @@
+{
+    "@": "Update",
+    "update_id": 100000029,
+    "message": {
+        "@": "Message",
+        "message_id": 36,
+        "date": 1798636867,
+        "chat": {
+            "@": "Chat",
+            "id": -1009000000003,
+            "type": "supergroup",
+            "title": "Chat1"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "new_chat_members": [
+            {
+                "@": "User",
+                "id": 1000000007,
+                "is_bot": false,
+                "first_name": "First_name5",
+                "username": "user_3",
+                "language_code": "it"
+            }
+        ]
+    }
+}

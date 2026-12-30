@@ -1,0 +1,18 @@
+{
+    "@": "Update",
+    "update_id": 100000012,
+    "poll_answer": {
+        "@": "PollAnswer",
+        "poll_id": "Id3",
+        "option_ids": [],
+        "option_persistent_ids": [],
+        "user": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        }
+    }
+}

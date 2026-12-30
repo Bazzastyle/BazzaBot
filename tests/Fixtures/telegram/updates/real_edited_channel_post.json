@@ -1,0 +1,19 @@
+{
+    "update_id": 100000046,
+    "edited_channel_post": {
+        "message_id": 4,
+        "sender_chat": {
+            "id": -1009000000008,
+            "title": "Chat3",
+            "type": "channel"
+        },
+        "chat": {
+            "id": -1009000000008,
+            "title": "Chat3",
+            "type": "channel"
+        },
+        "date": 1798637682,
+        "edit_date": 1798637687,
+        "text": "-"
+    }
+}

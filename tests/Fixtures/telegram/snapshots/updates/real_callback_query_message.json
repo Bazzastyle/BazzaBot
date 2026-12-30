@@ -1,0 +1,49 @@
+{
+    "@": "Update",
+    "update_id": 100000001,
+    "callback_query": {
+        "@": "CallbackQuery",
+        "id": "Id1",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "chat_instance": "Chat_instance1",
+        "message": {
+            "@": "Message",
+            "message_id": 20,
+            "date": 1798636378,
+            "chat": {
+                "@": "Chat",
+                "id": -1009000000003,
+                "type": "supergroup",
+                "title": "Chat1"
+            },
+            "from": {
+                "@": "User",
+                "id": 1000000002,
+                "is_bot": true,
+                "first_name": "First_name2",
+                "username": "user_2"
+            },
+            "text": "Capture 2/3: press the button.",
+            "reply_markup": {
+                "@": "InlineKeyboardMarkup",
+                "inline_keyboard": [
+                    [
+                        {
+                            "@": "InlineKeyboardButton",
+                            "text": "Press me",
+                            "callback_data": "capture:press"
+                        }
+                    ]
+                ]
+            }
+        },
+        "data": "capture:press"
+    }
+}

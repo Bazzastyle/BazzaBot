@@ -1,0 +1,15 @@
+{
+    "update_id": 100000012,
+    "poll_answer": {
+        "poll_id": "Id3",
+        "user": {
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "First_name1",
+            "username": "user_1",
+            "language_code": "it"
+        },
+        "option_ids": [],
+        "option_persistent_ids": []
+    }
+}
