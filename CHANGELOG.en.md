@@ -7,6 +7,14 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-30
+
+### Added
+- `Live` suite (`tests/Live/`): runs the framework against the real Telegram with a test bot and group (`getMe`, send,
+  edit and delete, entities, forward, API error, upload, `callMany`, chat information). It is not part of plain `phpunit`
+  (now `defaultTestSuite="Unit"`); the `live.yml` workflow runs it every night and on demand, with the secrets
+  `TELEGRAM_TEST_TOKEN` and `TELEGRAM_TEST_CHAT_ID`.
+
 ## [4.0.0] - 2026-12-30
 
 ### Breaking changes
@@ -197,7 +205,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...HEAD
+[4.1.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...4.0.0
 [3.8.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...3.8.0
 [3.7.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...3.7.2

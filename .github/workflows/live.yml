@@ -1,0 +1,58 @@
+name: Live Telegram
+
+# Runs the framework against the real Telegram Bot API with a dedicated test bot and a test group
+# (tests/Live). It is not part of the pull request checks: it needs secrets, talks to the network and
+# is paced by Telegram's limits, so it runs every night and on demand.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   TELEGRAM_TEST_TOKEN    token of the TEST bot (never a production bot)
+#   TELEGRAM_TEST_CHAT_ID  id of a test group the bot can write to (better with the bot as administrator,
+#                          so it can delete its own messages)
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # every night, 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs at once would add up in the same group and could hit its message limit.
+concurrency:
+  group: live-telegram
+  cancel-in-progress: false
+
+jobs:
+  live:
+    name: Real Telegram API
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, mbstring, pdo, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      # Without the secrets every live test would be skipped and the job would look green for nothing.
+      - name: Require the secrets
+        env:
+          TELEGRAM_TEST_TOKEN: ${{ secrets.TELEGRAM_TEST_TOKEN }}
+          TELEGRAM_TEST_CHAT_ID: ${{ secrets.TELEGRAM_TEST_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_TEST_TOKEN" ] || [ -z "$TELEGRAM_TEST_CHAT_ID" ]; then
+            echo "::error::Set the repository secrets TELEGRAM_TEST_TOKEN and TELEGRAM_TEST_CHAT_ID."
+            exit 1
+          fi
+
+      - name: Run the live tests
+        env:
+          TELEGRAM_TEST_TOKEN: ${{ secrets.TELEGRAM_TEST_TOKEN }}
+          TELEGRAM_TEST_CHAT_ID: ${{ secrets.TELEGRAM_TEST_CHAT_ID }}
+        run: vendor/bin/phpunit --testsuite Live --no-progress

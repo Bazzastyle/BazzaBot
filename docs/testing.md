@@ -91,3 +91,19 @@ php tools/snapshot-hydration.php
 
 Per aggiungere un caso, metti il JSON in `updates/` o `responses/` e lancia lo stesso comando. Se parti da un payload
 reale, sostituisci prima id, nomi, username e testi con valori inventati: nel repository non vanno mai dati di persone vere.
+
+## Test contro le API reali (suite Live)
+
+`tests/Live/` esegue il framework contro il vero Telegram, con un bot **di prova** e un gruppo di prova: `getMe`,
+invio, modifica e cancellazione di un messaggio, entità e inoltri idratati come oggetti, un errore API restituito e non
+lanciato, upload di un file, `callMany`, informazioni sulla chat. I messaggi inviati hanno un prefisso e vengono
+cancellati alla fine (circa otto per esecuzione).
+
+```bash
+TELEGRAM_TEST_TOKEN=<token del bot di prova> TELEGRAM_TEST_CHAT_ID=<id del gruppo> vendor/bin/phpunit --testsuite Live
+```
+
+Senza le due variabili i test vengono saltati; `phpunit` senza argomenti esegue solo la suite `Unit`. Il bot deve
+stare nel gruppo, meglio come amministratore, così può cancellare i propri messaggi. **Non usare mai un bot o una chat
+di produzione.** Su GitHub il workflow `live.yml` la lancia ogni notte e a mano, con i segreti `TELEGRAM_TEST_TOKEN` e
+`TELEGRAM_TEST_CHAT_ID`; il token non va mai scritto in un file del repository.
