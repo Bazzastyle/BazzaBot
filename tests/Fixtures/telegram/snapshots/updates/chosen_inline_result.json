@@ -1,0 +1,19 @@
+{
+    "@": "Update",
+    "update_id": 900000015,
+    "chosen_inline_result": {
+        "@": "ChosenInlineResult",
+        "result_id": "risultato-1",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "query": "gatti",
+        "inline_message_id": "AgAA-inline"
+    }
+}

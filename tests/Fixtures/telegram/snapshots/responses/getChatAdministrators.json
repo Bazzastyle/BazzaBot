@@ -1,0 +1,43 @@
+[
+    {
+        "@": "ChatMemberOwner",
+        "status": "creator",
+        "user": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "is_anonymous": false,
+        "custom_title": "Fondatore"
+    },
+    {
+        "@": "ChatMemberAdministrator",
+        "status": "administrator",
+        "user": {
+            "@": "User",
+            "id": 7000000001,
+            "is_bot": true,
+            "first_name": "Example Bot",
+            "username": "example_bot"
+        },
+        "can_be_edited": false,
+        "is_anonymous": false,
+        "can_manage_chat": true,
+        "can_delete_messages": true,
+        "can_manage_video_chats": true,
+        "can_restrict_members": true,
+        "can_promote_members": false,
+        "can_change_info": true,
+        "can_invite_users": true,
+        "can_post_stories": false,
+        "can_edit_stories": false,
+        "can_delete_stories": false,
+        "can_send_welcome_messages": false,
+        "can_pin_messages": true,
+        "custom_title": "Bot"
+    }
+]

@@ -1,0 +1,52 @@
+{
+    "@": "Update",
+    "update_id": 900000012,
+    "callback_query": {
+        "@": "CallbackQuery",
+        "id": "4000000000000001",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "chat_instance": "-3000000000000001",
+        "message": {
+            "@": "Message",
+            "message_id": 43,
+            "date": 1752900000,
+            "chat": {
+                "@": "Chat",
+                "id": 1000000001,
+                "type": "private",
+                "username": "mario_rossi",
+                "first_name": "Mario",
+                "last_name": "Rossi"
+            },
+            "from": {
+                "@": "User",
+                "id": 7000000001,
+                "is_bot": true,
+                "first_name": "Example Bot",
+                "username": "example_bot"
+            },
+            "text": "Scegli:",
+            "reply_markup": {
+                "@": "InlineKeyboardMarkup",
+                "inline_keyboard": [
+                    [
+                        {
+                            "@": "InlineKeyboardButton",
+                            "text": "Uno",
+                            "callback_data": "menu:1"
+                        }
+                    ]
+                ]
+            }
+        },
+        "data": "menu:1"
+    }
+}

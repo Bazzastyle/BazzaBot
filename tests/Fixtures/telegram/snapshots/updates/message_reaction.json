@@ -1,0 +1,44 @@
+{
+    "@": "Update",
+    "update_id": 900000021,
+    "message_reaction": {
+        "@": "MessageReactionUpdated",
+        "chat": {
+            "@": "Chat",
+            "id": -1001234567890,
+            "type": "supergroup",
+            "title": "Gruppo di prova",
+            "username": "gruppo_prova"
+        },
+        "message_id": 50,
+        "date": 1752900000,
+        "old_reaction": [
+            {
+                "@": "ReactionTypeEmoji",
+                "type": "emoji",
+                "emoji": "👍"
+            }
+        ],
+        "new_reaction": [
+            {
+                "@": "ReactionTypeEmoji",
+                "type": "emoji",
+                "emoji": "❤"
+            },
+            {
+                "@": "ReactionTypeCustomEmoji",
+                "type": "custom_emoji",
+                "custom_emoji_id": "5300000000000000001"
+            }
+        ],
+        "user": {
+            "@": "User",
+            "id": 1000000002,
+            "is_bot": false,
+            "first_name": "Anna",
+            "username": "anna_b",
+            "language_code": "en",
+            "is_premium": true
+        }
+    }
+}

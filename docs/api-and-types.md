@@ -134,8 +134,9 @@ $context->update->getChat();    // ?Chat
   `TransactionPartner`, ...), la cui classe concreta si sceglie dal campo discriminante (`type`, `status` o `source`).
   Serializzando il risultato con `json_encode()` si riottiene lo stesso payload.
 - Restano array associativi: un valore astratto con discriminante assente o **sconosciuto** (una variante aggiunta da
-  una Bot API più nuova: il tuo codice non si rompe), e i tre tipi astratti senza discriminante (`MaybeInaccessibleMessage`,
-  `InlineQueryResult`, `InputMessageContent`). I campi che la tua versione dei Types non conosce vengono ignorati.
+  una Bot API più nuova: il tuo codice non si rompe), e i due tipi astratti senza discriminante (`InlineQueryResult`,
+  `InputMessageContent`). `MaybeInaccessibleMessage` (il `message` di una `CallbackQuery`, `pinned_message`) si distingue
+  dal campo `date`: `0` dà un `InaccessibleMessage`, altrimenti un `Message`. I campi che la tua versione dei Types non conosce vengono ignorati.
 - Le tabelle usate (cosa restituisce ogni metodo, quali campi sono liste, quale discriminante) sono in
   `src/Http/TypeRegistry.php`, generato da `tools/generate-registry.php`; un test controlla che sia coerente con
   Types e metodi, così una rigenerazione parziale non passa inosservata.

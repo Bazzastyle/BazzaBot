@@ -1,0 +1,50 @@
+{
+  "update_id": 900000017,
+  "my_chat_member": {
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "date": 1752900000,
+    "old_chat_member": {
+      "status": "member",
+      "user": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "Example Bot",
+        "username": "example_bot",
+        "can_join_groups": true,
+        "can_read_all_group_messages": false,
+        "supports_inline_queries": true,
+        "can_connect_to_business": false,
+        "has_main_web_app": false
+      }
+    },
+    "new_chat_member": {
+      "status": "kicked",
+      "user": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "Example Bot",
+        "username": "example_bot",
+        "can_join_groups": true,
+        "can_read_all_group_messages": false,
+        "supports_inline_queries": true,
+        "can_connect_to_business": false,
+        "has_main_web_app": false
+      },
+      "until_date": 0
+    }
+  }
+}

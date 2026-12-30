@@ -1,0 +1,31 @@
+{
+    "@": "UserProfilePhotos",
+    "total_count": 2,
+    "photos": [
+        [
+            {
+                "@": "PhotoSize",
+                "file_id": "p1s",
+                "file_unique_id": "u1s",
+                "width": 160,
+                "height": 160
+            },
+            {
+                "@": "PhotoSize",
+                "file_id": "p1l",
+                "file_unique_id": "u1l",
+                "width": 640,
+                "height": 640
+            }
+        ],
+        [
+            {
+                "@": "PhotoSize",
+                "file_id": "p2s",
+                "file_unique_id": "u2s",
+                "width": 160,
+                "height": 160
+            }
+        ]
+    ]
+}

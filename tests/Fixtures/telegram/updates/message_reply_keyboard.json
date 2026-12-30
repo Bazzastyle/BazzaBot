@@ -1,0 +1,66 @@
+{
+  "update_id": 900000002,
+  "message": {
+    "message_id": 43,
+    "from": {
+      "id": 7000000001,
+      "is_bot": true,
+      "first_name": "Example Bot",
+      "username": "example_bot",
+      "can_join_groups": true,
+      "can_read_all_group_messages": false,
+      "supports_inline_queries": true,
+      "can_connect_to_business": false,
+      "has_main_web_app": false
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "text": "Scegli:",
+    "reply_to_message": {
+      "message_id": 42,
+      "from": {
+        "id": 1000000001,
+        "is_bot": false,
+        "first_name": "Mario",
+        "last_name": "Rossi",
+        "username": "mario_rossi",
+        "language_code": "it"
+      },
+      "chat": {
+        "id": 1000000001,
+        "first_name": "Mario",
+        "last_name": "Rossi",
+        "username": "mario_rossi",
+        "type": "private"
+      },
+      "date": 1752900000,
+      "text": "/menu"
+    },
+    "reply_markup": {
+      "inline_keyboard": [
+        [
+          {
+            "text": "Uno",
+            "callback_data": "menu:1"
+          },
+          {
+            "text": "Due",
+            "callback_data": "menu:2"
+          }
+        ],
+        [
+          {
+            "text": "Sito",
+            "url": "https://example.com"
+          }
+        ]
+      ]
+    }
+  }
+}

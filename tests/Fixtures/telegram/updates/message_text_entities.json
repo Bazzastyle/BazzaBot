@@ -1,0 +1,50 @@
+{
+  "update_id": 900000001,
+  "message": {
+    "message_id": 42,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "text": "/start ciao @anna_b https://example.com/pagina visita il sito",
+    "entities": [
+      {
+        "type": "bot_command",
+        "offset": 0,
+        "length": 6
+      },
+      {
+        "type": "mention",
+        "offset": 12,
+        "length": 7
+      },
+      {
+        "type": "url",
+        "offset": 20,
+        "length": 25
+      },
+      {
+        "type": "text_link",
+        "offset": 52,
+        "length": 4,
+        "url": "https://example.com/sito"
+      }
+    ],
+    "link_preview_options": {
+      "is_disabled": false,
+      "url": "https://example.com/pagina"
+    }
+  }
+}

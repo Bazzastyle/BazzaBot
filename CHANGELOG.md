@@ -7,6 +7,22 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.0.0] - 2026-12-30
+
+### Rotture
+- **`MaybeInaccessibleMessage` non resta più un array**: `CallbackQuery::$message`, `Message::$pinned_message` e
+  `PollOptionAdded`/`PollOptionDeleted::$poll_message` sono ora un `Message` oppure, se `date` è `0`, un
+  `InaccessibleMessage`. Il codice che li leggeva come array (`$callback->message['chat']`) va aggiornato
+  (`$callback->message->chat`). Senza `date` il valore resta un array. Per la politica di
+  [VERSIONING.md](VERSIONING.md) è un cambio di forma dei risultati, quindi richiede la versione maggiore.
+  Chi legge gli update da `$update->raw` non è toccato.
+
+### Aggiunto
+- `tests/Fixtures/telegram/`: 24 update e 17 risposte di metodi di Telegram nella forma reale (dati inventati) e i relativi
+  snapshot. `HydrationSnapshotTest` fa fallire la CI se la forma di ciò che `ObjectHydrator` restituisce cambia, e
+  `tools/snapshot-hydration.php` rigenera gli snapshot dopo una decisione voluta (un cambio di forma è una rottura:
+  `VERSIONING.md`). È il controllo che mancava quando la 3.6.0 cambiò la forma dei risultati.
+
 ## [3.8.0] - 2026-12-30
 
 ### Aggiunto
@@ -182,7 +198,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.0.0...HEAD
+[4.0.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.8.0...4.0.0
 [3.8.0]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.2...3.8.0
 [3.7.2]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.1...3.7.2
 [3.7.1]: https://github.com/Bazzastyle/BazzaBot/compare/3.7.0...3.7.1

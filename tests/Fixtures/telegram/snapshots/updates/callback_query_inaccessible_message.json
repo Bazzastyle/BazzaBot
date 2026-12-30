@@ -1,0 +1,32 @@
+{
+    "@": "Update",
+    "update_id": 900000013,
+    "callback_query": {
+        "@": "CallbackQuery",
+        "id": "4000000000000002",
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "chat_instance": "-3000000000000001",
+        "message": {
+            "@": "InaccessibleMessage",
+            "chat": {
+                "@": "Chat",
+                "id": 1000000001,
+                "type": "private",
+                "username": "mario_rossi",
+                "first_name": "Mario",
+                "last_name": "Rossi"
+            },
+            "message_id": 43,
+            "date": 0
+        },
+        "data": "menu:2"
+    }
+}

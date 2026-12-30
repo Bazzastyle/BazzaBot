@@ -1,0 +1,13 @@
+{
+    "@": "ChatMemberMember",
+    "status": "member",
+    "user": {
+        "@": "User",
+        "id": 1000000002,
+        "is_bot": false,
+        "first_name": "Anna",
+        "username": "anna_b",
+        "language_code": "en",
+        "is_premium": true
+    }
+}

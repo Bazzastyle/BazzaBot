@@ -1,0 +1,34 @@
+{
+  "update_id": 900000006,
+  "message": {
+    "message_id": 47,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "forward_origin": {
+      "type": "chat",
+      "date": 1752896400,
+      "sender_chat": {
+        "id": -1001234567890,
+        "title": "Gruppo di prova",
+        "type": "supergroup",
+        "username": "gruppo_prova"
+      },
+      "author_signature": "admin"
+    },
+    "text": "inoltrato"
+  }
+}

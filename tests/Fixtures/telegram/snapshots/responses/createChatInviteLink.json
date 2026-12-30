@@ -1,0 +1,16 @@
+{
+    "@": "ChatInviteLink",
+    "invite_link": "https://t.me/+XyZ123",
+    "creator": {
+        "@": "User",
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "Example Bot",
+        "username": "example_bot"
+    },
+    "creates_join_request": false,
+    "is_primary": false,
+    "is_revoked": false,
+    "name": "Campagna",
+    "member_limit": 10
+}

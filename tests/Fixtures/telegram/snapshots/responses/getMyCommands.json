@@ -1,0 +1,12 @@
+[
+    {
+        "@": "BotCommand",
+        "command": "start",
+        "description": "Avvia il bot"
+    },
+    {
+        "@": "BotCommand",
+        "command": "help",
+        "description": "Mostra l'aiuto"
+    }
+]

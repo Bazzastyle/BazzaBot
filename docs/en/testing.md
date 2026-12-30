@@ -72,3 +72,22 @@ composer check-coverage   # fails if line coverage is below the threshold
   concurrency of `callMany()`/`broadcast()`.
 - `NamedArgumentsHygieneTest` fails if a positional call to a generated method appears in `src/`, `examples/`, `tools/` or in the README examples
   (the signature follows the Telegram schema and its order can change).
+
+## Fixtures and snapshots of the result shape
+
+`tests/Fixtures/telegram/` holds Telegram responses and updates in their real shape (`updates/<name>.json` for updates,
+`responses/<method>[.<variant>].json` for method answers), with invented data. `HydrationSnapshotTest` runs them through
+`ObjectHydrator` and compares the **shape** of the result (classes, lists, what stays an array) with the snapshot saved in
+`tests/Fixtures/telegram/snapshots/`.
+
+It exists to stop the shape of a returned value from changing by accident, as happened with `ObjectHydrator` in 3.6.0:
+`check-signatures` already guards method signatures, but not this. If the test fails and the change is intended, the shape
+changed for whoever reads the results, which makes it a breaking change (see [VERSIONING.en.md](../../VERSIONING.en.md)): decide
+the version, write the CHANGELOG entry, then regenerate with:
+
+```bash
+php tools/snapshot-hydration.php
+```
+
+To add a case, put the JSON in `updates/` or `responses/` and run the same command. If you start from a real payload,
+first replace ids, names, usernames and texts with invented values: the repository must never hold real people's data.

@@ -46,7 +46,8 @@ I metodi di `GeneratedMethods` riflettono la specifica ufficiale, e Telegram pu�
 
 Il controllo delle firme guarda i parametri e i tipi dichiarati, non ciò che un metodo restituisce a runtime. Anche un
 cambio di **forma dei valori restituiti** (per esempio da array a oggetti tipizzati, come è successo a `ObjectHydrator`
-nella 3.6.0) è una rottura per chi li legge, e richiede la versione maggiore. Prima di rilasciare ci si chiede sempre:
+nella 3.6.0) è una rottura per chi li legge, e richiede la versione maggiore. Questo secondo controllo lo fa `HydrationSnapshotTest` (con `tools/snapshot-hydration.php`) sulla forma di ciò che
+`ObjectHydrator` costruisce da payload realistici. Prima di rilasciare ci si chiede sempre:
 «un codice scritto per la versione precedente continua a funzionare senza modifiche?».
 
 ## Come è controllato
@@ -66,7 +67,8 @@ scritto la voce di CHANGELOG, si registra la nuova baseline con `php tools/snaps
 
 ## Dipendere dal pacchetto
 
-- Una serie 3 si richiede con `"bazzastyle/bazzabot": "^3.2"` (accetta 3.x, mai la 4).
+- Una serie si richiede con `"bazzastyle/bazzabot": "^4.0"` (accetta 4.x, mai la 5); per restare sulla 3 si usa `^3.8`
+  (o `~3.5.0` per tornare prima della 3.6, vedi il CHANGELOG).
 - La serie 2.x è un framework diverso (namespace `BazzaBot`): `^2.7` non riceve mai la 3.x e viceversa.
 - Il `composer.lock` del progetto che usa il pacchetto deve puntare alla stessa serie del codice che gira: se il
   lock dice 2.7 ma `vendor/` contiene la 3.x, un `composer install` pulito sostituisce il codice.

@@ -1,0 +1,62 @@
+[
+    {
+        "@": "Message",
+        "message_id": 101,
+        "date": 1752900000,
+        "chat": {
+            "@": "Chat",
+            "id": 1000000001,
+            "type": "private",
+            "username": "mario_rossi",
+            "first_name": "Mario",
+            "last_name": "Rossi"
+        },
+        "from": {
+            "@": "User",
+            "id": 7000000001,
+            "is_bot": true,
+            "first_name": "Example Bot",
+            "username": "example_bot"
+        },
+        "media_group_id": "13000000000000009",
+        "photo": [
+            {
+                "@": "PhotoSize",
+                "file_id": "g1",
+                "file_unique_id": "ug1",
+                "width": 800,
+                "height": 600
+            }
+        ]
+    },
+    {
+        "@": "Message",
+        "message_id": 102,
+        "date": 1752900000,
+        "chat": {
+            "@": "Chat",
+            "id": 1000000001,
+            "type": "private",
+            "username": "mario_rossi",
+            "first_name": "Mario",
+            "last_name": "Rossi"
+        },
+        "from": {
+            "@": "User",
+            "id": 7000000001,
+            "is_bot": true,
+            "first_name": "Example Bot",
+            "username": "example_bot"
+        },
+        "media_group_id": "13000000000000009",
+        "photo": [
+            {
+                "@": "PhotoSize",
+                "file_id": "g2",
+                "file_unique_id": "ug2",
+                "width": 800,
+                "height": 600
+            }
+        ]
+    }
+]

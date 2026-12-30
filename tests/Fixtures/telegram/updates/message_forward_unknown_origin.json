@@ -1,0 +1,28 @@
+{
+  "update_id": 900000007,
+  "message": {
+    "message_id": 48,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "forward_origin": {
+      "type": "origine_del_futuro",
+      "date": 1752896400,
+      "campo_nuovo": 1
+    },
+    "text": "origine non ancora nota"
+  }
+}

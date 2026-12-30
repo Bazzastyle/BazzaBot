@@ -1,0 +1,48 @@
+{
+    "@": "Update",
+    "update_id": 900000017,
+    "my_chat_member": {
+        "@": "ChatMemberUpdated",
+        "chat": {
+            "@": "Chat",
+            "id": 1000000001,
+            "type": "private",
+            "username": "mario_rossi",
+            "first_name": "Mario",
+            "last_name": "Rossi"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "date": 1752900000,
+        "old_chat_member": {
+            "@": "ChatMemberMember",
+            "status": "member",
+            "user": {
+                "@": "User",
+                "id": 7000000001,
+                "is_bot": true,
+                "first_name": "Example Bot",
+                "username": "example_bot"
+            }
+        },
+        "new_chat_member": {
+            "@": "ChatMemberBanned",
+            "status": "kicked",
+            "user": {
+                "@": "User",
+                "id": 7000000001,
+                "is_bot": true,
+                "first_name": "Example Bot",
+                "username": "example_bot"
+            },
+            "until_date": 0
+        }
+    }
+}

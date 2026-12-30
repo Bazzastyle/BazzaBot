@@ -1,0 +1,21 @@
+{
+  "update_id": 900000011,
+  "channel_post": {
+    "message_id": 78,
+    "sender_chat": {
+      "id": -1009876543210,
+      "title": "Canale di prova",
+      "type": "channel",
+      "username": "canale_prova"
+    },
+    "chat": {
+      "id": -1009876543210,
+      "title": "Canale di prova",
+      "type": "channel",
+      "username": "canale_prova"
+    },
+    "date": 1752900000,
+    "text": "Annuncio dal canale",
+    "author_signature": "Redazione"
+  }
+}

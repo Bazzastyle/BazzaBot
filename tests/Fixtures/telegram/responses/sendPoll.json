@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "result": {
+    "message_id": 103,
+    "from": {
+      "id": 7000000001,
+      "is_bot": true,
+      "first_name": "Example Bot",
+      "username": "example_bot",
+      "can_join_groups": true,
+      "can_read_all_group_messages": false,
+      "supports_inline_queries": true,
+      "can_connect_to_business": false,
+      "has_main_web_app": false
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "poll": {
+      "id": "6000000000000001",
+      "question": "Il tuo gatto preferito?",
+      "options": [
+        {
+          "persistent_id": "a1",
+          "text": "Siamese",
+          "voter_count": 2
+        },
+        {
+          "persistent_id": "b2",
+          "text": "Persiano",
+          "voter_count": 1
+        }
+      ],
+      "total_voter_count": 3,
+      "is_closed": false,
+      "is_anonymous": true,
+      "type": "regular",
+      "allows_multiple_answers": false,
+      "allows_revoting": true,
+      "members_only": false
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "update_id": 900000004,
+  "message": {
+    "message_id": 45,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "forward_origin": {
+      "type": "hidden_user",
+      "date": 1752896400,
+      "sender_user_name": "Utente nascosto"
+    },
+    "text": "inoltrato"
+  }
+}

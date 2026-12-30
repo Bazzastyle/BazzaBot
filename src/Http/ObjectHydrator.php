@@ -15,11 +15,13 @@ use Bazzastyle\BazzaBot\Exception\HydrationException;
  *  - lists, including lists of lists (Message::$entities is a list of MessageEntity,
  *    InlineKeyboardMarkup::$inline_keyboard a list of lists of InlineKeyboardButton);
  *  - abstract types (MessageOrigin, ChatMember, ReactionType, ...), resolved to their concrete
- *    class through the discriminator field listed in TypeRegistry (type, status or source).
+ *    class through the discriminator field listed in TypeRegistry (type, status or source); the one
+ *    exception is MaybeInaccessibleMessage, which the spec tells apart by date (0 = InaccessibleMessage,
+ *    anything else = Message).
  *
  * What stays a plain associative array: an abstract value whose discriminator is missing or has a
  * value this version does not know (a subtype added by a newer Bot API), and abstract types the spec
- * gives no discriminator for. Keys a Types class does not know are ignored.
+ * gives no discriminator for (InlineQueryResult, InputMessageContent). Keys a Types class does not know are ignored.
  */
 final class ObjectHydrator
 {
@@ -172,6 +174,15 @@ final class ObjectHydrator
      */
     private static function resolveClass(string $spec, \stdClass $value): ?string
     {
+        if ($spec === 'MaybeInaccessibleMessage') {
+            // The spec gives this type no discriminator field, but says an inaccessible message has date 0.
+            $date = $value->date ?? null;
+            if (!is_int($date)) {
+                return null;
+            }
+            $spec = $date === 0 ? 'InaccessibleMessage' : 'Message';
+        }
+
         $discriminator = TypeRegistry::DISCRIMINATORS[$spec] ?? null;
         if ($discriminator !== null) {
             $key = $value->{$discriminator['field']} ?? null;

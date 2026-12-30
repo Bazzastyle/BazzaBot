@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "message_id": 101,
+      "from": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "Example Bot",
+        "username": "example_bot",
+        "can_join_groups": true,
+        "can_read_all_group_messages": false,
+        "supports_inline_queries": true,
+        "can_connect_to_business": false,
+        "has_main_web_app": false
+      },
+      "chat": {
+        "id": 1000000001,
+        "first_name": "Mario",
+        "last_name": "Rossi",
+        "username": "mario_rossi",
+        "type": "private"
+      },
+      "date": 1752900000,
+      "media_group_id": "13000000000000009",
+      "photo": [
+        {
+          "file_id": "g1",
+          "file_unique_id": "ug1",
+          "width": 800,
+          "height": 600
+        }
+      ]
+    },
+    {
+      "message_id": 102,
+      "from": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "Example Bot",
+        "username": "example_bot",
+        "can_join_groups": true,
+        "can_read_all_group_messages": false,
+        "supports_inline_queries": true,
+        "can_connect_to_business": false,
+        "has_main_web_app": false
+      },
+      "chat": {
+        "id": 1000000001,
+        "first_name": "Mario",
+        "last_name": "Rossi",
+        "username": "mario_rossi",
+        "type": "private"
+      },
+      "date": 1752900000,
+      "media_group_id": "13000000000000009",
+      "photo": [
+        {
+          "file_id": "g2",
+          "file_unique_id": "ug2",
+          "width": 800,
+          "height": 600
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "update_id": 900000008,
+  "message": {
+    "message_id": 50,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": -1001234567890,
+      "title": "Gruppo di prova",
+      "type": "supergroup",
+      "username": "gruppo_prova"
+    },
+    "date": 1752900000,
+    "media_group_id": "13000000000000001",
+    "photo": [
+      {
+        "file_id": "AgAC-small",
+        "file_unique_id": "AQAD-s",
+        "file_size": 1200,
+        "width": 90,
+        "height": 51
+      },
+      {
+        "file_id": "AgAC-medium",
+        "file_unique_id": "AQAD-m",
+        "file_size": 18000,
+        "width": 320,
+        "height": 180
+      },
+      {
+        "file_id": "AgAC-large",
+        "file_unique_id": "AQAD-l",
+        "file_size": 98000,
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "caption": "Una foto in grassetto",
+    "caption_entities": [
+      {
+        "type": "bold",
+        "offset": 9,
+        "length": 8
+      }
+    ]
+  }
+}

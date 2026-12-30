@@ -1,0 +1,175 @@
+[
+    {
+        "@": "Update",
+        "update_id": 900000001,
+        "message": {
+            "@": "Message",
+            "message_id": 42,
+            "date": 1752900000,
+            "chat": {
+                "@": "Chat",
+                "id": 1000000001,
+                "type": "private",
+                "username": "mario_rossi",
+                "first_name": "Mario",
+                "last_name": "Rossi"
+            },
+            "from": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "Mario",
+                "last_name": "Rossi",
+                "username": "mario_rossi",
+                "language_code": "it"
+            },
+            "text": "/start ciao @anna_b https://example.com/pagina visita il sito",
+            "entities": [
+                {
+                    "@": "MessageEntity",
+                    "type": "bot_command",
+                    "offset": 0,
+                    "length": 6
+                },
+                {
+                    "@": "MessageEntity",
+                    "type": "mention",
+                    "offset": 12,
+                    "length": 7
+                },
+                {
+                    "@": "MessageEntity",
+                    "type": "url",
+                    "offset": 20,
+                    "length": 25
+                },
+                {
+                    "@": "MessageEntity",
+                    "type": "text_link",
+                    "offset": 52,
+                    "length": 4,
+                    "url": "https://example.com/sito"
+                }
+            ],
+            "link_preview_options": {
+                "@": "LinkPreviewOptions",
+                "is_disabled": false,
+                "url": "https://example.com/pagina"
+            }
+        }
+    },
+    {
+        "@": "Update",
+        "update_id": 900000012,
+        "callback_query": {
+            "@": "CallbackQuery",
+            "id": "4000000000000001",
+            "from": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "Mario",
+                "last_name": "Rossi",
+                "username": "mario_rossi",
+                "language_code": "it"
+            },
+            "chat_instance": "-3000000000000001",
+            "message": {
+                "@": "Message",
+                "message_id": 43,
+                "date": 1752900000,
+                "chat": {
+                    "@": "Chat",
+                    "id": 1000000001,
+                    "type": "private",
+                    "username": "mario_rossi",
+                    "first_name": "Mario",
+                    "last_name": "Rossi"
+                },
+                "from": {
+                    "@": "User",
+                    "id": 7000000001,
+                    "is_bot": true,
+                    "first_name": "Example Bot",
+                    "username": "example_bot"
+                },
+                "text": "Scegli:",
+                "reply_markup": {
+                    "@": "InlineKeyboardMarkup",
+                    "inline_keyboard": [
+                        [
+                            {
+                                "@": "InlineKeyboardButton",
+                                "text": "Uno",
+                                "callback_data": "menu:1"
+                            }
+                        ]
+                    ]
+                }
+            },
+            "data": "menu:1"
+        }
+    },
+    {
+        "@": "Update",
+        "update_id": 900000016,
+        "my_chat_member": {
+            "@": "ChatMemberUpdated",
+            "chat": {
+                "@": "Chat",
+                "id": -1001234567890,
+                "type": "supergroup",
+                "title": "Gruppo di prova",
+                "username": "gruppo_prova"
+            },
+            "from": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "Mario",
+                "last_name": "Rossi",
+                "username": "mario_rossi",
+                "language_code": "it"
+            },
+            "date": 1752900000,
+            "old_chat_member": {
+                "@": "ChatMemberMember",
+                "status": "member",
+                "user": {
+                    "@": "User",
+                    "id": 7000000001,
+                    "is_bot": true,
+                    "first_name": "Example Bot",
+                    "username": "example_bot"
+                }
+            },
+            "new_chat_member": {
+                "@": "ChatMemberAdministrator",
+                "status": "administrator",
+                "user": {
+                    "@": "User",
+                    "id": 7000000001,
+                    "is_bot": true,
+                    "first_name": "Example Bot",
+                    "username": "example_bot"
+                },
+                "can_be_edited": false,
+                "is_anonymous": false,
+                "can_manage_chat": true,
+                "can_delete_messages": true,
+                "can_manage_video_chats": true,
+                "can_restrict_members": true,
+                "can_promote_members": false,
+                "can_change_info": true,
+                "can_invite_users": true,
+                "can_post_stories": false,
+                "can_edit_stories": false,
+                "can_delete_stories": false,
+                "can_send_welcome_messages": false,
+                "can_pin_messages": true,
+                "custom_title": "Bot"
+            },
+            "via_join_request": false
+        }
+    }
+]

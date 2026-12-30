@@ -1,0 +1,28 @@
+{
+    "@": "Update",
+    "update_id": 900000010,
+    "edited_message": {
+        "@": "Message",
+        "message_id": 42,
+        "date": 1752900000,
+        "chat": {
+            "@": "Chat",
+            "id": 1000000001,
+            "type": "private",
+            "username": "mario_rossi",
+            "first_name": "Mario",
+            "last_name": "Rossi"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "edit_date": 1752900060,
+        "text": "testo modificato"
+    }
+}

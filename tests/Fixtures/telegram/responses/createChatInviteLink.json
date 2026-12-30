@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "result": {
+    "invite_link": "https://t.me/+XyZ123",
+    "creator": {
+      "id": 7000000001,
+      "is_bot": true,
+      "first_name": "Example Bot",
+      "username": "example_bot",
+      "can_join_groups": true,
+      "can_read_all_group_messages": false,
+      "supports_inline_queries": true,
+      "can_connect_to_business": false,
+      "has_main_web_app": false
+    },
+    "creates_join_request": false,
+    "is_primary": false,
+    "is_revoked": false,
+    "name": "Campagna",
+    "member_limit": 10
+  }
+}

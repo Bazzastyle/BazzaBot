@@ -1,0 +1,35 @@
+{
+  "update_id": 900000003,
+  "message": {
+    "message_id": 44,
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "chat": {
+      "id": 1000000001,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "type": "private"
+    },
+    "date": 1752900000,
+    "forward_origin": {
+      "type": "user",
+      "date": 1752896400,
+      "sender_user": {
+        "id": 1000000002,
+        "is_bot": false,
+        "first_name": "Anna",
+        "username": "anna_b",
+        "language_code": "en",
+        "is_premium": true
+      }
+    },
+    "text": "inoltrato"
+  }
+}

@@ -1,0 +1,42 @@
+{
+    "@": "Update",
+    "update_id": 900000020,
+    "chat_join_request": {
+        "@": "ChatJoinRequest",
+        "chat": {
+            "@": "Chat",
+            "id": -1001234567890,
+            "type": "supergroup",
+            "title": "Gruppo di prova",
+            "username": "gruppo_prova"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000002,
+            "is_bot": false,
+            "first_name": "Anna",
+            "username": "anna_b",
+            "language_code": "en",
+            "is_premium": true
+        },
+        "user_chat_id": 1000000002,
+        "date": 1752900000,
+        "bio": "Ciao a tutti",
+        "invite_link": {
+            "@": "ChatInviteLink",
+            "invite_link": "https://t.me/+AbCdEfGhIj",
+            "creator": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "Mario",
+                "last_name": "Rossi",
+                "username": "mario_rossi",
+                "language_code": "it"
+            },
+            "creates_join_request": true,
+            "is_primary": false,
+            "is_revoked": false
+        }
+    }
+}

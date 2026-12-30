@@ -1,0 +1,17 @@
+{
+  "update_id": 900000014,
+  "inline_query": {
+    "id": "5000000000000001",
+    "from": {
+      "id": 1000000001,
+      "is_bot": false,
+      "first_name": "Mario",
+      "last_name": "Rossi",
+      "username": "mario_rossi",
+      "language_code": "it"
+    },
+    "query": "gatti",
+    "offset": "",
+    "chat_type": "sender"
+  }
+}

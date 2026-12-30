@@ -46,7 +46,8 @@ The methods of `GeneratedMethods` reflect the official specification, and Telegr
 
 The signature check looks at declared parameters and types, not at what a method returns at runtime. A change in the
 **shape of returned values** (for example from arrays to typed objects, as happened to `ObjectHydrator` in 3.6.0) is
-also a breaking change for whoever reads them, and requires the major version. Before releasing, always ask:
+also a breaking change for whoever reads them, and requires the major version. `HydrationSnapshotTest` (with `tools/snapshot-hydration.php`) guards this second kind of break, on the shape of what
+`ObjectHydrator` builds from realistic payloads. Before releasing, always ask:
 "does code written for the previous version keep working unchanged?".
 
 ## How it is checked
@@ -66,7 +67,8 @@ writing the CHANGELOG entry, the new baseline is recorded with `php tools/snapsh
 
 ## Depending on the package
 
-- A 3 series is required with `"bazzastyle/bazzabot": "^3.2"` (accepts 3.x, never 4).
+- A series is required with `"bazzastyle/bazzabot": "^4.0"` (accepts 4.x, never 5); to stay on 3 use `^3.8`
+  (or `~3.5.0` to go back before 3.6, see the CHANGELOG).
 - The 2.x series is a different framework (namespace `BazzaBot`): `^2.7` never receives 3.x and vice versa.
 - The `composer.lock` of the project using the package must point to the same series as the code that runs: if the
   lock says 2.7 but `vendor/` contains 3.x, a clean `composer install` replaces the code.

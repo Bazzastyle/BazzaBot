@@ -6,7 +6,7 @@ namespace Bazzastyle\BazzaBot\Tests\Unit\Http;
 
 use Bazzastyle\BazzaBot\Exception\HydrationException;
 use Bazzastyle\BazzaBot\Http\ObjectHydrator;
-use Bazzastyle\BazzaBot\Types\{Chat, ChatMemberBanned, ChatMemberLeft, ChatMemberMember, ChatMemberOwner, InlineKeyboardButton, InlineKeyboardMarkup, Message, MessageEntity, MessageOriginUser, User};
+use Bazzastyle\BazzaBot\Types\{CallbackQuery, Chat, InaccessibleMessage, ChatMemberBanned, ChatMemberLeft, ChatMemberMember, ChatMemberOwner, InlineKeyboardButton, InlineKeyboardMarkup, Message, MessageEntity, MessageOriginUser, User};
 use PHPUnit\Framework\TestCase;
 
 final class ObjectHydratorTest extends TestCase
@@ -167,6 +167,43 @@ final class ObjectHydratorTest extends TestCase
 
         $this->expectException(HydrationException::class);
         ObjectHydrator::hydrateList(User::class, ['nope']);
+    }
+
+    public function testAMaybeInaccessibleMessageIsToldApartByItsDate(): void
+    {
+        $accessible = ObjectHydrator::hydrate(CallbackQuery::class, $this->decode('{
+            "id": "1", "chat_instance": "c",
+            "from": {"id": 7, "is_bot": false, "first_name": "Mario"},
+            "message": {"message_id": 5, "date": 1752900000, "chat": {"id": 7, "type": "private"}, "text": "hi"}
+        }'));
+        $inaccessible = ObjectHydrator::hydrate(CallbackQuery::class, $this->decode('{
+            "id": "2", "chat_instance": "c",
+            "from": {"id": 7, "is_bot": false, "first_name": "Mario"},
+            "message": {"message_id": 5, "date": 0, "chat": {"id": 7, "type": "private"}}
+        }'));
+        $unknown = ObjectHydrator::hydrate(CallbackQuery::class, $this->decode('{
+            "id": "3", "chat_instance": "c",
+            "from": {"id": 7, "is_bot": false, "first_name": "Mario"},
+            "message": {"message_id": 5, "chat": {"id": 7, "type": "private"}}
+        }'));
+
+        self::assertInstanceOf(Message::class, $accessible->message);
+        self::assertSame('hi', $accessible->message->text);
+        self::assertInstanceOf(InaccessibleMessage::class, $inaccessible->message);
+        self::assertSame(5, $inaccessible->message->message_id);
+        self::assertInstanceOf(Chat::class, $inaccessible->message->chat);
+        self::assertIsArray($unknown->message, 'without a date nothing can be decided: it stays an array');
+    }
+
+    public function testAPinnedMessageIsHydratedAsWell(): void
+    {
+        $message = ObjectHydrator::hydrate(Message::class, $this->decode('{
+            "message_id": 9, "date": 100, "chat": {"id": -5, "type": "supergroup", "title": "G"},
+            "pinned_message": {"message_id": 3, "date": 50, "chat": {"id": -5, "type": "supergroup", "title": "G"}, "text": "pinned"}
+        }'));
+
+        self::assertInstanceOf(Message::class, $message->pinned_message);
+        self::assertSame('pinned', $message->pinned_message->text);
     }
 
     private function decode(string $json): \stdClass

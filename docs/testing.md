@@ -72,3 +72,22 @@ composer check-coverage   # fallisce se la copertura delle righe è sotto la sog
   concorrenza di `callMany()`/`broadcast()`.
 - `NamedArgumentsHygieneTest` fallisce se in `src/`, `examples/`, `tools/` o negli esempi del README compare una
   chiamata posizionale a un metodo generato (la firma segue lo schema Telegram e può cambiare ordine).
+
+## Fixture e snapshot della forma dei risultati
+
+`tests/Fixtures/telegram/` contiene risposte e update di Telegram nella forma reale (`updates/<nome>.json` per gli
+update, `responses/<metodo>[.<variante>].json` per le risposte dei metodi), con dati inventati. `HydrationSnapshotTest`
+li passa da `ObjectHydrator` e confronta la **forma** del risultato (classi, liste, quello che resta array) con lo
+snapshot salvato in `tests/Fixtures/telegram/snapshots/`.
+
+Serve a impedire che la forma di un valore restituito cambi per caso, come era successo con `ObjectHydrator` nella 3.6.0:
+le firme dei metodi le controlla già `check-signatures`, ma questo no. Se il test fallisce e il cambio è voluto, la
+forma è cambiata per chi legge i risultati, cioè è una rottura (vedi [VERSIONING.md](../VERSIONING.md)): si decide la
+versione, si scrive la voce di CHANGELOG, poi si rigenera con:
+
+```bash
+php tools/snapshot-hydration.php
+```
+
+Per aggiungere un caso, metti il JSON in `updates/` o `responses/` e lancia lo stesso comando. Se parti da un payload
+reale, sostituisci prima id, nomi, username e testi con valori inventati: nel repository non vanno mai dati di persone vere.

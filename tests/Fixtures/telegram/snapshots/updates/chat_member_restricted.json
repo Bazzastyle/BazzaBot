@@ -1,0 +1,84 @@
+{
+    "@": "Update",
+    "update_id": 900000018,
+    "chat_member": {
+        "@": "ChatMemberUpdated",
+        "chat": {
+            "@": "Chat",
+            "id": -1001234567890,
+            "type": "supergroup",
+            "title": "Gruppo di prova",
+            "username": "gruppo_prova"
+        },
+        "from": {
+            "@": "User",
+            "id": 1000000001,
+            "is_bot": false,
+            "first_name": "Mario",
+            "last_name": "Rossi",
+            "username": "mario_rossi",
+            "language_code": "it"
+        },
+        "date": 1752900000,
+        "old_chat_member": {
+            "@": "ChatMemberMember",
+            "status": "member",
+            "user": {
+                "@": "User",
+                "id": 1000000002,
+                "is_bot": false,
+                "first_name": "Anna",
+                "username": "anna_b",
+                "language_code": "en",
+                "is_premium": true
+            }
+        },
+        "new_chat_member": {
+            "@": "ChatMemberRestricted",
+            "status": "restricted",
+            "user": {
+                "@": "User",
+                "id": 1000000002,
+                "is_bot": false,
+                "first_name": "Anna",
+                "username": "anna_b",
+                "language_code": "en",
+                "is_premium": true
+            },
+            "is_member": true,
+            "can_send_messages": true,
+            "can_send_audios": true,
+            "can_send_documents": true,
+            "can_send_photos": true,
+            "can_send_videos": true,
+            "can_send_video_notes": true,
+            "can_send_voice_notes": true,
+            "can_send_polls": true,
+            "can_send_other_messages": true,
+            "can_add_web_page_previews": true,
+            "can_react_to_messages": true,
+            "can_edit_tag": true,
+            "can_change_info": false,
+            "can_invite_users": true,
+            "can_pin_messages": false,
+            "can_manage_topics": false,
+            "until_date": 1752986400
+        },
+        "invite_link": {
+            "@": "ChatInviteLink",
+            "invite_link": "https://t.me/+AbCdEfGhIj",
+            "creator": {
+                "@": "User",
+                "id": 1000000001,
+                "is_bot": false,
+                "first_name": "Mario",
+                "last_name": "Rossi",
+                "username": "mario_rossi",
+                "language_code": "it"
+            },
+            "creates_join_request": false,
+            "is_primary": false,
+            "is_revoked": false
+        }
+    }
+}
