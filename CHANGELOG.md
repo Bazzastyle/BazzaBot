@@ -7,6 +7,11 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.3.9] - 2026-12-30
+
+### Corretto
+- `CHANGELOG.md` e `CHANGELOG.en.md`: mancava il riferimento `[4.3.8]` in fondo, richiesto da `ChangelogTest`; la 4.3.8 usciva con la CI rossa. Il codice distribuito è identico a quello della 4.3.8.
+
 ## [4.3.8] - 2026-12-30
 
 ### Aggiunto
@@ -296,7 +301,9 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.7...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.9...HEAD
+[4.3.9]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.8...4.3.9
+[4.3.8]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.7...4.3.8
 [4.3.7]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...4.3.7
 [4.3.6]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.5...4.3.6
 [4.3.5]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.4...4.3.5
