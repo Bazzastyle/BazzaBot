@@ -7,6 +7,17 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.3.2] - 2026-12-30
+
+### Added
+- Tests for documented features that had none: `Router::fallback()` and `onText()`, `Bot::runPolling()` (stopped by
+  SIGTERM/SIGINT) and the Telegram log wiring, `Config::has()`, `Context::has()`, `UpdateDeduplicator::releasePending()`,
+  `FakeTransport::reset()`, `FakeTelegram` errors with parameters, the `Update` fallbacks for `callback_query` and the
+  empty webhook body (400). Statement coverage from 95.3% to 97.6%.
+
+### Changed
+- The minimum coverage threshold in CI (`COVERAGE_MIN`) goes from 90 to 95.
+
 ## [4.3.1] - 2026-12-30
 
 ### Added
@@ -230,7 +241,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.2...HEAD
+[4.3.2]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.1...4.3.2
 [4.3.1]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.0...4.3.1
 [4.3.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.2.0...4.3.0
 [4.2.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.1.0...4.2.0

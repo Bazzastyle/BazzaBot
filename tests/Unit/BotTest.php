@@ -7,6 +7,7 @@ namespace Bazzastyle\BazzaBot\Tests\Unit;
 use Bazzastyle\BazzaBot\Bot;
 use Bazzastyle\BazzaBot\Exception\ConfigException;
 use Bazzastyle\BazzaBot\Http\TelegramClient;
+use Bazzastyle\BazzaBot\Log\TelegramLogHandler;
 use Bazzastyle\BazzaBot\RateLimit\{FileRateLimiter, RateLimiterInterface, TelegramRateLimiter};
 use Bazzastyle\BazzaBot\Routing\Context;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,28 @@ final class BotTest extends TestCase
         self::assertSame('env-token-456', $this->extractToken(Bot::fromEnvFile($envPath)->client));
         self::assertSame('env-token-456', $this->extractToken(Bot::fromEnvFile($envPath, null)->client));
         self::assertSame('env-token-456', $this->extractToken(Bot::fromEnvFile($envPath, '')->client));
+    }
+
+    public function testTheTelegramLogHandlerIsWiredOnlyWhenALogChatIsConfigured(): void
+    {
+        self::assertCount(1, $this->loggersOf(Bot::fromEnvFile($this->writeEnv([]))), 'file logger only');
+
+        $loggers = $this->loggersOf(Bot::fromEnvFile($this->writeEnv([
+            'TELEGRAM_LOG_CHAT_ID' => '123456',
+            'TELEGRAM_LOG_LEVEL' => 'error',
+        ])));
+
+        self::assertCount(2, $loggers);
+        self::assertInstanceOf(TelegramLogHandler::class, $loggers[1]);
+        self::assertSame(123456, $this->privateOf($loggers[1], 'chatId'), 'a numeric chat id becomes an int');
+        self::assertSame('error', $this->privateOf($loggers[1], 'minLevel'));
+    }
+
+    public function testALogChatThatIsAUsernameStaysAString(): void
+    {
+        $loggers = $this->loggersOf(Bot::fromEnvFile($this->writeEnv(['TELEGRAM_LOG_CHAT_ID' => '@alerts'])));
+
+        self::assertSame('@alerts', $this->privateOf($loggers[1], 'chatId'));
     }
 
     public function testAdminsAreParsedFromEnv(): void
@@ -294,5 +317,19 @@ final class BotTest extends TestCase
         $property = new \ReflectionProperty(TelegramClient::class, 'token');
 
         return $property->getValue($client);
+    }
+
+    /** @return array<int, object> */
+    private function loggersOf(Bot $bot): array
+    {
+        $loggers = $this->privateOf($bot->logger, 'loggers');
+        self::assertIsArray($loggers);
+
+        return array_values($loggers);
+    }
+
+    private function privateOf(object $object, string $property): mixed
+    {
+        return (new \ReflectionProperty($object, $property))->getValue($object);
     }
 }

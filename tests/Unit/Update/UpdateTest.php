@@ -27,6 +27,24 @@ final class UpdateTest extends TestCase
         self::assertNull($update->getCallbackData());
     }
 
+    public function testMessageIdChatTypeAndCommandArgsOfACallbackQueryComeFromItsMessage(): void
+    {
+        $update = Update::fromJson((string) json_encode([
+            'update_id' => 1,
+            'callback_query' => [
+                'id' => 'cb',
+                'from' => ['id' => 5, 'is_bot' => false, 'first_name' => 'A'],
+                'message' => ['message_id' => 77, 'date' => 0, 'chat' => ['id' => -100123, 'type' => 'supergroup'], 'text' => '/x y'],
+                'chat_instance' => 'ci',
+                'data' => 'd',
+            ],
+        ]));
+
+        self::assertSame(77, $update->getMessageId());
+        self::assertTrue($update->isGroupChat());
+        self::assertNull($update->getCommandArgs(), 'a callback query has no text of its own, so no command arguments');
+    }
+
     public function testParsesCallbackQuery(): void
     {
         $update = Update::fromJson($this->fixture('update-callback.json'));

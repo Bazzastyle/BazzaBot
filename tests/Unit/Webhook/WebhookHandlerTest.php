@@ -127,6 +127,15 @@ final class WebhookHandlerTest extends TestCase
         self::assertSame(500, $handler->handle($this->body(6)));
     }
 
+    public function testAnEmptyBodyIsABadRequestAndIsNotCountedAsAHandlerFailure(): void
+    {
+        $handler = $this->handler(static function (Context $c): void {
+            throw new \LogicException('never reached');
+        }, new FailureTracker($this->directory, 1));
+
+        self::assertSame(400, $handler->handle(''));
+    }
+
     private function body(int $updateId): string
     {
         return json_encode([

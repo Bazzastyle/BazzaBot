@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Minimum statement coverage of the hand-written code (src/, generated files excluded).
-      COVERAGE_MIN: '90'
+      COVERAGE_MIN: '95'
 
     steps:
       - uses: actions/checkout@v4

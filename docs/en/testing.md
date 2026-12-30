@@ -67,8 +67,8 @@ composer check-coverage   # fails if line coverage is below the threshold
 ```
 
 - With xdebug: `XDEBUG_MODE=coverage composer test:coverage`. phpdbg is **no longer** supported by PHPUnit.
-- Current coverage ≈ 95% of the lines of `src/` (excluding `src/Types` and `GeneratedMethods.php`); the CI threshold
-  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) is 90 and should be raised over time.
+- Current coverage ≈ 97% of the lines of `src/` (excluding `src/Types` and `GeneratedMethods.php`); the CI threshold
+  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) is 95 and should be raised over time.
 - `TelegramClient`, `CurlMultiPool` and `PollingRunner` are tested against a **fake Telegram server**
   (`tests/Support/FakeTelegramServer.php`, a local event-driven PHP process): no test touches the real network.
   It simulates API errors, 429s with `retry_after`, malformed responses, timeouts and delays, and makes it possible to measure the

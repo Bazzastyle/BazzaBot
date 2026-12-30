@@ -67,8 +67,8 @@ composer check-coverage   # fallisce se la copertura delle righe è sotto la sog
 ```
 
 - Con xdebug: `XDEBUG_MODE=coverage composer test:coverage`. phpdbg **non** è più supportato da PHPUnit.
-- Copertura attuale ≈ 95% delle righe di `src/` (esclusi `src/Types` e `GeneratedMethods.php`); la soglia in CI
-  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) è 90 e va alzata man mano.
+- Copertura attuale ≈ 97% delle righe di `src/` (esclusi `src/Types` e `GeneratedMethods.php`); la soglia in CI
+  (`COVERAGE_MIN` in `.github/workflows/tests.yml`) è 95 e va alzata man mano.
 - `TelegramClient`, `CurlMultiPool` e `PollingRunner` sono testati contro un **server Telegram finto**
   (`tests/Support/FakeTelegramServer.php`, un processo PHP locale a eventi): nessun test tocca la rete reale.
   Simula errori API, 429 con `retry_after`, risposte malformate, timeout e ritardi, e permette di misurare la

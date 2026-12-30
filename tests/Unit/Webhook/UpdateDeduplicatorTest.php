@@ -61,6 +61,23 @@ final class UpdateDeduplicatorTest extends TestCase
         self::assertTrue($d->claim(5));
     }
 
+    public function testReleasePendingGivesBackEveryClaimThisProcessStillHolds(): void
+    {
+        $d = new UpdateDeduplicator($this->directory);
+        $other = new UpdateDeduplicator($this->directory);
+
+        $d->claim(1);
+        $d->claim(2);
+        $d->claim(3);
+        $d->complete(3);
+
+        $d->releasePending();
+
+        self::assertTrue($other->claim(1), 'a claim without a verdict is released');
+        self::assertTrue($other->claim(2));
+        self::assertFalse($other->claim(3), 'a completed update stays a duplicate');
+    }
+
     public function testAStaleClaimIsTakenOver(): void
     {
         mkdir($this->directory);

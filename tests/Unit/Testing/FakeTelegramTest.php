@@ -65,6 +65,30 @@ final class FakeTelegramTest extends TestCase
         self::assertTrue($response->isBotBlocked());
     }
 
+    public function testAFailureCanCarryTelegramParameters(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->fail('sendMessage', 400, 'Bad Request: group chat was upgraded to a supergroup chat', ['migrate_to_chat_id' => -1001234567890]);
+
+        $response = $telegram->client->sendMessage(chat_id: 1, text: 'x');
+
+        self::assertSame(400, $response->errorCode);
+        self::assertSame(['migrate_to_chat_id' => -1001234567890], $response->parameters);
+    }
+
+    public function testResetForgetsTheRecordedRequestsAndTheQueuedAnswers(): void
+    {
+        $telegram = FakeTelegram::create();
+        $telegram->fail('sendMessage', 403, 'Forbidden: bot was blocked by the user');
+        $telegram->client->sendMessage(chat_id: 1, text: 'first');
+        $telegram->fail('sendMessage', 403, 'Forbidden: bot was blocked by the user');
+
+        $telegram->transport->reset();
+
+        self::assertSame([], $telegram->transport->requests());
+        self::assertTrue($telegram->client->sendMessage(chat_id: 1, text: 'again')->ok, 'the queued failure is gone');
+    }
+
     public function testRecipientListenersWorkWithTheFake(): void
     {
         $telegram = FakeTelegram::create();
