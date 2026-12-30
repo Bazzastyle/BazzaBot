@@ -84,7 +84,7 @@ jobs:
       # The upload token is the repository secret CODECOV_TOKEN (Settings > Secrets and variables > Actions);
       # it is never written in this file. A failed upload (Codecov down, no token) does not fail the build.
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: build/clover.xml
