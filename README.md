@@ -126,15 +126,20 @@ per tutte le variabili di configurazione supportate.
 
 ## Documentazione
 
+Sito web (italiano e inglese): [https://bazzastyle.github.io/BazzaBot/](https://bazzastyle.github.io/BazzaBot/).
+
 | Argomento | Contenuto |
 |---|---|
+| [Installazione e quick start](docs/installation.md) | requisiti, primo bot, struttura consigliata del progetto, uso "pezzo per pezzo" |
+| [Configurazione](docs/configuration.md) | tutte le variabili `.env`, la classe `Config`, cosa fa `Bot::fromEnvFile()` |
 | [Routing e handler](docs/routing.md) | comandi e prefissi, comandi per amministratori, middleware, un file per ogni tipo di update |
 | [Webhook e polling](docs/webhook.md) | pagina di setup, più bot con lo stesso codice, update falliti, idempotenza |
 | [API di Telegram e tipi](docs/api-and-types.md) | metodi generati, Types come oggetti, risposte tipizzate, compatibilità delle firme |
 | [Affidabilità e limiti](docs/reliability.md) | rate limit condiviso, broadcast, errori 5xx e gruppi migrati, rotazione dei log |
 | [Database](docs/database.md) | wrapper PDO per mysql, pgsql e sqlite |
 | [Test e qualità](docs/testing.md) | testare i propri handler senza rete, integrazione continua, copertura |
-| [Note di design](docs/design-notes.md) | le scelte di progetto e il perché |
+| [Riferimento delle classi](docs/reference.md) | API pubblica, eccezioni, strumenti di rigenerazione |
+| [Note di design](docs/design-notes.md) | le scelte di progetto, il perché e la checklist di sicurezza |
 
 ## Licenza
 

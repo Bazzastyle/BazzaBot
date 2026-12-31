@@ -7,6 +7,15 @@ descritta in [VERSIONING.md](VERSIONING.md). Ogni rottura di compatibilità è e
 
 ## [Non rilasciato]
 
+## [4.4.0] - 2026-12-31
+
+### Aggiunto
+- Sito web della documentazione (`site/`, italiano e inglese) pubblicato su GitHub Pages dal workflow `pages.yml`, che prima controlla che `docs/` sia allineata ai testi del sito (`python3 site/to-docs.py`) e che i link interni siano validi. `site/` non è nel pacchetto distribuito da Composer.
+- Documentazione dettagliata (italiano e inglese): nuove pagine `docs/installation.md`, `docs/configuration.md` e `docs/reference.md` (e le versioni in `docs/en/`), con tutte le variabili `.env`, la struttura consigliata del progetto, il riferimento delle classi e la checklist di sicurezza.
+
+### Modificato
+- Documentazione ampliata e corretta rispetto al codice: `routing.md` (ordine di risoluzione, tabella di `UpdateType`, oggetto `Update`, middleware), `webhook.md` (stati HTTP, `PollingRunner`), `api-and-types.md` (`TelegramResponse`, `InputFile`), `reliability.md` (`callMany()`, parametri del client, logging), `database.md` e `testing.md`. Chiarito che `APP_TIMEZONE` e `TELEGRAM_UPDATE_MODE` compaiono in `examples/.env.example` ma non sono lette dal framework, che con sqlite il percorso del file va in `DB_HOST` e che una validazione fallita del webhook risponde 401. Nessuna modifica al codice.
+
 ## [4.3.9] - 2026-12-30
 
 ### Corretto

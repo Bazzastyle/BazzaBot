@@ -7,6 +7,15 @@ described in [VERSIONING.en.md](VERSIONING.en.md). Every compatibility break is 
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-31
+
+### Added
+- Documentation website (`site/`, Italian and English) published to GitHub Pages by the `pages.yml` workflow, which first checks that `docs/` matches the site texts (`python3 site/to-docs.py`) and that internal links resolve. `site/` is not part of the package distributed by Composer.
+- Detailed documentation (Italian and English): new pages `docs/installation.md`, `docs/configuration.md` and `docs/reference.md` (and the versions in `docs/en/`), with every `.env` variable, the suggested project layout, the class reference and the security checklist.
+
+### Changed
+- Documentation expanded and checked against the code: `routing.md` (resolution order, `UpdateType` table, the `Update` object, middleware), `webhook.md` (HTTP statuses, `PollingRunner`), `api-and-types.md` (`TelegramResponse`, `InputFile`), `reliability.md` (`callMany()`, client parameters, logging), `database.md` and `testing.md`. Clarified that `APP_TIMEZONE` and `TELEGRAM_UPDATE_MODE` appear in `examples/.env.example` but are not read by the framework, that with sqlite the file path goes in `DB_HOST`, and that a failed webhook validation answers 401. No code changes.
+
 ## [4.3.9] - 2026-12-30
 
 ### Fixed

@@ -5,3 +5,6 @@ var/
 composer.lock
 /build/
 /.phpunit.cache/
+
+# documentation website build output
+/site/_build/

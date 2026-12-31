@@ -126,15 +126,20 @@ for all the supported configuration variables.
 
 ## Documentation
 
+Website (Italian and English): [https://bazzastyle.github.io/BazzaBot/](https://bazzastyle.github.io/BazzaBot/).
+
 | Topic | Contents |
 |---|---|
+| [Installation and quick start](docs/en/installation.md) | requirements, first bot, suggested project layout, using it piece by piece |
+| [Configuration](docs/en/configuration.md) | every `.env` variable, the `Config` class, what `Bot::fromEnvFile()` does |
 | [Routing and handlers](docs/en/routing.md) | commands and prefixes, admin-only commands, middleware, one file per update type |
 | [Webhook and polling](docs/en/webhook.md) | setup page, several bots with the same code, failed updates, idempotency |
 | [Telegram API and types](docs/en/api-and-types.md) | generated methods, Types as objects, typed responses, signature compatibility |
 | [Reliability and limits](docs/en/reliability.md) | shared rate limit, broadcast, 5xx errors and migrated groups, log rotation |
 | [Database](docs/en/database.md) | PDO wrapper for mysql, pgsql and sqlite |
 | [Testing and quality](docs/en/testing.md) | testing your handlers without a network, continuous integration, coverage |
-| [Design notes](docs/en/design-notes.md) | the design choices and why |
+| [Class reference](docs/en/reference.md) | public API, exceptions, regeneration tooling |
+| [Design notes](docs/en/design-notes.md) | the design choices, why, and the security checklist |
 
 ## License
 

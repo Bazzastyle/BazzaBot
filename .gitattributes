@@ -9,3 +9,4 @@
 /.gitignore export-ignore
 /infection.json5 export-ignore
 /.qlty export-ignore
+/site export-ignore

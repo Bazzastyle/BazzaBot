@@ -1,0 +1,73 @@
+{
+  "name": "BazzaBot",
+  "version": "4.3.9",
+  "accent": "#2a7de1",
+  "mono": "B",
+  "logo": "B",
+  "github": "https://github.com/Bazzastyle/BazzaBot",
+  "packagist": "https://packagist.org/packages/bazzastyle/bazzabot",
+  "other_name": "BazzaUserBot",
+  "other_url": "../../BazzaUserBot/index.html",
+  "desc": {
+    "it": "Framework PHP OOP puro per bot Telegram (Bot API 10.5): routing, webhook, polling, rate limit, tipi e metodi generati.",
+    "en": "Pure OOP PHP framework for Telegram bots (Bot API 10.5): routing, webhook, polling, rate limiting, generated types and methods."
+  },
+  "groups": {
+    "it": [
+      {
+        "title": "Iniziare",
+        "pages": [
+          "index",
+          "installation",
+          "configuration"
+        ]
+      },
+      {
+        "title": "Guide",
+        "pages": [
+          "routing",
+          "webhook",
+          "api-types",
+          "reliability",
+          "database",
+          "testing"
+        ]
+      },
+      {
+        "title": "Riferimento",
+        "pages": [
+          "reference",
+          "project"
+        ]
+      }
+    ],
+    "en": [
+      {
+        "title": "Getting started",
+        "pages": [
+          "index",
+          "installation",
+          "configuration"
+        ]
+      },
+      {
+        "title": "Guides",
+        "pages": [
+          "routing",
+          "webhook",
+          "api-types",
+          "reliability",
+          "database",
+          "testing"
+        ]
+      },
+      {
+        "title": "Reference",
+        "pages": [
+          "reference",
+          "project"
+        ]
+      }
+    ]
+  }
+}
