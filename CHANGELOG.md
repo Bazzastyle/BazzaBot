@@ -310,7 +310,8 @@ Il tag di questa versione è rimasto `1.0`: da qui in poi i tag seguono la serie
 Condivide con la serie 3 solo il nome del pacchetto: il codice è un altro. Chi dipende da `^2.x` non riceve mai
 la 3.x.
 
-[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.9...HEAD
+[Non rilasciato]: https://github.com/Bazzastyle/BazzaBot/compare/4.4.0...HEAD
+[4.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.9...4.4.0
 [4.3.9]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.8...4.3.9
 [4.3.8]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.7...4.3.8
 [4.3.7]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...4.3.7

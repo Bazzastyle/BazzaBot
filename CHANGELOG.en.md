@@ -309,7 +309,8 @@ The tag of this version remained `1.0`: from here on the tags follow the 3 serie
 It shares only the package name with the 3 series: the code is different. Anyone depending on `^2.x` never receives
 3.x.
 
-[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.9...HEAD
+[Unreleased]: https://github.com/Bazzastyle/BazzaBot/compare/4.4.0...HEAD
+[4.4.0]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.9...4.4.0
 [4.3.9]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.8...4.3.9
 [4.3.8]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.7...4.3.8
 [4.3.7]: https://github.com/Bazzastyle/BazzaBot/compare/4.3.6...4.3.7

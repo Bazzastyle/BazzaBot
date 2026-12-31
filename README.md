@@ -10,6 +10,7 @@
 
 [![Live](https://github.com/Bazzastyle/BazzaBot/actions/workflows/live.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/live.yml)
 [![Mutation](https://github.com/Bazzastyle/BazzaBot/actions/workflows/mutation.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/mutation.yml)
+[![Pages](https://github.com/Bazzastyle/BazzaBot/actions/workflows/pages.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/pages.yml)
 [![Rigenerazione API](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml/badge.svg)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/regenerate-api.yml)
 [![Tests](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Bazzastyle/BazzaBot/actions/workflows/tests.yml)
 
